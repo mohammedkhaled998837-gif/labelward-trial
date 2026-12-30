@@ -7,12 +7,12 @@ excluded tasks are counted and named, never split. Shares, seed,
 and stratification are the QA lead's declared choices.
 """
 
-import csv
 import io
 from decimal import Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol, TypedDict
 
+from .csv_writer import csv_writer
 from .dataset_split import SPLIT_NAMES, assign, parse_shares
 from .store_batches_types import BatchRow
 from .store_common import StoreError, _csv_cell
@@ -192,7 +192,7 @@ class StoreSplitMixin(StoreContract):
             stratified_text,
         )
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "external_id",

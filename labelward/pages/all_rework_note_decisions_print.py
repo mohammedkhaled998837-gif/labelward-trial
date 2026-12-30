@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..median_common import median_count_text, median_of_counts
 from ..store_admin_types import ReworkNoteDecisionRow4038
 from .register_common import all_batch_decision_print_page, decision_csv
 
@@ -29,20 +30,14 @@ def median_rework_note_decisions_per_batch(
     and is not invented as a zero; with no decision at all the
     median is undefined, never 0. No typical decision count is
     invented."""
-    counts = sorted(Counter(entry["batch_name"] for entry in entries).values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(Counter(entry["batch_name"] for entry in entries).values())
 
 
 def median_rework_note_decisions_per_batch_text(
     entries: Sequence[ReworkNoteDecisionRow4038],
 ) -> str:
     median = median_rework_note_decisions_per_batch(entries)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def median_all_rework_note_decisions_per_actor(
@@ -57,24 +52,18 @@ def median_all_rework_note_decisions_per_actor(
     actor, and an actor with no recorded decision is not invented
     as a zero; with no named actor at all the median is
     undefined, never 0. No typical decision count is invented."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             actor for e in entries if (actor := (e["actor"] or "").strip())
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_all_rework_note_decisions_per_actor_text(
     entries: Sequence[ReworkNoteDecisionRow4038],
 ) -> str:
     median = median_all_rework_note_decisions_per_actor(entries)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class AllReworkNoteDecisionsPrintStore4038(Protocol):

@@ -5,9 +5,9 @@ decision is computed; a match rate with nothing compared is
 undefined, never 0.
 """
 
-import csv
 import io
 
+from .csv_writer import csv_writer
 from .store_common import DETECTION_FINAL_MATCH_NOTE, _csv_cell
 from .store_quality_types import QualityReportRow
 
@@ -15,7 +15,7 @@ from .store_quality_types import QualityReportRow
 def quality_profile_csv(report: QualityReportRow) -> str:
     detection = report["batch"]["task_type"] == "detection"
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "section",

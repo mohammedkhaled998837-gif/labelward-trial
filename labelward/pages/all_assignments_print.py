@@ -15,6 +15,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_assign import AllAssignmentRow4054
 from .common import csv_text, esc
 from .print_style import PRINT_SIGN_FOOTER, print_head
@@ -41,20 +42,14 @@ def median_all_assignments_per_labeler(
     assignment in the register is not invented as a zero; with
     no assignment at all the median is undefined, never 0. No
     typical assignment count is invented."""
-    counts = sorted(Counter(r["labeler_id"] for r in rows).values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(Counter(r["labeler_id"] for r in rows).values())
 
 
 def median_all_assignments_per_labeler_text(
     rows: Sequence[AllAssignmentRow4054],
 ) -> str:
     median = median_all_assignments_per_labeler(rows)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def median_all_assignments_per_batch(
@@ -68,20 +63,14 @@ def median_all_assignments_per_batch(
     assignment in the register is not invented as a zero; with
     no assignment at all the median is undefined, never 0. No
     typical assignment count is invented."""
-    counts = sorted(Counter(r["batch_id"] for r in rows).values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(Counter(r["batch_id"] for r in rows).values())
 
 
 def median_all_assignments_per_batch_text(
     rows: Sequence[AllAssignmentRow4054],
 ) -> str:
     median = median_all_assignments_per_batch(rows)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class AllAssignmentsPrintPagesMixin4054:

@@ -7,12 +7,13 @@ only the set and version, and the all-sets instructions sheet
 does not say what this batch cites.
 """
 
-import csv
 import io
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
 from ..store_instructions_types import AssignmentVersionRow, BatchInstructionsRow
@@ -32,20 +33,14 @@ def median_assignments_per_cited_version(
     cited list and is not invented as a zero; with no cited
     version at all the median is undefined, never 0. No typical
     assignment count is invented."""
-    counts = sorted(row["assignments"] for row in cited)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(row["assignments"] for row in cited)
 
 
 def median_assignments_per_cited_version_text(
     cited: Sequence[AssignmentVersionRow],
 ) -> str:
     median = median_assignments_per_cited_version(cited)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class BatchInstructionsPrintStore(Protocol):
@@ -157,7 +152,7 @@ never retro-applied. Printing it records and attaches nothing.</p>
             attached["assignment_versions"] if attached else []
         )
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "batch",

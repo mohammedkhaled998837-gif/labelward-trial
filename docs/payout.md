@@ -1,11 +1,30 @@
 ### 13d. Payout batch, paying a statement line by line
 
+This page explains paying a statement line by line through a payout batch.
+
 From a pay statement, **Create payout batch from this statement**
 copies the active entry amounts into payout lines under a batch
 reference and payment method you type — no method, date, or
 reference is preselected or invented, because no source can choose
 how you pay. Correcting the statement afterwards does not move the
-copied amounts. One standing batch per statement: a second is
+copied amounts, and the batch screen, printable sheet, and CSV
+always stand the copied total beside the statement total as it
+reads now with the exact difference between them, so the copied
+remaining never reads as the corrected amount still owed.
+If an entry is cancelled after the batch was created, its copied line is
+named on the batch screen, printable sheet, and CSV as a cancelled
+statement entry with the reason, and marking that line paid is refused
+naming the amount until the entry is restored on the statement, so
+cancelled work never stays silently payable. If the whole
+statement is cancelled after the batch was created, its copied
+lines are named on the batch screen, printable sheet, and CSV as
+belonging to a cancelled statement with the reason, and marking
+any line paid is refused naming the amount until the statement
+is restored on the statement screen, so a cancelled statement
+never stays silently payable through its copied lines.
+Refusals that stop money being paid twice (paying a paid line
+again, a second standing batch, cancelling a batch with paid
+lines) name the amount at stake. One standing batch per statement: a second is
 refused naming the first, so nobody is paid twice by accident, and
 a cancelled or empty statement is refused by name. A cancelled
 batch that already has paid lines also blocks a new batch, refused
@@ -13,7 +32,10 @@ naming who was paid how much under which payment reference:
 restore that batch instead, or restore it, mark the line pending
 with a reason if the money came back, and cancel it again. Each line is
 pending until you mark it paid with the paid date, who paid it, and
-the payment reference; marking it pending again takes a reason.
+the payment reference; marking it pending again takes a reason. A
+paid date before the wage period ends is refused by name, so a
+future period cannot be paid today and hours later in the period
+are never missed.
 The batch page shows total, paid, remaining, and the paid percent
 (Decimal; a zero-total batch shows **undefined**), beside the
 **median line amount**: the middle line amount (the mean of the
@@ -34,3 +56,6 @@ with a reason, from the screen; cancelling a batch with any paid
 line is refused naming each paid labeler and payment reference —
 mark the paid lines pending again first, so cancel-and-recreate
 cannot pay anyone twice.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

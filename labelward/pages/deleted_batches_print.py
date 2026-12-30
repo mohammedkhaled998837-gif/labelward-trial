@@ -6,13 +6,14 @@ with the record; the batches sheet lists live batches only, and a
 deleted batch's own event log is gone with it.
 """
 
-import csv
 import io
 from collections import Counter
 from decimal import Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_of_counts
 from ..store_admin_types import EventRow
 from ..store_common import _csv_cell
 from .common import esc
@@ -30,15 +31,9 @@ def median_deleted_batches_per_recorded_detail(
     and invents no zero, a deletion with no recorded detail is
     excluded, and with no recorded detail at all the median is
     undefined, never 0. No typical deletion count is set."""
-    counts = sorted(
+    return median_of_counts(
         Counter(detail for event in deleted if (detail := event["detail"])).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_deleted_batches_text(deleted: list[EventRow]) -> str:
@@ -111,7 +106,7 @@ deleted a batch is named not recorded when none was written.</p>
             )
         )
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "event",

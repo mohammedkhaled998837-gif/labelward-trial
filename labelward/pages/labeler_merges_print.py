@@ -6,13 +6,14 @@ disagree with the screen; the printable roster carries current
 labelers only, not this merge register.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_admin_labelers import LabelerMergeRow
 from ..store_batches_labelers import LabelerRow
 from ..store_common import _csv_cell
@@ -33,22 +34,16 @@ def median_standing_labeler_merges_per_kept_labeler(
     invented as a zero, and with no standing merge at all the
     median is undefined, never 0. No typical merge count is
     invented."""
-    counts = sorted(
+    return median_of_counts(
         Counter(merge["keep_id"] for merge in merges if not merge["undone_at"]).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_standing_labeler_merges_per_kept_labeler_text(
     merges: Sequence[LabelerMergeRow],
 ) -> str:
     median = median_standing_labeler_merges_per_kept_labeler(merges)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class LabelerMergesPrintStore(Protocol):
@@ -133,7 +128,7 @@ names.</p>
             [merge for merge, _, _, _ in rows]
         )
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "merge",

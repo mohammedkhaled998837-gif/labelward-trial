@@ -1,5 +1,8 @@
 ### 6b. Forecast when the batch finishes
 
+This page explains how the batch completion date is forecast from the
+start date and daily rates you declare.
+
 On the batch's **Completion forecast** page, enter a start date and
 a daily rate (tasks per day) for every labeler with remaining work
 (pending plus rework assignments; gold and excluded tasks are not
@@ -58,3 +61,6 @@ remaining work anywhere is not invented as a zero, with no
 such labeler it is undefined, and no typical remaining count
 is set. `median_all_remaining_per_labeler` rides on every
 register CSV row.
+
+Sources: the verified measure references are collected in
+[sources.md](sources.md).

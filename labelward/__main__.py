@@ -79,6 +79,10 @@ Configuration is by environment variable:
   LABELWARD_HOST  address to bind (default 127.0.0.1)
   LABELWARD_PORT  port of the local web screen (default 8763)
   LABELWARD_DB    SQLite database file (default data/labelward.sqlite3)
+  LABELWARD_ERROR_TRACKING_URL
+                  optional http(s) endpoint for unexpected-error
+                  reports (type, place, method, route only);
+                  unset means off
 """
 
 

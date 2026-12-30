@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..median_common import median_count_text, median_of_counts
 from ..store_common import Annotation, _csv_cell
 from ..store_periods_month_types import MonthCorrectionRow
 from ..store_periods_month_types import MonthRow as Month
@@ -34,24 +35,18 @@ def median_month_corrections_per_actor(
     actor, and an actor with no correction in the period is not
     invented as a zero; with no named actor at all the median is
     undefined, never 0. No typical correction count is invented."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             c["corrected_by"].strip() for c in corrections if c["corrected_by"].strip()
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_month_corrections_per_actor_text(
     corrections: Sequence[MonthCorrectionRow],
 ) -> str:
     median = median_month_corrections_per_actor(corrections)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class MonthCorrectionsPrintStore(Protocol):

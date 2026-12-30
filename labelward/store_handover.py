@@ -10,12 +10,12 @@ standing items only; no standing items means the percent is
 undefined, never 0. Percent is Decimal.
 """
 
-import csv
 import io
 import sqlite3
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_admin_types import EventRow, event_row
 from .store_common import (
     StoreError,
@@ -384,7 +384,7 @@ class StoreHandoverMixin(StoreContract):
         if handover is None:
             raise StoreError(f"handover {handover_id} not found")
         out = io.StringIO()
-        writer = csv.writer(out, lineterminator="\n")
+        writer = csv_writer(out, lineterminator="\n")
         writer.writerow(
             [
                 "shift",

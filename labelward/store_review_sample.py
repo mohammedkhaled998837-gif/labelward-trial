@@ -21,6 +21,7 @@ census, exact, and the interval collapses onto it.
 
 import hashlib
 
+from .import_common_fields import required
 from .store_common import (
     StoreError,
     annotations_text,
@@ -138,8 +139,7 @@ class StoreReviewSampleMixin(StoreReviewSampleVerdictsMixin, StoreContract):
                 f"confidence {confidence_n} population {len(population)}",
             )
         sample = self.get_review_sample(sample_id)
-        assert sample is not None
-        return sample
+        return required(sample, "review sample just drawn")
 
     def list_review_samples(self, batch_id: int) -> list[ReviewSampleRow]:
         return [

@@ -1,5 +1,8 @@
 ### 9. After the report: instructions, repeated errors, training
 
+This page explains labeling instruction versions, repeated errors, and
+training after the quality report.
+
 **Instructions** page: you write the labeling instructions for a
 label set as a named set. Version 1 is in force when you create it;
 each later version is written with its reason and stays *upcoming* —
@@ -238,3 +241,6 @@ actor named in the register, each such actor weighted equally
 actor stays outside the median, an actor with no recorded
 decision is not invented as a zero, with no named actor at all it
 is undefined, never 0, and no typical decision count is imposed.
+
+Sources: the verified measure references are collected in
+[sources.md](sources.md).

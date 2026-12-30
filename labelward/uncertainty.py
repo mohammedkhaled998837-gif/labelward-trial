@@ -16,12 +16,12 @@ Measures of Location), undefined when no task is scored. No
 confidence band is sourced, so none is applied.
 """
 
-import csv
 import io
 import re
 from decimal import Decimal, InvalidOperation
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import StoreError, _csv_cell
 
 
@@ -148,7 +148,7 @@ def uncertainty_report(
 def uncertainty_csv(report: UncertaintyReport) -> str:
     """The queue as CSV, threshold on every row."""
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "external_id",

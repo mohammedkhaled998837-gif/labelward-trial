@@ -1,5 +1,7 @@
 ### 13a. Guideline quiz, before work starts
 
+This page explains the guideline quiz you write yourself before work starts.
+
 Open **Guideline quiz** and write the check yourself: the quiz
 title, the pass mark percent, each question, and its expected
 answer. No source can choose your questions or your mark, so
@@ -52,3 +54,6 @@ decision count is imposed; a withdrawn quiz
 refuses new questions and attempts until restored, and restoring
 a question is refused while a standing question already asks the
 same thing, so no question is counted twice.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

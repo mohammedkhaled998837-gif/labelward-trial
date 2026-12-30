@@ -8,7 +8,12 @@ Hand-calculated first, range 2027-02-01..2027-02-28:
 - =Carmen: no assignments in range; percent undefined, never 0,
   and the CSV cell is formula-escaped.
 - <Dalia>: 1 assigned, 0 submitted; markup escaped on the sheet.
-Totals: 10 assigned, 7 completed. The printable sheet reads the
+Totals: 10 assigned, 7 completed, so overall completion by
+hand is 7 / 10 = 70.0000%. Hand median labeler completion:
+labelers with assignments are Aya 4/6 = 66.6667%, Bilal
+3/3 = 100.0000% and <Dalia> 0/1 = 0.0000% (=Carmen has none
+and stays out), sorted 0.0000, 66.6667, 100.0000, so the
+middle value is 66.6667% over 3 labelers. The printable sheet reads the
 same store report as the screen and CSV, carries no form, and
 refuses by name without a declared range, like the CSV.
 """
@@ -80,6 +85,11 @@ class WorkloadPrintTest(unittest.TestCase):
             "2027-02-28",
             "10 assigned",
             "7 completed",
+            # Hand: overall 7/10 = 70.0000%; median of sorted
+            # per-labeler percents 0.0000, 66.6667, 100.0000
+            # is the middle 66.6667 over 3 labelers.
+            "overall completion 70.0000%",
+            "median labeler completion 66.6667% over 3",
             "Aya",
             "66.6667",
             "batch-x",
@@ -115,6 +125,13 @@ class WorkloadPrintTest(unittest.TestCase):
                 "0",
                 "0",
                 "66.6667",
+                # Hand summary on every row: overall
+                # 7/10 = 70.0000, median labeler completion
+                # 66.6667 (middle of 0.0000, 66.6667,
+                # 100.0000), over 3 labelers.
+                "70.0000",
+                "66.6667",
+                "3",
             ],
             rows,
         )
@@ -130,6 +147,9 @@ class WorkloadPrintTest(unittest.TestCase):
                 "0",
                 "0",
                 "undefined",
+                "70.0000",
+                "66.6667",
+                "3",
             ],
             rows,
         )

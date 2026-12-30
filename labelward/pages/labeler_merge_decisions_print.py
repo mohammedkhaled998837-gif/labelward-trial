@@ -7,12 +7,12 @@ merge's current standing, but who undid a merge lives only in the
 event, so the decision trace otherwise has no paper form.
 """
 
-import csv
 import io
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
 from ..median_common import median_count_text, median_per_name
 from ..store_admin_labelers import LabelerMergeDecisionRow3995
 from ..store_common import _csv_cell
@@ -110,7 +110,7 @@ nothing.</p>
         """One row per recorded entry, same rows as the sheet."""
         entries = self._labeler_merge_decisions_register3995()
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "action",

@@ -4,6 +4,12 @@ The twelve batch-event sheets print through
 ``batch_event_print_page``; these bytes are the acceptance
 decisions sheet exactly as it printed before the unification, so
 any drift in the shared scaffolding fails here.
+
+Median by hand from EVENTS: the printed rows are the two
+accepted_single rows (the other kind does not print); named
+actors are the named lead once and one unrecorded actor, who
+stays outside, so counts [1] and the median is 1.00. Empty:
+no named actor, so undefined, never 0.
 """
 
 import unittest
@@ -91,7 +97,13 @@ POPULATED = (
     "ptance\ndecisions as CSV</a>\nUse your browser's print command for"
     " a paper or PDF copy; this line\ndoes not print.</p>\n<h1>Printabl"
     "e acceptance decisions — Batch &lt;A&gt; &amp; B</h1>\n<p>Accepta"
-    "nce decisions 2. Every recorded\ndecision to accept a single labe"
+    "nce decisions 2. Median acceptance decisio"
+    "ns per actor: 1.00 (the middle\nrecorded a"
+    "cceptance count per named actor in this ba"
+    "tch, each such\nactor weighted equally; NIS"
+    "T/SEMATECH e-Handbook 1.3.5.1, no\ntypical "
+    "acceptance count imposed). Every recorded\n"
+    "decision to accept a single labe"
     "l as final, newest first, including\none later undone; the accept"
     "ed singles register lists the standing\nones only. The same recor"
     "ded decisions as the batch screen's event\nlog, read now; printin"
@@ -120,7 +132,13 @@ EMPTY = (
     "ptance\ndecisions as CSV</a>\nUse your browser's print command for"
     " a paper or PDF copy; this line\ndoes not print.</p>\n<h1>Printabl"
     "e acceptance decisions — Batch &lt;A&gt; &amp; B</h1>\n<p>Accepta"
-    "nce decisions 0. Every recorded\ndecision to accept a single labe"
+    "nce decisions 0. Median acceptance decisio"
+    "ns per actor: undefined (the middle\nrecor"
+    "ded acceptance count per named actor in th"
+    "is batch, each such\nactor weighted equally"
+    "; NIST/SEMATECH e-Handbook 1.3.5.1, no\ntyp"
+    "ical acceptance count imposed). Every reco"
+    "rded\ndecision to accept a single labe"
     "l as final, newest first, including\none later undone; the accept"
     "ed singles register lists the standing\nones only. The same recor"
     "ded decisions as the batch screen's event\nlog, read now; printin"
@@ -148,7 +166,13 @@ ARCHIVED = (
     "e acceptance decisions — Batch &lt;A&gt; &amp; B</h1>\n<p><strong"
     ">Archived</strong> at 2026-12-01 12:00 by ops &lt;admin&gt;: thi"
     "s batch is read-only, and its acceptance decisions print as reco"
-    "rded.</p><p>Acceptance decisions 2. Every recorded\ndecision to a"
+    "rded.</p><p>Acceptance decisions 2. Median"
+    " acceptance decisions per actor: 1.00 (th"
+    "e middle\nrecorded acceptance count per nam"
+    "ed actor in this batch, each such\nactor we"
+    "ighted equally; NIST/SEMATECH e-Handbook 1"
+    ".3.5.1, no\ntypical acceptance count impose"
+    "d). Every recorded\ndecision to a"
     "ccept a single label as final, newest first, including\none later"
     " undone; the accepted singles register lists the standing\nones o"
     "nly. The same recorded decisions as the batch screen's event\nlog"

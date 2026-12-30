@@ -6,7 +6,6 @@ paper register cannot disagree with the screen; each version's
 own frozen sheet already prints separately.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
@@ -14,6 +13,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_common import _csv_cell
 from ..store_periods_issue_types import IssuedPeriodRow
 from .common import esc
@@ -31,20 +32,16 @@ def median_versions_per_issued_period(
     e-Handbook of Statistical Methods, 1.3.5.1 Measures of
     Location). With no issued period the median is undefined,
     never 0. No typical version count is invented."""
-    counts = sorted(Counter((r["level"], r["period_start"]) for r in issued).values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(
+        Counter((r["level"], r["period_start"]) for r in issued).values()
+    )
 
 
 def median_versions_per_issued_period_text(
     issued: Sequence[IssuedPeriodRow],
 ) -> str:
     median = median_versions_per_issued_period(issued)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def standing_share_percent(
@@ -141,7 +138,7 @@ versions named with who and why; printing it issues nothing.</p>
         median_text = median_versions_per_issued_period_text(issued)
         share = standing_share_percent(issued)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "id",

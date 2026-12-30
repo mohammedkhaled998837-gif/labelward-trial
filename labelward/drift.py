@@ -98,13 +98,13 @@ finals leaves it undefined, never zero. No drift threshold is
 sourced, so none is applied.
 """
 
-import csv
 import io
 import math
 from decimal import Decimal
 from typing import TypedDict
 
 from .balance import BalanceReport
+from .csv_writer import csv_writer
 from .store_common import StoreError, _csv_cell
 
 HUNDRED = Decimal(100)
@@ -308,7 +308,7 @@ def _fmt_bits(value: float | None) -> str:
 def drift_csv(report: DriftReport) -> str:
     """The drift comparison as CSV, one row per label."""
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "label",

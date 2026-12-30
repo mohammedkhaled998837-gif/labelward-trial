@@ -8,12 +8,13 @@ current project name only, and the project history register is
 every project, not this batch's own assignment record.
 """
 
-import csv
 import io
 from collections.abc import Iterable, Mapping
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_of_counts
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
 from ..store_projects_types import ProjectHistoryRow
@@ -42,11 +43,7 @@ def median_batch_project_changes_per_actor(
             counts[actor] = counts.get(actor, 0) + 1
     if not counts:
         return None
-    ordered = sorted(counts.values())
-    middle = len(ordered) // 2
-    if len(ordered) % 2:
-        return Fraction(ordered[middle])
-    return Fraction(ordered[middle - 1] + ordered[middle], 2)
+    return median_of_counts(counts.values())
 
 
 def _median_text(changes: Iterable[Mapping[str, object]]) -> str:
@@ -135,7 +132,7 @@ named Unassigned, never left blank.</p>
         if not batch:
             return None
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         changes = self._batch_project_changes(batch_id)
         median_text = _median_text(changes)
         writer.writerow(

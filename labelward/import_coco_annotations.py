@@ -11,6 +11,7 @@ from .import_common import (
     extra_fields_fault,
     field_fault,
     id_control_char,
+    required,
 )
 
 
@@ -169,10 +170,9 @@ def _coco_annotations_into_items(
             )
         # Annotations exist here, so the early refusal above has
         # already established the annotator was named.
-        assert existing_annotator is not None
         checked, error = _validate_annotation(
             where,
-            existing_annotator,
+            required(existing_annotator, "annotator name for COCO annotations"),
             label,
             labels,
             ann.get("bbox"),
@@ -190,7 +190,7 @@ def _coco_annotations_into_items(
             out["errors"].append(error + "; annotation rejected")
             out["annotations_rejected"] += 1
             continue
-        assert checked is not None
+        checked = required(checked, "checked COCO annotation")
         area = ann.get("area")
         box = checked["bbox"]
         if (

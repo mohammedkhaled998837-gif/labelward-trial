@@ -9,6 +9,12 @@ a formula-leading detail and actor, ``None`` and empty detail,
 ``None`` and empty actor printing "not recorded", and an unknown
 kind where the register's action names pass it through, and
 empty), so any drift in the shared shape fails here.
+
+Median column, by hand from the fixture rows: the named actors
+are the first row's actor once and "=Lead" once; the ``None``
+and empty actors stay outside, so the per-actor counts are
+[1, 1] and the median is (1 + 1) / 2 = 1.00 on every populated
+row. Empty registers are header only, median column included.
 """
 
 import unittest
@@ -96,11 +102,11 @@ def sheet_csv(
 def body(first_action: str, second_action: str, third_action: str) -> str:
     return (
         f'{first_action},"وردية ليلية, ""أ"" <b>",سارة,'
-        "2026-12-30T10:00:00\r\n"
-        f"{second_action},,not recorded,2026-12-29T09:00:00\r\n"
+        "2026-12-30T10:00:00,1.00\r\n"
+        f"{second_action},,not recorded,2026-12-29T09:00:00,1.00\r\n"
         f"{third_action},'=formula,not recorded,"
-        "2026-12-28T08:00:00\r\n"
-        f"{first_action},,'=Lead,2026-12-27T07:00:00\r\n"
+        "2026-12-28T08:00:00,1.00\r\n"
+        f"{first_action},,'=Lead,2026-12-27T07:00:00,1.00\r\n"
     )
 
 
@@ -110,7 +116,7 @@ CASES = [
         "list_handover_decision_events",
         "handover_decisions_csv",
         entries("handover_created", "handover_withdrawn", "handover_created"),
-        "action,shift,by,when\r\n",
+        "action,shift,by,when,median_handover_decisions_per_actor\r\n",
         body("created", "withdrawn", "created"),
     ),
     (
@@ -122,7 +128,7 @@ CASES = [
             "instruction-version-withdrawn",
             "mystery-kind",
         ),
-        "action,detail,by,when\r\n",
+        "action,detail,by,when,median_instruction_decisions_per_actor\r\n",
         body("set-created", "version-withdrawn", "mystery-kind"),
     ),
     (
@@ -130,7 +136,7 @@ CASES = [
         "list_labeler_status_events",
         "labeler_status_history_csv",
         entries("labeler_left", "labeler_reactivated", "labeler_left"),
-        "action,detail,by,when\r\n",
+        "action,detail,by,when,median_labeler_status_decisions_per_actor\r\n",
         body("left", "reactivated", "left"),
     ),
     (
@@ -138,7 +144,7 @@ CASES = [
         "list_training_decision_events",
         "training_decisions_csv",
         entries("training-created", "training-cancelled", "mystery-kind"),
-        "action,detail,by,when\r\n",
+        "action,detail,by,when,median_training_decisions_per_actor\r\n",
         body("created", "cancelled", "mystery-kind"),
     ),
     (
@@ -146,7 +152,7 @@ CASES = [
         "list_year_archive_decision_events",
         "year_archive_decisions_csv",
         entries("year-archived", "year-deleted", "mystery-kind"),
-        "action,detail,by,when\r\n",
+        "action,detail,by,when,median_year_archive_decisions_per_actor\r\n",
         body("archived", "deleted", "mystery-kind"),
     ),
 ]

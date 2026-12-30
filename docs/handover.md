@@ -1,5 +1,7 @@
 ### 13b. Shift handover, open items for the next shift
 
+This page explains shift handover and the open items passed to the next shift.
+
 Open **Shift handover** and write the handover yourself: the
 shift, who hands over to whom, a note, and each open item with a
 named owner. No source can choose your open items, so nothing is
@@ -71,3 +73,6 @@ restore a handover or an item with a reason, all from the screen; a withdrawn ha
 refuses new items, closing, and acknowledgement until restored,
 and restoring is refused while a standing duplicate exists, so
 nothing is counted twice.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

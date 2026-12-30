@@ -1,5 +1,8 @@
 ### 7. Deliver the final batch with a quality report
 
+This page explains how the final batch is delivered with its quality
+report, and how the counts reconcile.
+
 On the **Deliver** page, create each delivery file. Counts always
 reconcile: imported = delivered + excluded, with blocked tasks listed
 by id and reason. A task with no final label or open rework blocks
@@ -140,3 +143,6 @@ Any other id — non-ASCII digits, leading zeros, very long digit strings,
 or text — is carried verbatim as `external_id` and the numeric id is a
 sequential number that cannot collide with a converted one, so no task
 identity is rewritten or lost in delivery.
+
+Sources: the verified format and measure references are collected in
+[sources.md](sources.md).

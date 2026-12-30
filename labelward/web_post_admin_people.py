@@ -175,6 +175,8 @@ class HandlerPostAdminPeopleMixin:
                     field("hourly_rate"),
                     reason=field("reason"),
                     actor=field("actor"),
+                    expected_hours=field("expected_hours") or None,
+                    expected_hourly_rate=field("expected_hourly_rate") or None,
                 )
                 return f"/wages/{statement_id}?msg=Entry+corrected"
             if match.group(3) == "cancel":

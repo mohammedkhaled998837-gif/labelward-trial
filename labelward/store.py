@@ -175,6 +175,7 @@ class Store(
             directory = os.path.dirname(os.path.abspath(path))
             os.makedirs(directory, exist_ok=True)
         self._lock = threading.RLock()
+        self._atomic_depth = 0
         # One archive bundle is written at a time per store; a second
         # concurrent archive is refused by name instead of racing
         # the bundle folder and the archive row.
@@ -245,6 +246,7 @@ class Store(
             ("rework_requests", "recorded_date", "TEXT"),
             ("rework_requests", "resolved_recorded_date", "TEXT"),
             ("rework_requests", "recalled_recorded_date", "TEXT"),
+            ("payout_lines", "entry_id", "INTEGER"),
         ):
             existing = {
                 row["name"] for row in self.db.execute(f"PRAGMA table_info({table})")
@@ -298,6 +300,51 @@ class Store(
         with self._lock:
             if self.db.in_transaction:
                 self.db.rollback()
+
+    @contextlib.contextmanager
+    def atomic(self, what: str) -> Iterator[None]:
+        """One press, one transaction, nestable.
+
+        The outermost block takes BEGIN IMMEDIATE (write lock before
+        any check reads) and commits or rolls back whole; inner
+        blocks join it instead of committing early the way
+        ``with self.db`` would. A failure at any step leaves the
+        database exactly as it was before the press.
+        """
+        with self._lock:
+            if self._atomic_depth:
+                self._atomic_depth += 1
+                try:
+                    yield
+                finally:
+                    self._atomic_depth -= 1
+                return
+            try:
+                self.db.execute("BEGIN IMMEDIATE")
+            except sqlite3.Error:
+                raise StoreError(
+                    f"the database was busy {what}; nothing was changed, try again"
+                ) from None
+            self._atomic_depth = 1
+            try:
+                yield
+            except StoreError:
+                self.db.rollback()
+                raise
+            except sqlite3.Error:
+                self.db.rollback()
+                raise StoreError(
+                    f"{what} was refused by the database (a "
+                    "concurrent change may have won); nothing was "
+                    "changed by this attempt"
+                ) from None
+            except BaseException:
+                self.db.rollback()
+                raise
+            else:
+                self.db.commit()
+            finally:
+                self._atomic_depth = 0
 
     @contextlib.contextmanager
     def _immediate(self, what: str) -> Iterator[None]:

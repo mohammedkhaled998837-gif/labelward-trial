@@ -29,12 +29,12 @@ revised task among tasks is a true 0.00, and no target share is
 applied.
 """
 
-import csv
 import io
 from collections.abc import Sequence
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_admin_types import FinalCorrectionRow
 from .store_common import _csv_cell
 from .store_quality_agreement import ItemStateRow
@@ -364,7 +364,7 @@ def revisions_csv(report: RevisionsReport) -> str:
     share = report["revised_share_percent"]
     share_text = "" if share is None else format(share, ".2f")
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "external_id",

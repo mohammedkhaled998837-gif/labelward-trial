@@ -7,7 +7,10 @@ Decisions 4 = accepted 3 + undone 1, newest first
 Dana/Karim/Mona/Lead, each row naming the batch as recorded now,
 the recorded detail, and who decided. Empty is Decisions 0 named,
 CSV header only. Markup is escaped and CSV formula cells are
-escaped.
+escaped. Medians by hand from these rows: per batch Alpha 3 and
+Beta 1, sorted 1, 3, middle two (1 + 3) / 2 = 2.00; per actor
+Lead, Mona, Karim and Dana 1 each, sorted 1, 1, 1, 1, middle
+two (1 + 1) / 2 = 1.00.
 """
 
 import csv
@@ -72,6 +75,12 @@ class AllAcceptanceDecisionsPrintTest(unittest.TestCase):
         self.assertIn("Decisions 4", sheet)
         self.assertIn("Accepted 3", sheet)
         self.assertIn("Undone 1", sheet)
+        # Hand: batches 3 and 1 -> (1 + 3) / 2 = 2.00; four
+        # actors at 1 each -> (1 + 1) / 2 = 1.00.
+        self.assertIn("Median acceptance decisions per batch: 2.00", sheet)
+        self.assertIn(
+            "Median acceptance decisions per actor across batches: 1.00", sheet
+        )
         self.assertIn("Alpha3981", sheet)
         self.assertIn("Beta3981", sheet)
         self.assertIn("=Lead &lt;3981&gt;", sheet)
@@ -102,9 +111,14 @@ class AllAcceptanceDecisionsPrintTest(unittest.TestCase):
                 "by",
                 "when",
                 "median_acceptance_decisions_per_batch",
+                "median_all_acceptance_decisions_per_actor",
             ],
         )
         self.assertEqual(len(rows), 5)
+        # Hand: (1 + 3) / 2 = 2.00 per batch, (1 + 1) / 2 = 1.00
+        # per actor, on every row.
+        self.assertEqual([row[5] for row in rows[1:]], ["2.00"] * 4)
+        self.assertEqual([row[6] for row in rows[1:]], ["1.00"] * 4)
         self.assertEqual(
             [row[0] for row in rows[1:]],
             ["accepted", "undone", "accepted", "accepted"],

@@ -1,5 +1,7 @@
 ### 12. Projects, archive, and retention
 
+This page explains projects, archiving, and retention, none of which the program invents for you.
+
 Owner: the QA lead. Project grouping and retention have no
 external source, so the program invents neither: every import
 asks the batch's project — an existing project, a new project by
@@ -157,3 +159,6 @@ rather than being invented as a named actor, an actor with no
 recorded decision is not invented as a zero, with no named
 actor at all it is undefined, never 0, and no typical decision
 count is imposed.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

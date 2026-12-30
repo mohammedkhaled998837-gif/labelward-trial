@@ -49,7 +49,6 @@ when no included task is unanimous. No pass/fail band is
 applied; that judgment is the lead's.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
@@ -57,6 +56,7 @@ from fractions import Fraction
 from itertools import combinations
 from typing import Any, TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 
@@ -251,7 +251,7 @@ def _fmt(value: float | None) -> str:
 def fleiss_csv(report: FleissReport) -> str:
     """Summary rows plus one row per label, undefined named."""
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(["kind", "measure", "value", "share"])
     summary: list[tuple[str, str]] = [
         ("included_tasks", str(report["included_tasks"])),

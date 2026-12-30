@@ -51,6 +51,25 @@ def _median_rate_note(statement: WageStatementRow) -> str:
     )
 
 
+def _cancelled_note(statement: WageStatementRow, excluded_from: str) -> str:
+    """Name every cancelled entry the total excludes, with its
+    reason, so an unpaid labeler is never an anonymous count on
+    the screen or the printed statement."""
+    cancelled = [e for e in statement["entries"] if e["cancelled_at"]]
+    if not cancelled:
+        return ""
+    listed = "; ".join(
+        f"{esc(entry['labeler_name'])} "
+        f"({esc(entry['cancel_reason'])}, by {esc(entry['cancelled_by'])})"
+        for entry in cancelled
+    )
+    return (
+        f"<p>{len(cancelled)} cancelled entr"
+        + ("y is" if len(cancelled) == 1 else "ies are")
+        + f" excluded from {excluded_from}: {listed}.</p>"
+    )
+
+
 def _missing_note(names: list[str]) -> str:
     """Name registered labelers with no entry in this statement,
     so the total never excludes anyone silently."""
@@ -98,6 +117,10 @@ class WagesStatementPagesMixin(WagesCorrectionsPagesMixin):
                 standing = "active"
                 actions = self.form(
                     f"/wages/{statement_id}/entries/{entry['id']}/correct",
+                    f'<input type="hidden" name="expected_hours" '
+                    f'value="{esc(entry["hours"])}">'
+                    f'<input type="hidden" name="expected_hourly_rate" '
+                    f'value="{esc(entry["hourly_rate"])}">'
                     "<label>Hours "
                     f'<input name="hours" value="{esc(entry["hours"])}" '
                     "required></label> "
@@ -150,14 +173,7 @@ class WagesStatementPagesMixin(WagesCorrectionsPagesMixin):
             f'<option value="{entry["id"]}">{esc(entry["name"])}</option>'
             for entry in self.store.list_labelers()
         )
-        cancelled_note = (
-            f"<p>{statement['cancelled_count']} cancelled "
-            "entr"
-            + ("y is" if statement["cancelled_count"] == 1 else "ies are")
-            + " excluded from the totals and the export.</p>"
-            if statement["cancelled_count"]
-            else ""
-        )
+        cancelled_note = _cancelled_note(statement, "the totals and the export")
         if statement["cancelled_at"]:
             standing_block = (
                 f'<p class="warn">This statement is cancelled: '
@@ -264,13 +280,7 @@ class WagesStatementPagesMixin(WagesCorrectionsPagesMixin):
         )
         if not rows:
             rows = '<tr><td colspan="4">No entries.</td></tr>'
-        cancelled_note = (
-            f"<p>{statement['cancelled_count']} cancelled entr"
-            + ("y is" if statement["cancelled_count"] == 1 else "ies are")
-            + " excluded from the lines and the total.</p>"
-            if statement["cancelled_count"]
-            else ""
-        )
+        cancelled_note = _cancelled_note(statement, "the lines and the total")
         body = (
             print_head(f"Pay statement #{statement_id}", "52rem")
             + f"""<p class="no-print"><a href="/wages/{statement_id}">Back to the

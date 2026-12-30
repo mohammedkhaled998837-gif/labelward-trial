@@ -20,7 +20,6 @@ no standing answered note means the median is undefined, never 0,
 and no answer-time target is applied.
 """
 
-import csv
 import datetime
 import io
 import sqlite3
@@ -28,6 +27,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_admin_types import EventRow, event_row
 from .store_common import (
     StoreError,
@@ -366,7 +366,7 @@ class StoreItemNotesMixin(StoreContract):
     def item_notes_csv(self) -> bytes:
         report = self.item_notes()
         out = io.StringIO()
-        writer = csv.writer(out, lineterminator="\n")
+        writer = csv_writer(out, lineterminator="\n")
         writer.writerow(
             [
                 "batch",

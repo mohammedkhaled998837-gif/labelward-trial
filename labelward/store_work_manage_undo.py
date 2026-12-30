@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from .store_common import (
     StoreError,
     annotations_text,
+    atomic_press,
     check_no_control_chars,
     kind_decision_events,
 )
@@ -23,6 +24,7 @@ from .store_work_manage_types import (
 
 
 class StoreWorkManageUndoMixin(StoreWorkManageContract):
+    @atomic_press("undoing the adjudication")
     def undo_adjudication(self, item_id: int, actor: str | None = None) -> bool:
         check_no_control_chars(actor or "", "who undoes this adjudication")
         item = self.get_item(item_id)
@@ -34,7 +36,7 @@ class StoreWorkManageUndoMixin(StoreWorkManageContract):
         if not row:
             return False  # already undone; recognised, not applied twice
         self._refuse_quiet_final_change(item)
-        with self.db:
+        with self.atomic("undoing the final decision"):
             self.db.execute("DELETE FROM adjudications WHERE item_id = ?", (item_id,))
             was = (
                 repr(row["final_label"])
@@ -52,6 +54,7 @@ class StoreWorkManageUndoMixin(StoreWorkManageContract):
             )
         return True
 
+    @atomic_press("undoing the acceptance")
     def undo_accept_single(self, item_id: int, actor: str | None = None) -> bool:
         check_no_control_chars(actor or "", "who undoes this acceptance")
         item = self.get_item(item_id)
@@ -63,7 +66,7 @@ class StoreWorkManageUndoMixin(StoreWorkManageContract):
         ).fetchone()
         if exists:
             self._refuse_quiet_final_change(item)
-        with self.db:
+        with self.atomic("undoing the final decision"):
             cur = self.db.execute(
                 "DELETE FROM accepted_singles WHERE item_id = ?", (item_id,)
             )

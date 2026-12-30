@@ -46,13 +46,13 @@ undefined, never 0; no weekly-error target is sourced, so none
 is applied.
 """
 
-import csv
 import datetime
 import io
 from collections.abc import Iterable
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 UNCATEGORISED = "uncategorised"
@@ -190,7 +190,7 @@ def _percent(part: int, total: int) -> Decimal:
 
 def trend_csv(report: ErrorTrendReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "week",

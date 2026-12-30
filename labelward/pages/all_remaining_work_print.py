@@ -9,12 +9,13 @@ this register assumes no rate and no start date, it only lists
 what is left everywhere right now.
 """
 
-import csv
 import io
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol, TypedDict
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_types import BatchRow
 from ..store_capacity import CapacityRemaining
 from ..store_common import _csv_cell
@@ -47,20 +48,14 @@ def median_remaining_per_batch(
     work counts as a real zero; with no batch at all the median
     is undefined, never 0. No typical remaining count is
     invented."""
-    counts = sorted(batch_remaining)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(batch_remaining)
 
 
 def median_remaining_per_batch_text(
     batch_remaining: Sequence[int],
 ) -> str:
     median = median_remaining_per_batch(batch_remaining)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def median_all_remaining_per_labeler(
@@ -77,20 +72,14 @@ def median_all_remaining_per_labeler(
     such labeler the median is undefined, never 0. Unassigned
     tasks and open disagreements stay separate. No typical
     remaining count is invented."""
-    counts = sorted(total for _, total in labeler_totals)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts((total for _, total in labeler_totals))
 
 
 def median_all_remaining_per_labeler_text(
     labeler_totals: Mapping[int, int],
 ) -> str:
     median = median_all_remaining_per_labeler(list(labeler_totals.items()))
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class AllRemainingWorkPrintStore4061(Protocol):
@@ -232,7 +221,7 @@ it assigns and submits nothing.</p>
         median_text = median_remaining_per_batch_text(batch_remaining)
         median_labeler_text = median_all_remaining_per_labeler_text(labeler_totals)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "batch",

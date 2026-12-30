@@ -25,11 +25,12 @@ several files), so the sheet header and CSV column say
 `delivery_versions` and the number are unchanged.
 """
 
-import csv
 import io
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_common import _csv_cell
 from ..store_periods_month_types import MonthRow as Month
 from .common import esc
@@ -47,18 +48,12 @@ def median_month_excluded_per_batch(counts: list[int]) -> Fraction | None:
     period is undefined, never 0, and no typical excluded
     count is set.
     """
-    if not counts:
-        return None
-    ordered = sorted(counts)
-    middle = len(ordered) // 2
-    if len(ordered) % 2:
-        return Fraction(ordered[middle])
-    return Fraction(ordered[middle - 1] + ordered[middle], 2)
+    return median_of_counts(counts)
 
 
 def _median_month_excluded_text(counts: list[int]) -> str:
     median = median_month_excluded_per_batch(counts)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class MonthBatchesPrintStore(Protocol):
@@ -154,7 +149,7 @@ records and clears nothing.</p>
             "" if excluded_median is None else f"{float(excluded_median):.2f}"
         )
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "start",

@@ -121,7 +121,21 @@ class WagesTest(unittest.TestCase):
         self.assertEqual(statement["total_pay"], "2865.00")
         self.assertEqual(statement["cancelled_count"], 1)
         status, raw, _ = self.day.request("GET", f"/wages/{statement_id}.csv")
-        self.assertNotIn("Sara", raw.decode("utf-8"))
+        self.assertEqual(status, 200)
+        rows = list(csv.reader(io.StringIO(raw.decode("utf-8"))))
+        # Omar alone stays payable: 30 x 95.50 = 2865.00, and the
+        # median of the one active rate is that rate, 95.50.
+        self.assertIn(["Omar", "30", "95.50", "EGP", "2865.00", "95.50"], rows)
+        self.assertIn(["Total", "30", "", "EGP", "2865.00", "95.50"], rows)
+        # Sara is named as cancelled with her reason, by design, so
+        # an unpaid labeler is never an anonymous count; she has no
+        # payable row (no row starts with her name).
+        self.assertIn(["Cancelled entries excluded", "1"], rows)
+        self.assertIn(
+            ["Cancelled entry excluded", "Sara", "Paid in the previous statement."],
+            rows,
+        )
+        self.assertNotIn("Sara", [row[0] for row in rows if row])
         self.post(
             f"/wages/{statement_id}/entries/{entries['Sara']['id']}/restore",
             {"reason": "She was not paid before after all.", "actor": "QA lead"},

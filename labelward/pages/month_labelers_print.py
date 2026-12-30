@@ -7,12 +7,13 @@ as their own sheets. No period is assumed: store.month refuses a
 missing period by name.
 """
 
-import csv
 import io
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_common import _csv_cell
 from ..store_periods_month_types import MonthPersonRow, MonthRow
 from .common import esc, rate
@@ -33,20 +34,14 @@ def median_month_assignments_per_labeler(
     zero, and with no labeler row at all the median is
     undefined, never 0. No typical assignment count is
     imposed."""
-    counts = sorted(person["assignments"] for person in people)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(person["assignments"] for person in people)
 
 
 def median_month_assignments_per_labeler_text(
     people: Sequence[MonthPersonRow],
 ) -> str:
     median = median_month_assignments_per_labeler(people)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class MonthLabelersPrintStore(Protocol):
@@ -126,7 +121,7 @@ reason. Printing these rows records and clears nothing.</p>
         dates on every row."""
         month = self.store.month(start, end)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "start",

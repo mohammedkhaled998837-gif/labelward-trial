@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_assign import BatchAssignmentRow
 from ..store_batches_types import BatchRow
 from .common import csv_text, esc
@@ -32,13 +33,7 @@ def _version_text(row: BatchAssignmentRow) -> str:
 
 
 def _median_count(counts: list[int]) -> Fraction | None:
-    ordered = sorted(counts)
-    if not ordered:
-        return None
-    middle = len(ordered) // 2
-    if len(ordered) % 2:
-        return Fraction(ordered[middle])
-    return Fraction(ordered[middle - 1] + ordered[middle], 2)
+    return median_of_counts(counts)
 
 
 def median_batch_assignments_per_labeler(
@@ -59,7 +54,7 @@ def median_batch_assignments_per_labeler_text(
     rows: Sequence[BatchAssignmentRow],
 ) -> str:
     median = median_batch_assignments_per_labeler(rows)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def median_batch_assignments_per_task(
@@ -80,7 +75,7 @@ def median_batch_assignments_per_task_text(
     rows: Sequence[BatchAssignmentRow],
 ) -> str:
     median = median_batch_assignments_per_task(rows)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class BatchAssignmentsPrintPagesMixin:

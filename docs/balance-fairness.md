@@ -1,5 +1,7 @@
 # Label balance and assignment fairness
 
+This page explains label balance against your own targets and whether assignments are shared fairly.
+
 **Label balance.** The batch's **Label balance** page shows the
 final label distribution (final boxes by label for a detection
 batch, named as such) as counts and shares, and compares it with
@@ -180,3 +182,6 @@ both stay visible, and the actual share is **undefined**, never
 0, when the batch has no standing assignments. The **Printable
 assignment fairness sheet** carries the same comparison for paper
 or PDF and refuses by name before targets are entered.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

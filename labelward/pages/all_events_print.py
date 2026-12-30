@@ -7,13 +7,13 @@ record. The per-batch sheet covers one batch only, so the whole
 operation's recorded story otherwise has no one paper trace.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
 from ..median_common import median_count_text, median_of_counts, median_per_name
 from ..store_admin_types import AllEventRow4064
 from ..store_common import _csv_cell
@@ -142,7 +142,7 @@ records nothing.</p>
         """One row per recorded event, same rows as the sheet."""
         entries = self._all_events_register4064()
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "batch",

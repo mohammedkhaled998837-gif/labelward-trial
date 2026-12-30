@@ -1,10 +1,11 @@
 """Screen page methods split from web.py; behavior unchanged."""
 
-import csv
 import io
 from decimal import Decimal
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_decimal_counts
 from ..store_admin_types import EventRow
 from ..store_batches_types import BatchRow, ImportReportRow
 from ..store_common import _csv_cell
@@ -95,13 +96,9 @@ class DashboardPagesMixin(ImportReportsPrintPagesMixin):
         standing batches (NIST/SEMATECH e-Handbook 1.3.5.1).
         Archived batches stay out; with no standing batch the
         median is undefined, never 0."""
-        counts = sorted(b["item_count"] for b in batches if b["archived_at"] is None)
-        if not counts:
-            return None
-        middle = len(counts) // 2
-        if len(counts) % 2:
-            return Decimal(counts[middle])
-        return (Decimal(counts[middle - 1]) + Decimal(counts[middle])) / 2
+        return median_decimal_counts(
+            b["item_count"] for b in batches if b["archived_at"] is None
+        )
 
     @staticmethod
     def _median_batch_tasks_text(batches: list[BatchRow]) -> str:
@@ -115,13 +112,9 @@ class DashboardPagesMixin(ImportReportsPrintPagesMixin):
         standing batches (NIST/SEMATECH e-Handbook 1.3.5.1).
         Archived batches stay out; with no standing batch the
         median is undefined, never 0."""
-        counts = sorted(len(b["label_set"]) for b in batches if not b["archived_at"])
-        if not counts:
-            return None
-        middle = len(counts) // 2
-        if len(counts) % 2:
-            return Decimal(counts[middle])
-        return (Decimal(counts[middle - 1]) + Decimal(counts[middle])) / 2
+        return median_decimal_counts(
+            len(b["label_set"]) for b in batches if not b["archived_at"]
+        )
 
     @staticmethod
     def _median_batch_labels_text(batches: list[BatchRow]) -> str:
@@ -139,17 +132,11 @@ class DashboardPagesMixin(ImportReportsPrintPagesMixin):
         with no standing batch carrying a recorded overlap the
         median is undefined, never 0, and no typical overlap count
         is imposed."""
-        counts = sorted(
+        return median_decimal_counts(
             overlap
             for b in batches
             if b["archived_at"] is None and (overlap := b["overlap_count"]) is not None
         )
-        if not counts:
-            return None
-        middle = len(counts) // 2
-        if len(counts) % 2:
-            return Decimal(counts[middle])
-        return (Decimal(counts[middle - 1]) + Decimal(counts[middle])) / 2
 
     @staticmethod
     def _median_batch_overlap_text(batches: list[BatchRow]) -> str:
@@ -255,7 +242,7 @@ class DashboardPagesMixin(ImportReportsPrintPagesMixin):
             "" if median_overlap is None else format(median_overlap, ".2f")
         )
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "id",
@@ -377,7 +364,7 @@ undefined, never 0 (median definition: NIST/SEMATECH e-Handbook
         and the printed sheet, one row per batch, archived batches
         named with their reason."""
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             ["batch", "type", "tasks", "labels", "project", "created", "state"]
         )

@@ -17,7 +17,7 @@ from collections import Counter
 from collections.abc import Sequence
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
-from statistics import mean, median
+from statistics import mean
 from typing import TYPE_CHECKING, Protocol
 
 from ..adjudication_aging import (
@@ -31,6 +31,7 @@ from ..adjudication_aging import (
     checked_as_of,
     checked_max_wait,
 )
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_types import BatchRow
 from ..store_common import StoreError, _csv_cell, csv_text
 from .common import esc
@@ -48,7 +49,7 @@ class AllAdjudicationAgingPrintStore4075(Protocol):
     ) -> AgingReport: ...
 
 
-def _age_text4075(value: float | int | None) -> str:
+def _age_text4075(value: float | int | Fraction | None) -> str:
     return "undefined" if value is None else f"{value:.2f}"
 
 
@@ -65,20 +66,14 @@ def median_all_blocking_per_batch(
     invented as a zero; with nothing blocking at all the median
     is undefined, never 0. No typical blocking count is
     invented."""
-    counts = sorted(Counter(name for name, _ in entries).values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(Counter(name for name, _ in entries).values())
 
 
 def median_all_blocking_per_batch_text(
     entries: Sequence[tuple[str, object]],
 ) -> str:
     median = median_all_blocking_per_batch(entries)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class AllAdjudicationAgingPrintPagesMixin4075:
@@ -144,7 +139,7 @@ class AllAdjudicationAgingPrintPagesMixin4075:
             f"Future-dated {future}. "
             f"oldest age {_age_text4075(max(ages) if ages else None)} "
             f"day(s), median age "
-            f"{_age_text4075(float(median(ages)) if ages else None)} "
+            f"{_age_text4075(median_of_counts(ages))} "
             f"day(s), mean age "
             f"{_age_text4075(float(mean(ages)) if ages else None)} "
             f"day(s), first quartile age "

@@ -1,10 +1,10 @@
 """Reading wage statements: totals, history, accountant CSV."""
 
-import csv
 import io
 from collections.abc import Sequence
 from decimal import Decimal, localcontext
 
+from .csv_writer import csv_writer
 from .store_admin_types import EventRow, event_row
 from .store_common import StoreError
 from .store_contract import StoreContract
@@ -204,7 +204,7 @@ class StoreWagesReadMixin(StoreContract):
         )
         median_text = "" if median is None else format(median, "f")
         out = io.StringIO()
-        writer = csv.writer(out, lineterminator="\n")
+        writer = csv_writer(out, lineterminator="\n")
         writer.writerow(["Period", statement["period_start"], statement["period_end"]])
         writer.writerow(["Currency", cell(statement["currency"])])
         writer.writerow(["Decimal places", statement["decimal_places"]])
@@ -238,6 +238,17 @@ class StoreWagesReadMixin(StoreContract):
             writer.writerow(
                 ["Cancelled entries excluded", statement["cancelled_count"]]
             )
+            # Name each excluded entry with its reason, so an unpaid
+            # labeler is never an anonymous count in the export.
+            for entry in statement["entries"]:
+                if entry["cancelled_at"]:
+                    writer.writerow(
+                        [
+                            "Cancelled entry excluded",
+                            cell(entry["labeler_name"]),
+                            cell(entry["cancel_reason"] or ""),
+                        ]
+                    )
         for name in self.wage_statement_missing_labelers(statement_id):
             writer.writerow(["No entry in this statement", cell(name)])
         return out.getvalue().encode("utf-8")

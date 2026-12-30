@@ -1,5 +1,7 @@
 ### Undo and correct, from the screen
 
+This page explains how entries made from the screen are undone or corrected from the screen.
+
 Every screen field is read as typed before it is trimmed: a
 control character in a posted field (except tab, and line breaks
 in long text) is refused naming the field and its U+XXXX code,
@@ -53,3 +55,6 @@ changed or cleared; task excluded and un-excluded; delivery superseded
 by a corrected delivery; instruction version withdrawn while unused or citation corrected with a reason; error cause cleared; training answer withdrawn, bar corrected, session cancelled and reopened. Undoing twice is recognised as already done,
 not applied twice. Every batch page and task page shows its history:
 who, when, and the reason or note where one was required.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

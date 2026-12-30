@@ -17,11 +17,11 @@ undefined when no share is defined. A cancelled statement is
 refused until restored, as its accountant export is.
 """
 
-import csv
 import io
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import StoreError, _csv_cell
 from .store_wages import (
     WageStatementRow,
@@ -133,7 +133,7 @@ def cost_per_task_csv(report: CostPerTaskReport) -> str:
         )
     cost = report["cost_per_final_task"]
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "statement_id",

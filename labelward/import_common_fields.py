@@ -3,6 +3,7 @@
 import datetime
 import re
 from collections.abc import Iterable, Mapping
+from typing import Any, TypeVar
 
 from .import_common_reading import _is_number, control_char, id_control_char
 from .import_common_types import FieldFault
@@ -16,6 +17,28 @@ from .import_common_types import FieldFault
 # in one named warning. field_fault names why a present value is
 # refused (None when absent, null, or clean); each parser keeps
 # its own error wording for the field it was reading.
+
+
+_T = TypeVar("_T")
+
+
+def required(value: _T | None, what: str) -> _T:
+    """The value a producer promised, or a refusal naming it.
+
+    Narrowing sites use this instead of ``assert value is not
+    None``: an assert vanishes under ``python -O``, while this
+    raises the same named error in every run mode.
+    """
+    if value is None:
+        raise ValueError(f"{what} is missing; refusing to continue without it")
+    return value
+
+
+def required_mapping(value: object, what: str) -> Mapping[Any, Any]:
+    """The mapping a producer promised, or a refusal naming it."""
+    if not isinstance(value, Mapping):
+        raise ValueError(f"{what} is not a mapping; refusing to read it as one")
+    return value
 
 
 def _fault(

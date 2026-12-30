@@ -19,12 +19,12 @@ file size is set. `median_delivered_tasks_per_file` rides on
 every delivery-note CSV row as the last column.
 """
 
-import csv
 import io
 from collections.abc import Iterable
 from fractions import Fraction
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 from .store_delivery_types import (
     DeliveryFileBase,
@@ -148,7 +148,7 @@ def delivery_print_report(
 
 def delivery_print_csv(report: DeliveryPrintReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "version_no",

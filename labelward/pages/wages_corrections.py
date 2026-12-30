@@ -4,7 +4,6 @@ Moved verbatim out of wages_statement.py (sheet 5745) so neither
 module sits over 500 lines; no behaviour change.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
@@ -12,6 +11,8 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_common import _csv_cell
 from ..store_wages import (
     WageHistoryRow,
@@ -44,13 +45,7 @@ def median_wage_corrections_per_entry(
     corrected is not in the register and is not invented as a
     zero; with no correction at all the median is undefined,
     never 0. No typical correction count is imposed."""
-    counts = sorted(correction_counts)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(correction_counts)
 
 
 def _median_wage_corrections_per_entry_text(
@@ -59,7 +54,7 @@ def _median_wage_corrections_per_entry_text(
     median = median_wage_corrections_per_entry(
         list(Counter(r["labeler"] for r in corrections).values())
     )
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class WagesCorrectionsPagesMixin(PagesShellContract):
@@ -187,7 +182,7 @@ with its reason.</p>
         if statement is None:
             return None
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "statement",

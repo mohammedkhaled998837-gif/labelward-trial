@@ -1,9 +1,9 @@
 """Wages screen: hours and pay per labeler, accountant statement."""
 
-import csv
 import io
 from decimal import Decimal
 
+from ..csv_writer import csv_writer
 from ..store_common import _csv_cell
 from ..store_payout import PayoutBatchRow
 from ..store_wages import exact_quantize, exact_sum
@@ -162,9 +162,14 @@ exchange rate is invented.</p>
 
     @staticmethod
     def _payout_standing(batch: PayoutBatchRow) -> str:
-        if batch["cancelled_at"]:
-            return f"cancelled: {batch['cancel_reason']}"
-        return "standing"
+        standing = (
+            f"cancelled: {batch['cancel_reason']}"
+            if batch["cancelled_at"]
+            else "standing"
+        )
+        if batch["statement_cancel_reason"]:
+            standing += f"; statement cancelled: {batch['statement_cancel_reason']}"
+        return standing
 
     def payout_batches_print_page(self, statement_id: int) -> bytes | None:
         """The statement's payout batches as a clean printed list:
@@ -235,7 +240,7 @@ reason and stays outside the standing totals.</p>
         if batches is None:
             return None
         out = io.StringIO()
-        writer = csv.writer(out, lineterminator="\n")
+        writer = csv_writer(out, lineterminator="\n")
         writer.writerow(
             [
                 "reference",

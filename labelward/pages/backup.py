@@ -1,6 +1,5 @@
 """Screen page methods split from web.py; behavior unchanged."""
 
-import csv
 import io
 import sqlite3
 import unicodedata
@@ -8,6 +7,8 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Protocol
 from urllib.parse import urlencode
 
+from ..csv_writer import csv_writer
+from ..median_common import median_decimal_counts
 from ..store_backup import BackupEntry
 from ..store_backup_restore import DeliveryFact
 from ..store_common import Annotation, StoreError, _csv_cell
@@ -50,13 +51,7 @@ class BackupPagesMixin(PagesShellContract):
         1.3.5.1 Measures of Location). With no backup listed
         the median is undefined, never 0. No typical backup
         size is invented."""
-        sizes = sorted(entry["size_bytes"] for entry in entries)
-        if not sizes:
-            return None
-        middle = len(sizes) // 2
-        if len(sizes) % 2:
-            return Decimal(sizes[middle])
-        return Decimal(sizes[middle - 1] + sizes[middle]) / 2
+        return median_decimal_counts(entry["size_bytes"] for entry in entries)
 
     @classmethod
     def _median_backup_size_text(cls, entries: list[BackupEntry]) -> str:
@@ -207,7 +202,7 @@ this folder; a backup without a readable manifest is named
         entries = self._backup_entries(folder)
         median = self._median_backup_size_bytes(entries)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "folder",

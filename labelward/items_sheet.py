@@ -8,12 +8,12 @@ who and why; a task with no final keeps the screen's named reason.
 
 from __future__ import annotations
 
-import csv
 import io
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 from .store_quality_agreement import ItemStateRow
 from .store_work_submit import StoredAnnotation
@@ -96,7 +96,7 @@ def median_answers_per_task_text(states: list[ItemStateRow]) -> str:
 
 def tasks_csv(states: list[ItemStateRow]) -> bytes:
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "task",

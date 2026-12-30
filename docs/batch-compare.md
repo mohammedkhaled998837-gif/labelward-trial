@@ -1,5 +1,7 @@
 # Batch compare, summary, tasks, confusion matrices
 
+This page explains how two batches are compared side by side and how their confusion matrices are read.
+
 **Batch compare.** The **Batch compare** page puts two batches'
 quality side by side: you choose the left and right batch —
 nothing is preselected and no winner is declared. Each side shows
@@ -225,3 +227,6 @@ diagnostic odds ratio with its label count, prevalence, label
 bias, bias minus prevalence, and accuracy. A printable sheet of
 the same matrices (signature lines, no form; an archived batch
 prints named as archived) is linked from the page.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

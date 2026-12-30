@@ -12,11 +12,11 @@ No retention period is invented: how long a batch stays archived is
 the QA lead's decision, made by restoring it.
 """
 
-import csv
 import io
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TYPE_CHECKING, TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import (
     BatchKindDecisionRow,
     StoreError,
@@ -179,7 +179,7 @@ class StoreBatchArchiveMixin(StoreContract):
     def batch_archive_csv(self, batch_id: int) -> str:
         state = self.batch_archive_state(batch_id)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "batch_id",

@@ -10,13 +10,14 @@ whole operation. This is the lead's sheet: expected answers
 print as they do on the gold screen, and labelers never see it.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
 from ..store_gold import GoldRow
@@ -35,13 +36,7 @@ def median_gold_tasks_per_batch(
     the register and is not invented as a zero; with no gold
     task at all the median is undefined, never 0. No typical
     gold-task count is imposed."""
-    counts = sorted(count for _, count in batch_counts)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts((count for _, count in batch_counts))
 
 
 def _median_gold_tasks_per_batch_text(
@@ -50,7 +45,7 @@ def _median_gold_tasks_per_batch_text(
     median = median_gold_tasks_per_batch(
         list(Counter(name for name, _ in entries).items())
     )
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def median_all_answered_per_gold_task(
@@ -65,13 +60,7 @@ def median_all_answered_per_gold_task(
     nobody answered counts its recorded zero. With no gold task
     at all the median is undefined, never 0. No typical answered
     count is imposed."""
-    counts = sorted(answered_counts)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(answered_counts)
 
 
 def _median_all_answered_per_gold_task_text(
@@ -80,7 +69,7 @@ def _median_all_answered_per_gold_task_text(
     median = median_all_answered_per_gold_task(
         [gold["answered"] for _, gold in entries]
     )
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class AllGoldTasksPrintStore4068(Protocol):
@@ -173,7 +162,7 @@ nothing.</p>
         """One row per gold task, same rows as the sheet."""
         entries = self._all_gold_tasks_register4068()
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "batch",

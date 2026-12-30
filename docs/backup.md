@@ -1,5 +1,7 @@
 ## Backup and restore
 
+This page explains backing up the database and restoring it without losing the current one.
+
 The backups in the folder entered on the Backup screen also print as
 a clean sheet (`/backup/print?folder=...`) and download as CSV
 (`/backup.csv?folder=...`) with the same rows; no folder is assumed,
@@ -72,3 +74,6 @@ backup copy, point `LABELWARD_DB` at the copy, and try again.
 Related SQLite references:
 `VACUUM INTO` (<https://www.sqlite.org/lang_vacuum.html>) and WAL
 behaviour (<https://www.sqlite.org/wal.html>).
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

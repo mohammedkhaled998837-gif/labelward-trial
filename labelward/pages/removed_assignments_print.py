@@ -13,6 +13,7 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
+from ..median_common import median_of_counts
 from ..store_admin_types import EventRow
 from ..store_batches_types import BatchRow
 from .register_common import (
@@ -41,11 +42,7 @@ def median_removed_assignments_per_task(
         per_task[item_id] = per_task.get(item_id, 0) + 1
     if not per_task:
         return None
-    counts = sorted(per_task.values())
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(per_task.values())
 
 
 def median_removed_assignments_per_task_text(

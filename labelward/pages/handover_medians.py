@@ -8,6 +8,7 @@ medians from the same recorded handovers.
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 
+from ..median_common import median_of_counts, median_of_fractions
 from ..store_handover import HandoverRow
 
 
@@ -21,17 +22,13 @@ def median_done_percent(handovers: list[HandoverRow]) -> str | None:
     undefined when none remain, never 0. No done-share target is
     sourced, so none is applied. Exact fractions, shown to two
     decimals half-up like each handover's own done percent."""
-    shares = sorted(
+    median = median_of_fractions(
         Fraction(h["done_count"] * 100, h["open_count"] + h["done_count"])
         for h in handovers
         if not h["withdrawn_at"] and h["open_count"] + h["done_count"] > 0
     )
-    if not shares:
+    if median is None:
         return None
-    middle = len(shares) // 2
-    median = (
-        shares[middle] if len(shares) % 2 else (shares[middle - 1] + shares[middle]) / 2
-    )
     value = (Decimal(median.numerator) / Decimal(median.denominator)).quantize(
         Decimal("0.01"), rounding=ROUND_HALF_UP
     )
@@ -48,17 +45,11 @@ def median_items_per_handover(handovers: list[HandoverRow]) -> str | None:
     outside; undefined when no standing handover remains, never
     0. No typical item count is sourced, so none is applied.
     Exact fractions, shown to two decimals."""
-    counts = sorted(
+    median = median_of_counts(
         h["open_count"] + h["done_count"] for h in handovers if not h["withdrawn_at"]
     )
-    if not counts:
+    if median is None:
         return None
-    middle = len(counts) // 2
-    median = (
-        Fraction(counts[middle])
-        if len(counts) % 2
-        else Fraction(counts[middle - 1] + counts[middle], 2)
-    )
     value = (Decimal(median.numerator) / Decimal(median.denominator)).quantize(
         Decimal("0.01"), rounding=ROUND_HALF_UP
     )
@@ -86,13 +77,9 @@ def median_handovers_per_creator(handovers: list[HandoverRow]) -> str | None:
             per_creator[creator] = per_creator.get(creator, 0) + 1
     if not per_creator:
         return None
-    counts = sorted(per_creator.values())
-    middle = len(counts) // 2
-    median = (
-        Fraction(counts[middle])
-        if len(counts) % 2
-        else Fraction(counts[middle - 1] + counts[middle], 2)
-    )
+    median = median_of_counts(per_creator.values())
+    if median is None:
+        return None
     value = (Decimal(median.numerator) / Decimal(median.denominator)).quantize(
         Decimal("0.01"), rounding=ROUND_HALF_UP
     )

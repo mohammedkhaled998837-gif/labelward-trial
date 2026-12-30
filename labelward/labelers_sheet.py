@@ -9,13 +9,13 @@ open means pending or rework, as on screen.
 
 from __future__ import annotations
 
-import csv
 import io
 from collections.abc import Sequence
 from decimal import Decimal
 from fractions import Fraction
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_batches_assign import LabelerQueueRow
 from .store_batches_labelers import LabelerRow
 from .store_common import _csv_cell
@@ -99,7 +99,7 @@ def roster_csv(rows: Sequence[RosterRow]) -> bytes:
     median = median_assignments_per_active_labeler(rows)
     open_median = median_open_assignments_per_active_labeler(rows)
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "labeler",

@@ -14,7 +14,9 @@ is Decisions 0 with the colspan-4 empty row. The sheets' own
 count punctuation and line breaks differ (colon/middot against
 period sentences, middot placement included) and pass to the
 helper verbatim; any drift in the shared scaffolding, the
-counts, or a sheet's own words fails here.
+counts, or a sheet's own words fails here. The median line is
+spliced into the golden bytes below with a value calculated by
+hand from the fixture rows, beside the splice.
 """
 
 import types
@@ -645,13 +647,81 @@ EXPECTED = [
     (YEAR_ARCHIVE_POPULATED, YEAR_ARCHIVE_EMPTY),
 ]
 
+# Median lines, by hand from the fixture rows above: the named
+# actors each hold one decision and the None and empty actors
+# stay outside, so the per-actor counts are [1, 1, 1, 1] and
+# the median is the mean of the two middle counts,
+# (1 + 1) / 2 = 1.00. With no entries the median is undefined,
+# never 0. Each pair is (golden tail, median tail with {value}
+# for that hand value); the splice asserts the golden tail
+# occurs exactly once, so the full byte comparison below loses
+# no check.
+MEDIAN_TAILS = [
+    (
+        ".\nEvery quiz creation, attempt, withdrawal, and restore stays on\n",
+        ".\nMedian quiz decisions per actor: {value}\n"
+        "(the middle recorded quiz created/attempt/withdrawn/restored\n"
+        "decision count per actor named in this register, each such\n"
+        "actor weighted equally; NIST/SEMATECH e-Handbook 1.3.5.1, no\n"
+        "typical decision count imposed).\n"
+        "Every quiz creation, attempt, withdrawal, and restore stays on\n",
+    ),
+    (
+        ". Restoring an entry\nclears its cancelled fields",
+        ".\nMedian wage entry decisions per actor: {value}\n"
+        "(the middle recorded wage entry\n"
+        "added/corrected/cancelled/restored decision count per actor\n"
+        "named in this register, each such actor weighted equally;\n"
+        "NIST/SEMATECH e-Handbook 1.3.5.1, no typical decision count\n"
+        "imposed). Restoring an entry\nclears its cancelled fields",
+    ),
+    (
+        ". Each entry names the set or version as\nrecorded;",
+        ". Median instruction decisions per actor: {value}\n"
+        "(the middle recorded set-creation/version-addition/\n"
+        "activation/withdrawal decision count per actor named\n"
+        "in this register, each such actor weighted equally;\n"
+        "NIST/SEMATECH e-Handbook 1.3.5.1, no typical decision\n"
+        "count imposed). Each entry names the set or version as\nrecorded;",
+    ),
+    (
+        ". Each entry names the session as recorded;\nreopening",
+        ". Median training decisions per actor: {value}\n"
+        "(the middle recorded training creation/cancellation/\n"
+        "reopening/completion decision count per actor named\n"
+        "in this register, each such actor weighted equally;\n"
+        "NIST/SEMATECH e-Handbook 1.3.5.1, no typical decision\n"
+        "count imposed). Each entry names the session as recorded;\nreopening",
+    ),
+    (
+        ". Each entry names the year as recorded;\nchanging",
+        ". Median year-archive decisions per actor: {value}\n"
+        "(the middle recorded year archived, retention changed, restore\n"
+        "drill, or year deleted decision count per actor named in this\n"
+        "register, each such actor weighted equally; NIST/SEMATECH\n"
+        "e-Handbook 1.3.5.1, no typical decision count imposed). Each\n"
+        "entry names the year as recorded;\nchanging",
+    ),
+]
+
+
+def expected(golden: bytes, index: int, populated: bool) -> bytes:
+    old_tail, median_tail = MEDIAN_TAILS[index]
+    text = golden.decode()
+    if text.count(old_tail) != 1:
+        raise AssertionError(f"sheet {index}: golden tail not found exactly once")
+    # Hand value from the counts above: populated 1.00, empty
+    # undefined.
+    value = "1.00" if populated else "undefined"
+    return text.replace(old_tail, median_tail.format(value=value)).encode()
+
 
 class FourKindDecisionPrintPageGoldenTest(unittest.TestCase):
     def test_populated_sheet_bytes(self) -> None:
-        for (page_class, store_method, page_method, kinds, unknown), (
-            populated,
-            _empty,
-        ) in zip(SHEETS, EXPECTED, strict=True):
+        for index, (
+            (page_class, store_method, page_method, kinds, unknown),
+            (populated, _empty),
+        ) in enumerate(zip(SHEETS, EXPECTED, strict=True)):
             with self.subTest(sheet=page_method):
                 self.assertEqual(
                     sheet(
@@ -660,18 +730,18 @@ class FourKindDecisionPrintPageGoldenTest(unittest.TestCase):
                         page_method,
                         rows(kinds, unknown),
                     ),
-                    populated,
+                    expected(populated, index, populated=True),
                 )
 
     def test_empty_sheet_bytes(self) -> None:
-        for (page_class, store_method, page_method, _kinds, _unknown), (
-            _populated,
-            empty,
-        ) in zip(SHEETS, EXPECTED, strict=True):
+        for index, (
+            (page_class, store_method, page_method, _kinds, _unknown),
+            (_populated, empty),
+        ) in enumerate(zip(SHEETS, EXPECTED, strict=True)):
             with self.subTest(sheet=page_method):
                 self.assertEqual(
                     sheet(page_class, store_method, page_method, []),
-                    empty,
+                    expected(empty, index, populated=False),
                 )
 
 

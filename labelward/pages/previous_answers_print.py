@@ -6,13 +6,14 @@ disagree with the screen; the batch screen shows current answers
 only, so a replaced answer otherwise sits inside each task.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
 from ..store_work_submit import PreviousAnswerRow
@@ -44,26 +45,20 @@ def median_previous_answers_per_labeler(
     as a zero; with no named labeler at all the median is
     undefined, never 0. No typical previous-answer count is
     imposed."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             answer["labeler_name"]
             for answer in answers
             if answer["labeler_name"] and answer["labeler_name"].strip()
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_previous_answers_per_labeler_text(
     answers: Sequence[PreviousAnswerRow],
 ) -> str:
     median = median_previous_answers_per_labeler(answers)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class PreviousAnswersPrintStore(Protocol):
@@ -149,7 +144,7 @@ newest first, read now; printing it records nothing.</p>
             return None
         _batch, answers = register
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         median_text = median_previous_answers_per_labeler_text(answers)
         writer.writerow(
             [

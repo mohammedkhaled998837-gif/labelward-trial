@@ -26,6 +26,7 @@ from .import_common_fields import (
     nested_control_fault,
     read_date,
 )
+from .import_common_fields import required as required
 from .import_common_reading import (
     _id_text,
     _is_number,

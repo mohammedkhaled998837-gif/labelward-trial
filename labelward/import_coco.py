@@ -22,6 +22,7 @@ from .import_common import (
     identity_key,
     metadata_fault,
     read_date,
+    required,
 )
 
 __all__ = [
@@ -151,8 +152,9 @@ def parse_coco(
             )
             continue
         if super_fault is not None:
-            control = super_fault["char"]
-            assert control is not None
+            control = required(
+                super_fault["char"], "control character in a supercategory fault"
+            )
             out["errors"].append(
                 f"category {index}: supercategory contains control "
                 f"character U+{ord(control):04X}; remove it in the "
@@ -266,8 +268,9 @@ def parse_coco(
                     f"{where}: file_name {file_name!r} is not text; record rejected"
                 )
             elif name_fault["reason"] == "control":
-                control = name_fault["char"]
-                assert control is not None
+                control = required(
+                    name_fault["char"], "control character in a file_name fault"
+                )
                 out["errors"].append(
                     f"{where}: file_name contains control character "
                     f"U+{ord(control):04X}; remove it in the source "

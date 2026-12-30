@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-import csv
 import io
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
+from ..csv_writer import csv_writer
+from ..median_common import median_of_counts
 from ..store_common import _csv_cell
 from .cause_categories_print import (
     median_category_errors_text,
@@ -33,13 +34,7 @@ class GuideErrorsPagesMixin(GuidePageContract):
         1.3.5.1 Measures of Location. No pattern means undefined,
         never 0, and no typical pattern size is imposed.
         """
-        counts = sorted(pattern["count"] for pattern in patterns)
-        if not counts:
-            return None
-        middle = len(counts) // 2
-        if len(counts) % 2:
-            return Fraction(counts[middle])
-        return Fraction(counts[middle - 1] + counts[middle], 2)
+        return median_of_counts(pattern["count"] for pattern in patterns)
 
     @classmethod
     def _median_pattern_text(cls, patterns: list[ErrorPattern]) -> str:
@@ -258,7 +253,7 @@ taxonomy. Uncategorised errors are counted, not hidden:
         """The same error patterns as CSV, formula cells escaped."""
         result = self.store.error_patterns()
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "labeler",

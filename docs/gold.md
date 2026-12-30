@@ -1,5 +1,7 @@
 ### Gold known-answer tasks
 
+This page explains known-answer gold tasks and how labelers are scored against them.
+
 On a classification batch's **Gold tasks** page, mix in tasks whose
 answer you already know: add one by hand, or import a CSV with header
 `external_id,text,expected_label`. The expected answer is yours to
@@ -133,3 +135,6 @@ answer turns out disputed can be withdrawn with a reason (answers
 already given are kept, out of the score) and restored later; both
 steps stay in the batch history. Gold tasks need an expected label,
 so a detection batch refuses them by name instead of guessing boxes.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

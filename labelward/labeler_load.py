@@ -24,11 +24,11 @@ a roster with no open work has a real median of 0.00. No
 typical-load target is assumed.
 """
 
-import csv
 import io
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import StoreError, _csv_cell
 
 HUNDRED = Decimal(100)
@@ -207,7 +207,7 @@ def load_csv(report: LoadReport) -> str:
             "there is no default and nothing was exported"
         )
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "labeler",

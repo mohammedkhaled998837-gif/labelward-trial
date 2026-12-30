@@ -9,13 +9,14 @@ over time. The bar is the lead's own percent, set by name; the
 program invents no bar of its own.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_admin_types import EventRow
 from ..store_batches_types import BatchRow
 from ..store_common import DETECTION_FINAL_MATCH_NOTE, _csv_cell
@@ -39,26 +40,20 @@ def median_quality_bar_decisions_per_actor(
     undefined, never 0. No typical decision count is invented,
     and no quality bar is invented: the bar stays the lead's own
     percent."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             actor.strip()
             for row in changes
             if isinstance((actor := row.get("actor")), str) and actor.strip()
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_quality_bar_decisions_per_actor_text(
     changes: Iterable[Mapping[str, object]],
 ) -> str:
     median = median_quality_bar_decisions_per_actor(changes)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class QualityBarPrintStore(Protocol):
@@ -163,7 +158,7 @@ it sets and clears nothing.</p>
             return None
         _batch, current, set_by, changes = register
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         median_text = median_quality_bar_decisions_per_actor_text(changes)
         writer.writerow(
             [

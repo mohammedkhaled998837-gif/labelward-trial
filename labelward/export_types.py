@@ -8,6 +8,7 @@ is passed where an ExportStore is expected.
 """
 
 import sqlite3
+from contextlib import AbstractContextManager
 from typing import Any, Protocol
 
 from .store_admin_types import (
@@ -36,6 +37,8 @@ class ExportStore(Protocol):
     """The store surface the export modules use."""
 
     db: sqlite3.Connection
+
+    def atomic(self, what: str) -> AbstractContextManager[None]: ...
 
     def get_batch(self, batch_id: int) -> BatchRow | None: ...
 

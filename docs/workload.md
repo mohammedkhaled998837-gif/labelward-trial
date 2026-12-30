@@ -1,5 +1,7 @@
 # Workload, load balance, acceptance decisions
 
+This page explains assigned against completed work per labeler and the acceptance decisions register.
+
 **Labeler workload.** The **Workload** page (top navigation) shows
 assigned vs completed work per labeler across every batch, for the
 assignments created in a date range **you** declare. There is no
@@ -200,3 +202,6 @@ e-Handbook 1.3.5.1). A decision with no recorded actor stays
 outside, an actor with no recorded decision is not invented as
 a zero, and with no named actor at all the median is undefined,
 never 0.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

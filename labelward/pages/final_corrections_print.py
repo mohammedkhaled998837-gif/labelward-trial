@@ -13,6 +13,7 @@ from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
 from ..items_sheet import _boxes_text
+from ..median_common import median_count_text, median_of_counts
 from ..store_admin_types import FinalCorrectionRow
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
@@ -40,26 +41,20 @@ def median_final_corrections_per_actor(
     is not invented as a zero; with no named actor at all the
     median is undefined, never 0. No typical correction count
     is invented."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             actor.strip()
             for row in corrections
             if isinstance((actor := row.get("corrected_by")), str) and actor.strip()
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_final_corrections_per_actor_text(
     corrections: Iterable[Mapping[str, object]],
 ) -> str:
     median = median_final_corrections_per_actor(corrections)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def _previous_text(row: FinalCorrectionRow) -> str:

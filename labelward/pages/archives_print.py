@@ -6,7 +6,6 @@ cannot disagree with the screen; the periods sheet prints one
 chosen period and the issued list, not this register.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
@@ -14,6 +13,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_common import _csv_cell
 from ..store_projects_archive_types import ArchiveRow, TombstoneRow
 from .common import esc
@@ -53,26 +54,20 @@ def median_archives_per_creator(
     as a zero; with no named creator at all the median is
     undefined, never 0. Tombstones are not archives and stay
     outside. No typical archive count is invented."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             a["created_by"].strip()
             for a in archives
             if a["created_by"] and a["created_by"].strip()
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_archives_per_creator_text(
     archives: Sequence[ArchiveRow],
 ) -> str:
     median = median_archives_per_creator(archives)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class ArchivesPrintStore(Protocol):
@@ -167,7 +162,7 @@ missing drill stays named as recorded.</p>
         share = archive_drill_share_percent(archives)
         median_text = median_archives_per_creator_text(archives)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "kind",

@@ -6,13 +6,14 @@ record; the printable merges register covers merges only, not
 name swaps.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_admin_labelers import LabelerNameSwapRow
 from ..store_common import _csv_cell
 from .common import esc
@@ -34,18 +35,14 @@ def median_name_swaps_per_actor(
     recorded stays in the register but is not grouped under an
     invented actor; with no recorded actor at all the median is
     undefined, never 0. No typical swap count is invented."""
-    counts = sorted(Counter(swap["actor"] for swap in swaps if swap["actor"]).values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(
+        Counter(swap["actor"] for swap in swaps if swap["actor"]).values()
+    )
 
 
 def _median_text5063(swaps: Sequence[LabelerNameSwapRow]) -> str:
     median = median_name_swaps_per_actor(swaps)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class NameSwapsPrintPagesMixin:
@@ -96,7 +93,7 @@ stay attached to their original labeler records.</p>
     def labeler_name_swaps_csv(self) -> str:
         """One row per recorded swap, same rows as the sheet."""
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         swaps = self.store.list_labeler_name_swaps()
         writer.writerow(
             ["swap", "actor", "detail", "created_at", "median_name_swaps_per_actor"]

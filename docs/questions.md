@@ -1,5 +1,7 @@
 ### 13c. Item questions, labeler questions and flags
 
+This page explains labeler questions and flags on items, and how the leader answers them.
+
 Open **Item questions**. A labeler assigned to an item writes a
 question or flags the item — the kind is the labeler's own choice,
 nothing is preselected — and the leader answers it on the same
@@ -34,3 +36,6 @@ actor count, each such actor weighted equally (NIST/SEMATECH
 e-Handbook 1.3.5.1); a decision with no recorded actor stays
 outside the median, no named actor at all is undefined, never
 zero, and no typical decision count is imposed.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

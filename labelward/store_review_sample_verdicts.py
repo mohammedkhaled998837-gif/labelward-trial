@@ -1,11 +1,11 @@
 """Review-sample verdicts, sample status, and the sample export."""
 
-import csv
 import io
 import math
 import sqlite3
 from typing import TYPE_CHECKING, TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import (
     BatchKindDecisionRow,
     KindDecisionRow,
@@ -261,7 +261,7 @@ class StoreReviewSampleVerdictsMixin(StoreContract):
                 "nothing was exported"
             )
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(["key", "value"])
         for key, value in (
             ("batch_id", sample["batch_id"]),

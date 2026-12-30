@@ -1,0 +1,10 @@
+services:
+  labelward:
+    build: .
+    ports:
+      - "127.0.0.1:8763:8763"
+    volumes:
+      - labelward-data:/data
+
+volumes:
+  labelward-data:

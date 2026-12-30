@@ -12,6 +12,11 @@ then a break before ``Withdrawn``; a break before ``Departures``
 then ``Reactivations`` on the same line) and the back targets
 differ (``/handover`` vs ``/labelers``); any drift in the shared
 scaffolding, the counts, or either sheet's own words fails here.
+Median per actor by hand from these rows: handover named actors
+Dana 1 and Layla 1 (the unrecorded actor stays outside), sorted
+1, 1, middle two (1 + 1) / 2 = 1.00; labeler named actors Sara 1
+and Omar 1 (unrecorded outside), likewise (1 + 1) / 2 = 1.00.
+Empty sheets name no actor, so the median is undefined, not 0.
 """
 
 import types
@@ -103,7 +108,17 @@ HANDOVER_POPULATED = (
     b"does not print.</p>\n<h1>Printabl"
     b"e handover decisions</h1>\n<p>Dec"
     b"isions 3. Created 2.\nWithdrawn 1"
-    b". Each entry names the shift as "
+    # Hand: Dana 1, Layla 1, unrecorded outside -> 1.00.
+    b". Median handover decisions "
+    b"per actor: 1.00\n(the middle "
+    b"recorded handover creation/"
+    b"withdrawal\ndecision count per "
+    b"actor named in this register, "
+    b"each\nsuch actor weighted "
+    b"equally; NIST/SEMATECH "
+    b"e-Handbook\n1.3.5.1, no typical "
+    b"decision count imposed).\nEach "
+    b"entry names the shift as "
     b"recorded;\nrestoring\na handover c"
     b"lears its withdrawal from the li"
     b"st, so this\nregister keeps the t"
@@ -158,7 +173,18 @@ HANDOVER_EMPTY = (
     b"does not print.</p>\n<h1>Printabl"
     b"e handover decisions</h1>\n<p>Dec"
     b"isions 0. Created 0.\nWithdrawn 0"
-    b". Each entry names the shift as "
+    # Hand: no named actor -> median undefined, never 0.
+    b". Median handover decisions "
+    b"per actor: undefined\n(the "
+    b"middle recorded handover "
+    b"creation/withdrawal\ndecision "
+    b"count per actor named in this "
+    b"register, each\nsuch actor "
+    b"weighted equally; NIST/"
+    b"SEMATECH e-Handbook\n1.3.5.1, no "
+    b"typical decision count "
+    b"imposed).\nEach entry names the "
+    b"shift as "
     b"recorded;\nrestoring\na handover c"
     b"lears its withdrawal from the li"
     b"st, so this\nregister keeps the t"
@@ -206,7 +232,18 @@ LABELER_POPULATED = (
     b"able labeler departures and reac"
     b"tivations</h1>\n<p>Departures and"
     b" reactivations 3.\nDepartures 2. "
-    b"Reactivations 1. Each\nentry name"
+    # Hand: Sara 1, Omar 1, unrecorded outside -> 1.00.
+    b"Reactivations 1. Median "
+    b"labeler status decisions per "
+    b"actor: 1.00\n(the middle "
+    b"recorded labeler departure/"
+    b"reactivation\ndecision count "
+    b"per actor named in this "
+    b"register, each\nsuch actor "
+    b"weighted equally; NIST/"
+    b"SEMATECH e-Handbook\n1.3.5.1, no "
+    b"typical decision count "
+    b"imposed). Each\nentry name"
     b"s its reason as recorded; reacti"
     b"vating a labeler\nclears the leav"
     b"ing record from the roster, so t"
@@ -264,7 +301,18 @@ LABELER_EMPTY = (
     b"able labeler departures and reac"
     b"tivations</h1>\n<p>Departures and"
     b" reactivations 0.\nDepartures 0. "
-    b"Reactivations 0. Each\nentry name"
+    # Hand: no named actor -> median undefined, never 0.
+    b"Reactivations 0. Median "
+    b"labeler status decisions per "
+    b"actor: undefined\n(the middle "
+    b"recorded labeler departure/"
+    b"reactivation\ndecision count "
+    b"per actor named in this "
+    b"register, each\nsuch actor "
+    b"weighted equally; NIST/"
+    b"SEMATECH e-Handbook\n1.3.5.1, no "
+    b"typical decision count "
+    b"imposed). Each\nentry name"
     b"s its reason as recorded; reacti"
     b"vating a labeler\nclears the leav"
     b"ing record from the roster, so t"

@@ -8,6 +8,7 @@ store rows that produce them.
 from decimal import Decimal
 from typing import Protocol
 
+from ..median_common import median_decimal_counts
 from ..store_periods_issue_types import (
     DeltaLineRow,
     IssuedPeriodRow,
@@ -52,13 +53,7 @@ def median_period_finals_per_label(
     Methods, 1.3.5.1 Measures of Location). With no label counts
     the median is undefined, never 0. No typical finals-per-label
     count is invented."""
-    counts = sorted(per_label_final.values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Decimal(counts[middle])
-    return Decimal(counts[middle - 1] + counts[middle]) / 2
+    return median_decimal_counts(per_label_final.values())
 
 
 def median_period_finals_text(per_label_final: dict[str, int]) -> str:

@@ -11,13 +11,13 @@ e-Handbook of Statistical Methods 1.3.5.1; it is undefined when
 no standing item is done, and no deadline is imposed.
 """
 
-import csv
 import io
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 
@@ -84,7 +84,7 @@ def checklist_report(rows: list[ChecklistRow]) -> ChecklistReport:
 
 def checklist_csv(report: ChecklistReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "item",

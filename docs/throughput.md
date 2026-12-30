@@ -1,5 +1,7 @@
 # Throughput, lead time, prediction, drift, error trend
 
+This page explains labeler throughput, lead time, prediction, drift, and the error trend.
+
 **Labeler throughput.** The batch's **Labeler throughput** page
 shows how fast each labeler's current answers were recorded, from
 the `lead_time` seconds the Label Studio import carried: answered,
@@ -204,3 +206,6 @@ median weekly dated errors on every row, and
 the printable sheet beside it carries the same weeks, causes,
 totals, and ranking for paper or PDF, with prepared/reviewed
 signature lines.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

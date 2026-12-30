@@ -1,9 +1,9 @@
 """CSV rendering of the confusion report."""
 
-import csv
 import io
 
 from .confusion_types import ConfusionReport
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 
@@ -13,7 +13,7 @@ def _rate(value: float | None) -> str:
 
 def confusion_csv(report: ConfusionReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     labels = report["labels"]
     writer.writerow(
         [

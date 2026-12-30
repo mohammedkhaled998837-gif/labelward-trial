@@ -8,14 +8,15 @@ final in another batch and why otherwise leaves no single paper
 trace.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
 from ..items_sheet import _boxes_text
+from ..median_common import median_count_text, median_of_counts
 from ..store_admin_types import AllFinalCorrectionRow
 from ..store_common import _csv_cell
 from .common import esc
@@ -36,20 +37,14 @@ def median_final_corrections_per_batch(
     is not invented as a zero; with no correction at all the
     median is undefined, never 0. No typical correction count is
     invented."""
-    counts = sorted(Counter(e["batch_name"] for e in entries).values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(Counter(e["batch_name"] for e in entries).values())
 
 
 def median_final_corrections_per_batch_text(
     entries: Sequence[AllFinalCorrectionRow],
 ) -> str:
     median = median_final_corrections_per_batch(entries)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def median_all_final_corrections_per_actor(
@@ -67,26 +62,20 @@ def median_all_final_corrections_per_actor(
     not invented as a zero; with no named actor at all the
     median is undefined, never 0. No typical correction count
     is invented."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             e["corrected_by"].strip()
             for e in entries
             if e["corrected_by"] and e["corrected_by"].strip()
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_all_final_corrections_per_actor_text(
     entries: Sequence[AllFinalCorrectionRow],
 ) -> str:
     median = median_all_final_corrections_per_actor(entries)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class AllFinalCorrectionsPrintStore(Protocol):
@@ -177,7 +166,7 @@ printing it changes nothing.</p>
         median_text = median_final_corrections_per_batch_text(entries)
         actor_median_text = median_all_final_corrections_per_actor_text(entries)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "batch",

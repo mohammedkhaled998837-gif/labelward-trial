@@ -1,5 +1,8 @@
 ### 6a. Review a random sample and read the error rate
 
+This page explains how a random review sample is drawn from finished
+tasks and how its error rate is read.
+
 On the batch's **Review sample** page, draw a random sample of the
 tasks that have a final (excluded and unfinished tasks are not in
 the population). You declare the sample size, the seed (start
@@ -139,3 +142,6 @@ e-Handbook 1.3.5.1); a verdict with no recorded actor stays
 outside, an actor with no recorded verdict is not invented as
 a zero, no named actor at all is undefined, never zero, and no
 typical verdict count is imposed.
+
+Sources: the verified measure references are collected in
+[sources.md](sources.md).

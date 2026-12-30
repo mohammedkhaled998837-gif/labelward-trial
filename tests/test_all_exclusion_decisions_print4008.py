@@ -7,7 +7,10 @@ Beta4008 excludes its t-1 by Dana4008 why "out of scope".
 Decisions 4 = excluded 3 + unexcluded 1, newest first
 Dana4008/Karim4008/Mona4008/=Lead <4008>. Empty store: Decisions 0
 named, CSV header only. Both read the same task_excluded /
-task_unexcluded events the batch screens recorded.
+task_unexcluded events the batch screens recorded. Medians by
+hand from these rows: per batch Alpha 3 and Beta 1, sorted 1, 3,
+middle two (1 + 3) / 2 = 2.00; per actor Lead, Mona, Karim and
+Dana 1 each, sorted 1, 1, 1, 1, middle two (1 + 1) / 2 = 1.00.
 """
 
 import csv
@@ -59,6 +62,12 @@ class AllExclusionDecisionsPrintTest(unittest.TestCase):
         self.assertIn("Decisions 4", sheet)
         self.assertIn("Excluded 3", sheet)
         self.assertIn("Unexcluded 1", sheet)
+        # Hand: batches 3 and 1 -> (1 + 3) / 2 = 2.00; four
+        # actors at 1 each -> (1 + 1) / 2 = 1.00.
+        self.assertIn("Median exclusion decisions per batch: 2.00", sheet)
+        self.assertIn(
+            "Median exclusion decisions per actor across batches: 1.00", sheet
+        )
         self.assertIn("Alpha4008", sheet)
         self.assertIn("Beta4008", sheet)
         self.assertIn("task t-1 — =duplicate &lt;4008&gt;", sheet)
@@ -80,10 +89,14 @@ class AllExclusionDecisionsPrintTest(unittest.TestCase):
                 "by",
                 "when",
                 "median_exclusion_decisions_per_batch",
+                "median_all_exclusion_decisions_per_actor",
             ],
         )
         self.assertEqual(len(rows), 1 + 4)
+        # Hand: (1 + 3) / 2 = 2.00 per batch, (1 + 1) / 2 = 1.00
+        # per actor, on every row.
         self.assertEqual([r[5] for r in rows[1:]], ["2.00"] * 4)
+        self.assertEqual([r[6] for r in rows[1:]], ["1.00"] * 4)
         self.assertEqual(
             [r[0] for r in rows[1:]],
             ["excluded", "unexcluded", "excluded", "excluded"],

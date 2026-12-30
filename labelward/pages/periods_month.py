@@ -1,9 +1,9 @@
 """Month screen, its print view, and its CSV."""
 
-import csv
 import io
 from typing import TYPE_CHECKING
 
+from ..csv_writer import csv_writer
 from ..store_common import StoreError, _csv_cell
 from ..store_periods_month_types import AgreementSummaryRow, MonthRow
 from ..store_periods_split import SplitRow
@@ -375,7 +375,7 @@ reworked, {totals["rework_still_open"]} still open.</p>
         unlabeled_text = _median_csv_text(month["median_batch_unlabeled"])
         submitted_median_text = _median_csv_text(month["median_submitted_per_labeler"])
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "start",

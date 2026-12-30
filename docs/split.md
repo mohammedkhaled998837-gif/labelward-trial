@@ -1,5 +1,8 @@
 ### 6c. Split the finals into train, validation, and test
 
+This page explains how final results are split into train, validation,
+and test sets at the shares you declare.
+
 On the batch's **Dataset split** page, declare the train,
 validation, and test shares (percents adding up to 100), a seed,
 and whether the split is stratified by final label. The program
@@ -46,3 +49,6 @@ editing controls; printing without declared shares, a seed, or a
 stratification choice refuses by name like the CSV, an archived
 batch prints named archived, and shares of an empty population
 are undefined, never zero.
+
+Sources: the verified measure references are collected in
+[sources.md](sources.md).

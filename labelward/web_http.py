@@ -5,7 +5,7 @@ import time
 from collections.abc import Mapping
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from .observability import log_request, route_template
+from .observability import log_request, log_unexpected_error, route_template
 from .pages.common import parse_multipart
 from .store_common import StoreError
 from .web_http_security import MAX_BODY_BYTES as MAX_BODY_BYTES
@@ -89,6 +89,11 @@ class HandlerHttpMixin(HandlerHttpSecurityMixin):
                 # Client went away mid-reply; nothing to answer.
                 self.close_connection = True
             except Exception as exc:  # keep the screen alive
+                log_unexpected_error(
+                    exc,
+                    self.command,
+                    route_template(unquote(urlparse(self.path).path)),
+                )
                 self.app.store.rollback_unfinished_transaction()
                 self._send(500, self.app.page("Error", "", error=str(exc)))
 
@@ -208,6 +213,11 @@ class HandlerHttpMixin(HandlerHttpSecurityMixin):
                 self.close_connection = True
                 return None
             except Exception as exc:  # keep the screen alive
+                log_unexpected_error(
+                    exc,
+                    self.command,
+                    route_template(unquote(urlparse(self.path).path)),
+                )
                 self.app.store.rollback_unfinished_transaction()
                 return self._send(
                     500,

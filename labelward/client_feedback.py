@@ -11,12 +11,12 @@ two middle values for an even count, NIST/SEMATECH e-Handbook
 addressed items; undefined when none is addressed, never 0.
 """
 
-import csv
 import io
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 SEVERITIES = ("blocking", "major", "minor")
@@ -91,7 +91,7 @@ def feedback_report(rows: list[FeedbackRow]) -> FeedbackReport:
 
 def feedback_csv(report: FeedbackReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "reference",

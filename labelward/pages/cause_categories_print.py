@@ -8,11 +8,12 @@ repeated-errors sheet carries patterns and cause counts, not
 this register of who named each category and when.
 """
 
-import csv
 import io
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_of_counts
 from ..store_common import _csv_cell
 from ..store_instructions_causes import CauseCategoryRow
 from ..store_training import ErrorPatterns
@@ -31,13 +32,7 @@ class CauseCategoriesPrintStore(Protocol):
 
 
 def _median_category_count(counts: list[int]) -> Fraction | None:
-    ordered = sorted(counts)
-    if not ordered:
-        return None
-    middle = len(ordered) // 2
-    if len(ordered) % 2:
-        return Fraction(ordered[middle])
-    return Fraction(ordered[middle - 1] + ordered[middle], 2)
+    return median_of_counts(counts)
 
 
 def median_category_errors(counts: list[int]) -> Fraction | None:
@@ -181,7 +176,7 @@ dropped. Printing it records and clears nothing.</p>
             "" if patterns_median is None else f"{float(patterns_median):.2f}"
         )
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "category",

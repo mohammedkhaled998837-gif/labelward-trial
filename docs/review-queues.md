@@ -1,5 +1,7 @@
 # Span review, rework queue, calibration, quality gate
 
+This page explains the span review and rework queues, calibration, and the quality gate.
+
 **Span review queue.** The batch's **Span review queue** page lists
 only tasks whose span sets differ — at least two labelers marked
 spans and their (label, start, end) sets are not identical, the same
@@ -171,3 +173,6 @@ actor stays outside with no actor invented, an actor with no
 recorded decision is not invented as a zero, no named actor at
 all is undefined, never zero, and no typical decision count is
 imposed.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

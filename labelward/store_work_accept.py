@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, TypedDict
 from .store_common import (
     Annotation,
     StoreError,
+    atomic_press,
     check_no_control_chars,
     now_iso,
 )
@@ -47,6 +48,7 @@ class StoreWorkAcceptMixin(StoreContract):
 
         def _refuse_quiet_final_change(self, item: _ItemRef) -> None: ...
 
+    @atomic_press("accepting the single label")
     def accept_single(
         self, item_id: int, accepted_by: str | None, reason: str | None
     ) -> None:
@@ -93,7 +95,7 @@ class StoreWorkAcceptMixin(StoreContract):
                 f"only a task with exactly one finished {noun} and no "
                 "open assignments can be accepted as single-labeled"
             )
-        with self.db:
+        with self.atomic("accepting the single label"):
             self.db.execute(
                 "INSERT OR REPLACE INTO accepted_singles (item_id, accepted_by, "
                 "reason, created_at) VALUES (?, ?, ?, ?)",
@@ -107,6 +109,7 @@ class StoreWorkAcceptMixin(StoreContract):
                 f"task {item['external_id']} — {reason}",
             )
 
+    @atomic_press("accepting all single labels")
     def accept_all_singles(
         self, batch_id: int, accepted_by: str | None, reason: str | None
     ) -> list[str]:

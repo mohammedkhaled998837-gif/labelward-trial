@@ -16,7 +16,6 @@ Methods 1.3.5.1, Measures of Location). It is undefined when no
 pair is listed, never 0, and no duplicate band is invented.
 """
 
-import csv
 import io
 import re
 import unicodedata
@@ -24,6 +23,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_batches_types import ItemRow
 from .store_common import StoreError, _csv_cell
 
@@ -136,7 +136,7 @@ def duplicate_report(items: Sequence[ItemRow], threshold: float) -> DuplicateRep
 
 def duplicates_csv(report: DuplicateReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "threshold",

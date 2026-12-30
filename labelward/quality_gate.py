@@ -17,11 +17,11 @@ verdict for delivery, distinct from the per-labeler quality bar
 that sends individual work back.
 """
 
-import csv
 import io
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 BASES = ("agreement", "completion")
@@ -97,7 +97,7 @@ def gate_report(rows: list[GateRow]) -> GateReport:
 
 def gate_csv(report: GateReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "basis",

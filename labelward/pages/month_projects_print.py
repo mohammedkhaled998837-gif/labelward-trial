@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..median_common import median_count_text, median_of_counts
 from ..store_common import _csv_cell, csv_text
 from ..store_periods_month_types import MonthRow as Month
 from ..store_periods_split import SPLIT_NUMERIC_KEYS, SplitRow
@@ -31,22 +32,16 @@ def median_month_imported_per_project(
     project with no batch in the period is not invented as a
     zero, and with no named project at all the median is
     undefined, never 0. No typical imported count is invented."""
-    counts = sorted(
+    return median_of_counts(
         r["imported"] for r in split if r["project"] not in ("Unassigned", "Total")
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_month_imported_per_project_text(
     split: Sequence[SplitRow],
 ) -> str:
     median = median_month_imported_per_project(split)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class MonthProjectsPrintStore(Protocol):

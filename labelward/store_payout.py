@@ -13,7 +13,26 @@ line is refused naming each paid labeler and payment reference, and
 a cancelled batch that already has paid lines (an old database)
 blocks a new one by name, so cancel-and-recreate cannot pay anyone
 twice either. A cancelled or empty statement is refused by name.
-Totals and the paid percent are Decimal over the snapshot lines;
+Refusals that stop money being paid twice name the amount at
+stake. Each copied line keeps the id of the statement entry it
+came from: if that entry is cancelled after the batch was
+created, the screen, printable sheet, and CSV name the line's
+entry cancelled with its reason, and marking the line paid is
+refused naming the amount until the entry is restored on the
+statement, so a cancelled entry never stays silently payable.
+If the whole statement is cancelled after the batch was created,
+the screen, printable sheet, and CSV name the statement cancelled
+with its reason, and marking any copied line paid is refused
+naming the amount until the statement is restored, so a cancelled
+statement never stays silently payable through its copied lines.
+Lines copied before the entry link existed fall back to the
+labeler's entries on the statement: when every one of them is
+cancelled, the line is named and refused the same way. The
+batch always stands beside the statement total as
+it reads now with the exact difference, so correcting the
+statement after a payment never lets the copied remaining read as
+the corrected amount still owed. Totals and the paid percent are
+Decimal over the snapshot lines;
 a zero-total batch shows the percent undefined. Beside them stands
 the median line amount: the middle snapshot line amount (the mean
 of the two middle amounts for an even count, exact Decimal),
@@ -24,20 +43,17 @@ no median, undefined and never 0, and no typical-line target is
 invented.
 """
 
-import csv
-import io
-import sqlite3
 from decimal import Decimal, localcontext
-from typing import TypedDict, cast
+from typing import TypedDict
 
 from .store_common import (
     StoreError,
-    _csv_cell,
+    atomic_press,
     now_iso,
-    recorded_date,
 )
 from .store_common import required_name as _required
 from .store_contract import StoreContract
+from .store_payout_actions import StorePayoutActionsMixin
 from .store_wages import (
     _pay,
     exact_difference,
@@ -56,6 +72,7 @@ class PayoutLineRow(TypedDict):
     paid_by: str | None
     payment_reference: str | None
     pending_reason: str | None
+    entry_cancel_reason: str | None
 
 
 class PayoutBatchRow(TypedDict):
@@ -76,6 +93,9 @@ class PayoutBatchRow(TypedDict):
     remaining: str
     paid_percent: str | None
     median_line_amount: str | None
+    statement_cancel_reason: str | None
+    statement_total_now: str
+    statement_difference: str
 
 
 def _median_line_amount(amounts: list[Decimal], places: int) -> str | None:
@@ -95,7 +115,8 @@ def _median_line_amount(amounts: list[Decimal], places: int) -> str | None:
         return format(pair_sum / 2, "f")
 
 
-class StorePayoutMixin(StoreContract):
+class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
+    @atomic_press("creating the payout batch")
     def create_payout_batch(
         self, statement_id: int, reference: str, method: str, created_by: str
     ) -> int:
@@ -121,10 +142,18 @@ class StorePayoutMixin(StoreContract):
             (statement_id,),
         ).fetchone()
         if standing is not None:
+            current = self.get_payout_batch(int(standing["id"]))
+            values = ""
+            if current is not None:
+                values = (
+                    f" totalling {current['total']} {current['currency']} "
+                    f"(paid {current['paid_total']}, "
+                    f"remaining {current['remaining']})"
+                )
             raise StoreError(
                 f"statement {statement_id} already has a standing payout "
-                f"batch ({standing['reference']!r}); cancel it before "
-                "creating another, so nobody is paid twice; "
+                f"batch ({standing['reference']!r}){values}; cancel it "
+                "before creating another, so nobody is paid twice; "
                 "nothing was saved"
             )
         paid_in_cancelled = list(
@@ -154,7 +183,7 @@ class StorePayoutMixin(StoreContract):
         places = int(statement["decimal_places"])
         entries = list(
             self.db.execute(
-                "SELECT labeler_name, hours, hourly_rate FROM wage_entries "
+                "SELECT id, labeler_name, hours, hourly_rate FROM wage_entries "
                 "WHERE statement_id = ? AND cancelled_at IS NULL "
                 "ORDER BY labeler_name, id",
                 (statement_id,),
@@ -164,7 +193,7 @@ class StorePayoutMixin(StoreContract):
             raise StoreError(
                 f"statement {statement_id} has no active entries; nothing was saved"
             )
-        with self.db:
+        with self.atomic("saving the payout change"):
             cursor = self.db.execute(
                 "INSERT INTO payout_batches (statement_id, reference, "
                 "method, currency, decimal_places, created_by, created_at) "
@@ -187,11 +216,47 @@ class StorePayoutMixin(StoreContract):
                     places,
                 )
                 self.db.execute(
-                    "INSERT INTO payout_lines (batch_id, labeler_name, "
-                    "amount, status) VALUES (?, ?, ?, 'pending')",
-                    (batch_id, str(entry["labeler_name"]), format(amount, "f")),
+                    "INSERT INTO payout_lines (batch_id, entry_id, "
+                    "labeler_name, amount, status) "
+                    "VALUES (?, ?, ?, ?, 'pending')",
+                    (
+                        batch_id,
+                        int(entry["id"]),
+                        str(entry["labeler_name"]),
+                        format(amount, "f"),
+                    ),
                 )
         return batch_id
+
+    def _entry_cancel_reason(
+        self, statement_id: int, entry_id: int | None, labeler_name: str
+    ) -> str | None:
+        """Why the statement entry behind a copied line is cancelled.
+
+        Lines copied before the entry link existed carry no entry
+        id; for those, the labeler's entries on the statement stand
+        in, and only when every one of them is cancelled is the
+        line treated as cancelled, so a labeler with a standing
+        entry is never blocked by an unrelated cancelled one.
+        """
+        if entry_id is not None:
+            entry = self.db.execute(
+                "SELECT cancelled_at, cancel_reason FROM wage_entries WHERE id = ?",
+                (entry_id,),
+            ).fetchone()
+            if entry is not None and entry["cancelled_at"]:
+                return str(entry["cancel_reason"])
+            return None
+        entries = list(
+            self.db.execute(
+                "SELECT cancelled_at, cancel_reason FROM wage_entries "
+                "WHERE statement_id = ? AND labeler_name = ? ORDER BY id",
+                (statement_id, labeler_name),
+            )
+        )
+        if entries and all(entry["cancelled_at"] for entry in entries):
+            return str(entries[0]["cancel_reason"])
+        return None
 
     def get_payout_batch(self, batch_id: int) -> PayoutBatchRow | None:
         row = self.db.execute(
@@ -221,10 +286,29 @@ class StorePayoutMixin(StoreContract):
                     "paid_by": line["paid_by"],
                     "payment_reference": line["payment_reference"],
                     "pending_reason": line["pending_reason"],
+                    "entry_cancel_reason": self._entry_cancel_reason(
+                        int(row["statement_id"]),
+                        None if line["entry_id"] is None else int(line["entry_id"]),
+                        str(line["labeler_name"]),
+                    ),
                 }
             )
         total = exact_sum(amounts)
         paid = exact_sum(paid_amounts)
+        statement_now = exact_sum(
+            _pay(
+                Decimal(str(entry["hours"])), Decimal(str(entry["hourly_rate"])), places
+            )
+            for entry in self.db.execute(
+                "SELECT hours, hourly_rate FROM wage_entries "
+                "WHERE statement_id = ? AND cancelled_at IS NULL",
+                (int(row["statement_id"]),),
+            )
+        )
+        statement = self.db.execute(
+            "SELECT cancelled_at, cancel_reason FROM wage_statements WHERE id = ?",
+            (int(row["statement_id"]),),
+        ).fetchone()
         percent = None if total == 0 else format(exact_percent(paid, total), "f")
         return {
             "id": batch_id,
@@ -246,6 +330,15 @@ class StorePayoutMixin(StoreContract):
             ),
             "paid_percent": percent,
             "median_line_amount": _median_line_amount(amounts, places),
+            "statement_cancel_reason": (
+                str(statement["cancel_reason"])
+                if statement is not None and statement["cancelled_at"]
+                else None
+            ),
+            "statement_total_now": format(exact_quantize(statement_now, places), "f"),
+            "statement_difference": format(
+                exact_quantize(exact_difference(statement_now, total), places), "f"
+            ),
         }
 
     def list_payout_batches(self, statement_id: int) -> list[PayoutBatchRow]:
@@ -258,198 +351,3 @@ class StorePayoutMixin(StoreContract):
         ]
         batches = [self.get_payout_batch(i) for i in ids]
         return [b for b in batches if b is not None]
-
-    def _standing_line(self, batch_id: int, line_id: int) -> sqlite3.Row:
-        batch = self.db.execute(
-            "SELECT * FROM payout_batches WHERE id = ?", (batch_id,)
-        ).fetchone()
-        if batch is None:
-            raise StoreError(
-                f"payout batch {batch_id} does not exist; nothing was saved"
-            )
-        if batch["cancelled_at"]:
-            raise StoreError(
-                f"payout batch {batch['reference']!r} is cancelled "
-                f"({batch['cancel_reason']}); restore it before changing "
-                "lines; nothing was saved"
-            )
-        line = self.db.execute(
-            "SELECT * FROM payout_lines WHERE id = ? AND batch_id = ?",
-            (line_id, batch_id),
-        ).fetchone()
-        if line is None:
-            raise StoreError(
-                f"payout line {line_id} is not in batch "
-                f"{batch['reference']!r}; nothing was saved"
-            )
-        return cast(sqlite3.Row, line)
-
-    def mark_payout_paid(
-        self,
-        batch_id: int,
-        line_id: int,
-        paid_on: str,
-        paid_by: str,
-        payment_reference: str,
-    ) -> None:
-        line = self._standing_line(batch_id, line_id)
-        if line["status"] == "paid":
-            raise StoreError(
-                f"{line['labeler_name']} is already marked paid "
-                f"({line['payment_reference']}); nothing was saved"
-            )
-        when = recorded_date(paid_on, "the paid date")
-        if when is None:
-            raise StoreError("the paid date is required; nothing was saved")
-        who = _required(paid_by, "who paid it")
-        ref = _required(payment_reference, "the payment reference")
-        with self.db:
-            self.db.execute(
-                "UPDATE payout_lines SET status = 'paid', paid_on = ?, "
-                "paid_by = ?, payment_reference = ?, "
-                "pending_reason = NULL WHERE id = ?",
-                (when, who, ref, line_id),
-            )
-
-    def mark_payout_pending(
-        self, batch_id: int, line_id: int, *, reason: str, actor: str
-    ) -> None:
-        line = self._standing_line(batch_id, line_id)
-        if line["status"] != "paid":
-            raise StoreError(
-                f"{line['labeler_name']} is not marked paid; nothing was saved"
-            )
-        why = _required(reason, "why it is pending again")
-        _required(actor, "who recorded it")
-        with self.db:
-            self.db.execute(
-                "UPDATE payout_lines SET status = 'pending', "
-                "paid_on = NULL, paid_by = NULL, "
-                "payment_reference = NULL, pending_reason = ? "
-                "WHERE id = ?",
-                (why, line_id),
-            )
-
-    def cancel_payout_batch(self, batch_id: int, *, reason: str, actor: str) -> None:
-        row = self.db.execute(
-            "SELECT * FROM payout_batches WHERE id = ?", (batch_id,)
-        ).fetchone()
-        if row is None:
-            raise StoreError(
-                f"payout batch {batch_id} does not exist; nothing was saved"
-            )
-        if row["cancelled_at"]:
-            raise StoreError(
-                f"payout batch {row['reference']!r} is already cancelled; "
-                "nothing was saved"
-            )
-        why = _required(reason, "why cancel the payout batch")
-        who = _required(actor, "who recorded it")
-        paid = list(
-            self.db.execute(
-                "SELECT labeler_name, payment_reference FROM payout_lines "
-                "WHERE batch_id = ? AND status = 'paid' "
-                "ORDER BY labeler_name, id",
-                (batch_id,),
-            )
-        )
-        if paid:
-            named = ", ".join(
-                f"{line['labeler_name']} ({line['payment_reference']})" for line in paid
-            )
-            raise StoreError(
-                f"payout batch {row['reference']!r} has paid lines: "
-                f"{named}; mark each paid line pending again with a "
-                "reason before cancelling, so nobody is paid twice; "
-                "nothing was saved"
-            )
-        with self.db:
-            self.db.execute(
-                "UPDATE payout_batches SET cancelled_at = ?, "
-                "cancelled_by = ?, cancel_reason = ? WHERE id = ?",
-                (now_iso(), who, why, batch_id),
-            )
-
-    def restore_payout_batch(self, batch_id: int, *, reason: str, actor: str) -> None:
-        row = self.db.execute(
-            "SELECT * FROM payout_batches WHERE id = ?", (batch_id,)
-        ).fetchone()
-        if row is None:
-            raise StoreError(
-                f"payout batch {batch_id} does not exist; nothing was saved"
-            )
-        if not row["cancelled_at"]:
-            raise StoreError(
-                f"payout batch {row['reference']!r} is not cancelled; nothing was saved"
-            )
-        _required(reason, "why restore the payout batch")
-        _required(actor, "who recorded it")
-        standing = self.db.execute(
-            "SELECT reference FROM payout_batches WHERE statement_id = ? "
-            "AND cancelled_at IS NULL AND id != ?",
-            (int(row["statement_id"]), batch_id),
-        ).fetchone()
-        if standing is not None:
-            raise StoreError(
-                f"statement {row['statement_id']} already has a standing "
-                f"payout batch ({standing['reference']!r}); nothing "
-                "was saved"
-            )
-        with self.db:
-            self.db.execute(
-                "UPDATE payout_batches SET cancelled_at = NULL, "
-                "cancelled_by = NULL, cancel_reason = NULL WHERE id = ?",
-                (batch_id,),
-            )
-
-    def payout_batch_csv(self, batch_id: int) -> bytes:
-        batch = self.get_payout_batch(batch_id)
-        if batch is None:
-            raise StoreError(f"payout batch {batch_id} does not exist")
-        out = io.StringIO()
-        writer = csv.writer(out, lineterminator="\n")
-        writer.writerow(["Reference", _csv_cell(batch["reference"])])
-        writer.writerow(["Method", _csv_cell(batch["method"])])
-        writer.writerow(["Statement", batch["statement_id"]])
-        writer.writerow(
-            [
-                "Labeler",
-                "Amount",
-                "Currency",
-                "Status",
-                "Paid on",
-                "Paid by",
-                "Payment reference",
-            ]
-        )
-        for line in batch["lines"]:
-            writer.writerow(
-                [
-                    _csv_cell(line["labeler_name"]),
-                    line["amount"],
-                    _csv_cell(batch["currency"]),
-                    line["status"],
-                    line["paid_on"] or "",
-                    _csv_cell(line["paid_by"] or ""),
-                    _csv_cell(line["payment_reference"] or ""),
-                ]
-            )
-        writer.writerow(["Total", batch["total"], _csv_cell(batch["currency"])])
-        percent = (
-            "undefined"
-            if batch["paid_percent"] is None
-            else f"{batch['paid_percent']}%"
-        )
-        writer.writerow(
-            ["Paid", batch["paid_total"], _csv_cell(batch["currency"]), percent]
-        )
-        writer.writerow(["Remaining", batch["remaining"], _csv_cell(batch["currency"])])
-        median = batch["median_line_amount"]
-        writer.writerow(
-            [
-                "Median line amount",
-                median if median is not None else "undefined",
-                _csv_cell(batch["currency"]),
-            ]
-        )
-        return out.getvalue().encode("utf-8")

@@ -1,10 +1,12 @@
 """Guideline quiz screen: questions, pass mark, attempts per labeler."""
 
-import csv
 import io
 from decimal import ROUND_HALF_UP, Decimal
+from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_of_fractions
 from ..store_batches_labelers import LabelerRow
 from ..store_common import _csv_cell
 from ..store_quiz import QuizRow
@@ -28,13 +30,12 @@ def _median_best_percent(quiz: QuizRow) -> Decimal | None:
     the middle value after sorting, or the mean of the two middle
     values for an even count (NIST/SEMATECH e-Handbook 1.3.5.1).
     Nobody attempted means undefined, never zero."""
-    values = sorted(Decimal(row["best_percent"]) for row in quiz["summary"])
-    if not values:
+    median = median_of_fractions(
+        Fraction(Decimal(row["best_percent"])) for row in quiz["summary"]
+    )
+    if median is None:
         return None
-    middle = len(values) // 2
-    if len(values) % 2:
-        return values[middle].quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    return ((values[middle - 1] + values[middle]) / 2).quantize(
+    return (Decimal(median.numerator) / Decimal(median.denominator)).quantize(
         Decimal("0.01"), rounding=ROUND_HALF_UP
     )
 
@@ -423,7 +424,7 @@ Answers never print.</p>
 
     def quizzes_csv(self) -> str:
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "quiz",

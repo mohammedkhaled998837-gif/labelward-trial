@@ -12,12 +12,13 @@ annotation count is set. `median_annotations_per_submitted_assignment`
 rides on every task CSV row as the last column.
 """
 
-import csv
 import io
 from collections.abc import Iterable
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_common import _csv_cell
 from ..store_quality_agreement import AssignmentRow
 from .batches_item_types import CorrectionPreview, ItemStore
@@ -39,13 +40,7 @@ def median_annotations_per_submitted_assignment(
     submitted assignment is undefined, never 0, and no typical
     annotation count is set.
     """
-    ordered = sorted(count for count in counts if count is not None)
-    if not ordered:
-        return None
-    middle = len(ordered) // 2
-    if len(ordered) % 2:
-        return Fraction(ordered[middle])
-    return Fraction(ordered[middle - 1] + ordered[middle], 2)
+    return median_of_counts(count for count in counts if count is not None)
 
 
 def annotation_counts(assignments: Iterable[AssignmentRow]) -> list[int | None]:
@@ -64,7 +59,7 @@ def annotation_counts(assignments: Iterable[AssignmentRow]) -> list[int | None]:
 
 def median_annotations_text(assignments: Iterable[AssignmentRow]) -> str:
     median = median_annotations_per_submitted_assignment(annotation_counts(assignments))
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class BatchesItemPrintPagesMixin(PagesShellContract):
@@ -175,7 +170,7 @@ annotations are named and never counted as labels.</p>
             return None
         final = state["final"]
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "batch",

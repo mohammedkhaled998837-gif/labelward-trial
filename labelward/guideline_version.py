@@ -15,12 +15,12 @@ values (NIST/SEMATECH e-Handbook of Statistical Methods 1.3.5.1);
 undefined, never 0, when nobody has acknowledged it yet.
 """
 
-import csv
 import io
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell, identity_key
 
 
@@ -120,7 +120,7 @@ def guideline_report(
 
 def guideline_csv(report: GuidelineReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "version",

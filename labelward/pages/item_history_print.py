@@ -7,14 +7,15 @@ final corrections from store.list_final_corrections. A withdrawn
 correction stays named with who withdrew it and why.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
 from ..items_sheet import _boxes_text
+from ..median_common import median_count_text, median_of_counts
 from ..store_admin_types import EventRow, FinalCorrectionRow
 from ..store_batches_types import BatchRow, ItemRow
 from ..store_common import _csv_cell
@@ -52,18 +53,12 @@ def median_task_events_per_actor(
         actor = event["actor"]
         if actor and actor.strip():
             per_actor[actor.strip()] += 1
-    counts = sorted(per_actor.values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(per_actor.values())
 
 
 def median_task_events_per_actor_text(events: Sequence[EventRow]) -> str:
     median = median_task_events_per_actor(events)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def _previous(row: FinalCorrectionRow) -> str:
@@ -180,7 +175,7 @@ withdrawn correction is named and never read as standing.</p>
             return None
         item, batch, events, corrections = found
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "section",

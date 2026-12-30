@@ -8,12 +8,12 @@ id, then item id, so the same choice always gives the same list;
 the tie-break is declared on the screen, not a hidden priority.
 """
 
-import csv
 import io
 from collections.abc import Sequence
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal, TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import StoreError, _csv_cell
 from .store_quality_agreement import ItemStateRow, SubmissionRow
 from .store_quality_types import QualityReportRow
@@ -209,7 +209,7 @@ def triage_csv(report: TriageReport) -> str:
             "there is no default and nothing was exported"
         )
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "rank",

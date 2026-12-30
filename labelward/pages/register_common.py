@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING, Protocol, cast
 
+from ..import_common_fields import required_mapping
 from ..store_common import Annotation
 from .common import esc
 from .register_csv import CORRECTION_CSV_FIELDS as CORRECTION_CSV_FIELDS
@@ -97,8 +98,7 @@ def project_split_rows(
     the month projects sheet both print them."""
     rows = ""
     for r in split:
-        per_label = r["per_label_final"]
-        assert isinstance(per_label, Mapping)
+        per_label = required_mapping(r["per_label_final"], "per-label final counts")
         project_cell = (
             f'<td dir="auto">{esc(r["project"])}</td>'
             if dir_auto

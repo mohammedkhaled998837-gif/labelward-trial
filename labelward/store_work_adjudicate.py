@@ -10,6 +10,7 @@ from .store_common import (
     Annotation,
     StoreError,
     annotations_text,
+    atomic_press,
     check_no_control_chars,
     now_iso,
 )
@@ -208,6 +209,7 @@ class StoreWorkAdjudicateMixin(StoreWorkAcceptMixin, StoreContract):
         payload = json.dumps(dict(row), ensure_ascii=False, sort_keys=True)
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
+    @atomic_press("adjudicating")
     def adjudicate(
         self,
         item_id: int,
@@ -332,7 +334,7 @@ class StoreWorkAdjudicateMixin(StoreWorkAcceptMixin, StoreContract):
                     "since the page loaded (it was undone). Reload "
                     "the task and decide again"
                 )
-        with self.db:
+        with self.atomic("adjudicating"):
             existing = self.db.execute(
                 "SELECT * FROM adjudications WHERE item_id = ?", (item_id,)
             ).fetchone()

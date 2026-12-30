@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..median_common import median_count_text, median_of_counts
 from ..store_span_review import SpanReviewDecisionRow
 from .register_common import correction_decision_action, queue_decision_print_page
 from .register_csv import correction_decision_csv
@@ -30,20 +31,14 @@ def median_span_review_decisions_per_batch(
     and is not invented as a zero; with no decision at all the
     median is undefined, never 0. No typical decision count is
     invented."""
-    counts = sorted(Counter(e["batch_name"] for e in entries).values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(Counter(e["batch_name"] for e in entries).values())
 
 
 def median_span_review_decisions_per_batch_text(
     entries: Sequence[SpanReviewDecisionRow],
 ) -> str:
     median = median_span_review_decisions_per_batch(entries)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def median_all_span_review_decisions_per_actor(
@@ -59,26 +54,20 @@ def median_all_span_review_decisions_per_actor(
     invented as a zero; with no named actor at all the median
     is undefined, never 0. No typical decision count is
     invented."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             actor
             for entry in entries
             if entry["actor"] and (actor := entry["actor"].strip())
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_all_span_review_decisions_per_actor_text(
     entries: Sequence[SpanReviewDecisionRow],
 ) -> str:
     median = median_all_span_review_decisions_per_actor(entries)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class SpanReviewDecisionsPrintStore(Protocol):

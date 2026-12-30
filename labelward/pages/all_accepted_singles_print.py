@@ -8,13 +8,14 @@ batch each, so the currently accepted singles otherwise have no
 one paper trace across the whole operation.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
 from ..store_quality_types import QualityReportRow, SingleLabeledTaskRow
@@ -34,20 +35,14 @@ def median_accepted_singles_per_batch(
     accepted single is not in the register and is not invented
     as a zero; with none at all the median is undefined, never
     0. No typical accepted-single count is invented."""
-    counts = sorted(Counter(name for name, _ in entries).values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(Counter(name for name, _ in entries).values())
 
 
 def median_accepted_singles_per_batch_text(
     entries: Sequence[tuple[str, SingleLabeledTaskRow]],
 ) -> str:
     median = median_accepted_singles_per_batch(entries)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def median_all_accepted_singles_per_acceptor(
@@ -64,26 +59,20 @@ def median_all_accepted_singles_per_acceptor(
     a zero; with no named acceptor at all the median is
     undefined, never 0. No typical accepted-single count is
     invented."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             task["accepted_by"].strip()
             for _, task in entries
             if task["accepted_by"] and task["accepted_by"].strip()
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_all_accepted_singles_per_acceptor_text(
     entries: Sequence[tuple[str, SingleLabeledTaskRow]],
 ) -> str:
     median = median_all_accepted_singles_per_acceptor(entries)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class AllAcceptedSinglesPrintStore4063(Protocol):
@@ -175,7 +164,7 @@ single nobody accepted is not listed.</p>
         """One row per accepted single, same rows as the sheet."""
         entries = self._all_accepted_singles_register4063()
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         median_text = median_accepted_singles_per_batch_text(entries)
         acceptor_median_text = median_all_accepted_singles_per_acceptor_text(entries)
         writer.writerow(

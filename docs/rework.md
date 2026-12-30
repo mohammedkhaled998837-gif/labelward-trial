@@ -1,5 +1,8 @@
 ### 6. Send weak work back
 
+This page explains how weak work is sent back for rework and how it
+returns to the labeler's queue.
+
 On a task page, send a submitted answer back with a note saying what
 to fix and who sends it. It returns to that labeler's queue with the
 note attached; the original answer, the final label, and the
@@ -68,3 +71,6 @@ A send-back can be recalled, its note edited, and rework answers can
 be corrected again; every step stays in the history. **Delivery is
 blocked while rework is open**, unless you explicitly exclude those
 tasks on the delivery form.
+
+Sources: the verified measure references are collected in
+[sources.md](sources.md).

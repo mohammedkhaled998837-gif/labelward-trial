@@ -6,12 +6,13 @@ the screen; the sheet carries the whole log, not only the latest
 30 the screen shows.
 """
 
-import csv
 import io
 from collections.abc import Iterable, Mapping
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
+from ..csv_writer import csv_writer
+from ..median_common import median_decimal_counts
 from ..store_admin_types import EventRow
 from ..store_common import _csv_cell
 from .common import esc
@@ -33,11 +34,7 @@ def median_events_per_kind(
         kinds[kind] = kinds.get(kind, 0) + 1
     if not kinds:
         return None
-    counts = sorted(kinds.values())
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Decimal(counts[middle])
-    return (Decimal(counts[middle - 1]) + Decimal(counts[middle])) / 2
+    return median_decimal_counts(kinds.values())
 
 
 def median_events_per_kind_text(
@@ -113,7 +110,7 @@ log on paper.</p>
         if not batch:
             return None
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "batch",

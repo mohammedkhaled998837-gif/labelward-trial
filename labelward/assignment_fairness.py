@@ -12,11 +12,11 @@ assignments both stay visible; a target naming nobody on the
 roster is refused by name rather than inventing a person.
 """
 
-import csv
 import io
 from decimal import Decimal, InvalidOperation
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import StoreError, _csv_cell
 
 HUNDRED = Decimal(100)
@@ -364,7 +364,7 @@ def fairness_csv(report: FairnessReport) -> str:
             "was exported"
         )
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "labeler",

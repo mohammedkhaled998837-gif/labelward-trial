@@ -1,5 +1,7 @@
 ### 10. Correcting an old final, in the open
 
+This page explains how a delivered final is corrected in the open, with every version kept.
+
 Owner: the QA lead. There is no external source for when a final
 may change, so the program invents no rule about it — it requires
 the lead's **new fact** and written reason, by name, and keeps every
@@ -56,3 +58,6 @@ correction with no recorded actor stays outside, an actor with no
 recorded correction is not invented as a zero, with no named actor
 at all it is undefined, never 0, and no typical correction count
 is imposed.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

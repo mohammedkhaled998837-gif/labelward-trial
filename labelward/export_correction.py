@@ -112,78 +112,85 @@ def correct_final(
     if batch["task_type"] == "detection":
         required.add("coco")
     formats = sorted(existing_formats | required)
-    # Freeze any missing baseline files into the old version first,
-    # so version N and N+1 hold the same set beside each other.
-    for fmt in formats:
-        if fmt not in existing_formats:
-            make_delivery(
+    # One press, one transaction: baseline freeze, decision,
+    # correction record, new delivery version and its files
+    # commit together or not at all.
+    with store.atomic("correcting the final label"):
+        # Freeze any missing baseline files into the old version first,
+        # so version N and N+1 hold the same set beside each other.
+        for fmt in formats:
+            if fmt not in existing_formats:
+                make_delivery(
+                    store,
+                    batch["id"],
+                    fmt,
+                    exclude_unfinished=True,
+                    note="Frozen baseline before final correction.",
+                    created_by=corrected_by,
+                    _version=old_version,
+                )
+        previous_snapshot = store.final_snapshot(item_id)
+        store.apply_corrected_final(
+            item_id,
+            preview["new_annotations"],
+            f"{preview['reason']} New fact: {preview['new_fact']}",
+            preview["corrected_by"],
+        )
+        correction = store.record_final_correction(
+            item,
+            previous_snapshot,
+            preview["previous_version_no"],
+            preview["new_annotations"],
+            preview["new_fact"],
+            preview["reason"],
+            preview["corrected_by"],
+            preview["version_no"],
+            preview["diff"],
+            {
+                "batches": preview["affected_batches"],
+                "month": preview["affected_month"],
+            },
+            recorded_date_value=recorded_date,
+        )
+        version = store.ensure_delivery_version(
+            batch["id"],
+            store.delivery_signature(batch["id"]),
+            reason=f"Correction of task {item['external_id']}: {reason}",
+            created_by=corrected_by,
+            kind="correction",
+            correction_id=correction["id"],
+            force_new=True,
+            recorded_date_value=recorded_date,
+        )
+        created: list[Row] = []
+        for fmt in formats:
+            delivery = make_delivery(
                 store,
                 batch["id"],
                 fmt,
                 exclude_unfinished=True,
-                note="Frozen baseline before final correction.",
+                # The new fact itself is recorded in the correction
+                # record and adjudication reason; embedding it here
+                # could push this internally composed note over the
+                # delivery-note cap after the correction has applied.
+                note=(
+                    f"Corrected delivery version {version['version_no']}: "
+                    f"task {item['external_id']} final corrected."
+                ),
                 created_by=corrected_by,
-                _version=old_version,
+                _version=version,
             )
-    previous_snapshot = store.final_snapshot(item_id)
-    store.apply_corrected_final(
-        item_id,
-        preview["new_annotations"],
-        f"{preview['reason']} New fact: {preview['new_fact']}",
-        preview["corrected_by"],
-    )
-    correction = store.record_final_correction(
-        item,
-        previous_snapshot,
-        preview["previous_version_no"],
-        preview["new_annotations"],
-        preview["new_fact"],
-        preview["reason"],
-        preview["corrected_by"],
-        preview["version_no"],
-        preview["diff"],
-        {"batches": preview["affected_batches"], "month": preview["affected_month"]},
-        recorded_date_value=recorded_date,
-    )
-    version = store.ensure_delivery_version(
-        batch["id"],
-        store.delivery_signature(batch["id"]),
-        reason=f"Correction of task {item['external_id']}: {reason}",
-        created_by=corrected_by,
-        kind="correction",
-        correction_id=correction["id"],
-        force_new=True,
-        recorded_date_value=recorded_date,
-    )
-    created: list[Row] = []
-    for fmt in formats:
-        delivery = make_delivery(
-            store,
-            batch["id"],
-            fmt,
-            exclude_unfinished=True,
-            # The new fact itself is recorded in the correction
-            # record and adjudication reason; embedding it here
-            # could push this internally composed note over the
-            # delivery-note cap after the correction has applied.
-            note=(
-                f"Corrected delivery version {version['version_no']}: "
-                f"task {item['external_id']} final corrected."
-            ),
-            created_by=corrected_by,
-            _version=version,
+            created.append(
+                {
+                    "format": fmt,
+                    "delivery_id": delivery["id"],
+                    "filename": delivery["filename"],
+                    "sha256": delivery["sha256"],
+                }
+            )
+        store.update_delivery_version_snapshot(
+            version["id"], {"correction_id": correction["id"], "files": created}
         )
-        created.append(
-            {
-                "format": fmt,
-                "delivery_id": delivery["id"],
-                "filename": delivery["filename"],
-                "sha256": delivery["sha256"],
-            }
-        )
-    store.update_delivery_version_snapshot(
-        version["id"], {"correction_id": correction["id"], "files": created}
-    )
     recorded = store.get_final_correction(correction["id"])
     if recorded is None:
         raise StoreError("recorded correction not found")

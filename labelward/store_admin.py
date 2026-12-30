@@ -18,6 +18,7 @@ from .store_admin_types import (
 from .store_batches_types import ItemRow
 from .store_common import (
     StoreError,
+    atomic_press,
     batch_decision_events,
     check_name_length,
     check_no_control_chars,
@@ -69,6 +70,7 @@ class StoreAdminMixin(
 
         def _delivered_in_current_version(self, item: ItemRow) -> bool: ...
 
+    @atomic_press("withdrawing the final correction")
     def withdraw_final_correction(
         self, correction_id: int, reason: str | None, actor: str | None
     ) -> FinalCorrectionRow | None:
@@ -106,7 +108,7 @@ class StoreAdminMixin(
             )
         self.get_item(correction["item_id"])
         snapshot = correction["previous_snapshot"]
-        with self.db:
+        with self.atomic("withdrawing the final correction"):
             self.db.execute(
                 "DELETE FROM adjudications WHERE item_id = ?",
                 (correction["item_id"],),

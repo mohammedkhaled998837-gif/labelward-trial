@@ -19,12 +19,12 @@ threshold stays the leader's choice with no default and no sourced
 value (docs/sources.md, COCO notes).
 """
 
-import csv
 import io
 from fractions import Fraction
 from typing import TypedDict
 
 from .box_agreement import BoxAgreementReport
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 
@@ -133,7 +133,7 @@ def iou_review_summary(agreement: BoxAgreementReport) -> IouReviewSummary:
 def iou_review_csv(report: IouReviewSummary) -> str:
     """One CSV row per comparison needing review, worst first."""
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "task",

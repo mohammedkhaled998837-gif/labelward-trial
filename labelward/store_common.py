@@ -10,15 +10,17 @@ rework still open. Original answers are never overwritten; resubmission
 after rework archives the previous answer.
 """
 
-import csv
 import datetime
+import functools
 import io
 import re
 import sqlite3
 import unicodedata
-from collections.abc import Iterable, Mapping, Sequence
-from typing import TypedDict
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from contextlib import AbstractContextManager
+from typing import ParamSpec, Protocol, TypedDict, TypeVar, cast
 
+from .csv_writer import csv_writer
 from .import_common import (
     IMPORT_REPORT_CSV_HEADER as IMPORT_REPORT_CSV_HEADER,
 )
@@ -262,7 +264,7 @@ def csv_text(
 ) -> str:
     """One CSV download: the header row, then each row as given."""
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator=lineterminator)
+    writer = csv_writer(out, lineterminator=lineterminator)
     writer.writerow(header)
     writer.writerows(rows)
     return out.getvalue()
@@ -270,6 +272,38 @@ def csv_text(
 
 class StoreError(ValueError):
     pass
+
+
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+class AtomicStore(Protocol):
+    def atomic(self, what: str) -> AbstractContextManager[None]: ...
+
+
+def atomic_press(
+    what: str,
+) -> Callable[[Callable[_P, _R]], Callable[_P, _R]]:
+    """Run the whole method inside Store.atomic(what).
+
+    For money and final-decision presses whose checks read state
+    before writing: the read, the check, and the write are one
+    BEGIN IMMEDIATE transaction, so a second connection cannot
+    slip between them. Inner ``with self.db`` blocks must become
+    ``with self.atomic(...)`` so they join instead of committing.
+    """
+
+    def decorate(fn: Callable[_P, _R]) -> Callable[_P, _R]:
+        @functools.wraps(fn)
+        def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
+            store = cast("AtomicStore", args[0])
+            with store.atomic(what):
+                return fn(*args, **kwargs)
+
+        return wrapper
+
+    return decorate
 
 
 def _agreement_summary(agreement: Mapping[str, object]) -> dict[str, object]:

@@ -24,13 +24,13 @@ difference against an undefined side is undefined too.
 Difference is right minus left.
 """
 
-import csv
 import io
 from collections.abc import Iterable
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 
@@ -190,7 +190,7 @@ def _median_text(value: Fraction | None) -> str:
 
 def compare_csv(report: CompareReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "side",

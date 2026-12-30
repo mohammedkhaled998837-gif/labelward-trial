@@ -23,11 +23,11 @@ answer-count target is applied.
 
 from __future__ import annotations
 
-import csv
 import io
 from fractions import Fraction
 from typing import TYPE_CHECKING, TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 if TYPE_CHECKING:
@@ -146,7 +146,7 @@ def difficulty_report(
 
 def difficulty_csv(batch_name: str, report: GoldDifficultyReport) -> bytes:
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "batch",

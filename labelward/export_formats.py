@@ -5,11 +5,11 @@ Format sources (see docs/sources.md):
 - COCO JSON: https://cocodataset.org/dataset/format-data.htm
 """
 
-import csv
 import io
 import json
 from typing import Protocol
 
+from .csv_writer import csv_writer
 from .export_common import _final_by_labeler_id, _json_value, _original_metadata
 from .export_types import Excluded, ExportStore
 from .store_common import StoreError, _csv_cell
@@ -223,7 +223,7 @@ def export_csv(
             if key not in metadata_keys:
                 metadata_keys.append(key)
     output = io.StringIO()
-    writer = csv.writer(output, lineterminator="\n")
+    writer = csv_writer(output, lineterminator="\n")
     writer.writerow(
         [
             _csv_cell(cell)

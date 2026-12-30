@@ -8,7 +8,13 @@ Beta4024 likewise population 4, draw size 3 seed 4025 confidence
 90 by Dana4024. The register is Decisions 4 = Drawn 2 +
 Cancelled 1 + Restored 1, newest first Dana4024, Karim4024,
 Mona4024, =Lead <4024>, each row naming the batch as recorded
-now, the decision, the recorded detail, and who decided. Empty
+now, the decision, the recorded detail, and who decided. Hand
+median per batch: Alpha4024 has 3 decisions (drawn, cancelled,
+restored) and Beta4024 has 1 (drawn), so sorted counts 1, 3 and
+the median is (1 + 3) / 2 = 2.00. Hand median per actor:
+Dana4024, Karim4024, Mona4024 and =Lead <4024> recorded 1
+decision each, so sorted counts 1, 1, 1, 1 and the median is
+(1 + 1) / 2 = 1.00. Empty
 is Decisions 0 named, CSV header only. Markup is escaped and CSV
 formula cells are escaped.
 """
@@ -79,7 +85,15 @@ class AllSampleDecisionsPrintTest(unittest.TestCase):
         status, sheet = self.day.get("/sample-decisions/print")
         self.assertEqual(status, 200)
         self.assertIn("Decisions 4 = Drawn 2 + Cancelled 1 + Restored 1", sheet)
+        # Hand median per batch: counts 3 (Alpha4024) and 1
+        # (Beta4024), sorted 1, 3, median (1 + 3) / 2 = 2.00.
         self.assertIn("Median review-sample decisions per batch: 2.00", sheet)
+        # Hand median per actor: four actors with 1 decision
+        # each, sorted 1, 1, 1, 1, median (1 + 1) / 2 = 1.00.
+        self.assertIn(
+            "Median review-sample decisions per actor across batches: 1.00",
+            sheet,
+        )
         self.assertIn("Alpha4024", sheet)
         self.assertIn("Beta4024", sheet)
         self.assertIn(
@@ -115,10 +129,14 @@ class AllSampleDecisionsPrintTest(unittest.TestCase):
                 "by",
                 "when",
                 "median_sample_decisions_per_batch",
+                "median_all_sample_decisions_per_actor",
             ],
         )
         self.assertEqual(len(rows), 5)
+        # Hand medians above: per batch (1 + 3) / 2 = 2.00,
+        # per actor (1 + 1) / 2 = 1.00, on every row.
         self.assertEqual([row[5] for row in rows[1:]], ["2.00"] * 4)
+        self.assertEqual([row[6] for row in rows[1:]], ["1.00"] * 4)
         self.assertEqual(
             [row[0] for row in rows[1:]],
             ["Beta4024", "Alpha4024", "Alpha4024", "Alpha4024"],

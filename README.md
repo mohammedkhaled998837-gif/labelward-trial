@@ -38,6 +38,17 @@ variables and exits without starting anything; an unknown argument is
 refused by name and nothing is started.
 
 Then open <http://127.0.0.1:8763/>. Stop it with Ctrl-C in that terminal.
+
+In a container, the program binds `0.0.0.0` inside the container and the
+published port stays on this machine only:
+
+```sh
+docker build -t labelward .
+docker run --rm -p 127.0.0.1:8763:8763 -v labelward-data:/data labelward
+```
+
+`docker compose up` does the same from `docker-compose.yml`. Outside a
+container the default bind stays `127.0.0.1`.
 Configuration is by environment variable, and the home page shows the
 address and database file in use. The home page also links a
 **Printable dashboard sheet** — every batch (archived ones named with
@@ -50,6 +61,15 @@ same batch rows download as CSV:
 | `LABELWARD_PORT` | Port of the local web screen | `8763` |
 | `LABELWARD_HOST` | Address to bind | `127.0.0.1` |
 | `LABELWARD_DB` | SQLite database file | `data/labelward.sqlite3` |
+| `LABELWARD_ERROR_TRACKING_URL` | Optional error-tracking endpoint | off (unset) |
+
+An unexpected error is logged as one JSON line naming its place
+(file, line, function) and cause, beside the per-request log.
+Error tracking is off unless `LABELWARD_ERROR_TRACKING_URL` names
+an `http://` or `https://` endpoint; then each unexpected error
+also posts only its type, place, method, and route template to
+that endpoint — never the error message, a query string, or form
+contents, so no personal data leaves the machine.
 
 For a **fresh, empty database**, start with a new database path, e.g.
 `LABELWARD_DB=data/labelward-fresh.sqlite3 python3 -m labelward`.
@@ -99,13 +119,53 @@ frozen as issued. The accountant statement carries one row per active
 wage entry and the total its lines add to. The month, issued, and
 wages topics in the index below carry the full rules.
 
-## Backup
+## Architecture
+
+One local process, one SQLite file. The layers call downward only:
+
+- `labelward/__main__.py` reads the startup variables as typed, opens
+  the store, and hands it to the web server; it holds no rules.
+- `labelward/web*.py` is the HTTP layer: routing, form and file
+  reading, the POST token and Origin/Host checks. Handlers call the
+  store and the page builders, and turn a named store refusal into
+  the refusal page; they compute no figures themselves.
+- `labelward/pages/` builds each screen, printable sheet, and CSV
+  from rows the store returns. A page formats numbers; it does not
+  decide them.
+- `labelward/store.py` composes the `store_*.py` mixins into one
+  `Store`: schema, transactions, and the domain rules (who may do
+  what, what a refusal names, what an undo restores). This is the
+  only layer that writes to the database.
+- Plain calculation modules beside them (`label_agreement.py`,
+  `fleiss.py`, `median_common.py`, and their kin) take counts and
+  return figures, with no database or HTTP in sight; the store and
+  pages call them. `import_*.py` parses incoming files and
+  `export_*.py` builds outgoing ones, both through the store.
+  `observability.py` and `metrics.py` log and count requests.
+
+## Tests, backup, and restore
+
+```sh
+python3 -m unittest discover -s tests -t .
+python3 -m unittest tests.test_workload_print3482
+```
+
+The first line runs the whole suite; the second runs one file while
+fixing it. Expected numbers in the tests are computed by hand from
+each test's own rows, written beside the assertion. CI runs the same
+suite under coverage (`coverage run -m unittest discover -s tests
+-t .`) with the floor in `pyproject.toml`. The tests topic in the
+index below says what the suite covers.
 
 Back up from the Backup screen while the program runs; do not copy
 the live database file by hand. A backup is a consistent copy with a
 manifest beside it, and Verify re-reads the copy read-only and checks
-the manifest hash and size before a restore is offered. The backup
-topic in the index below carries the full rules.
+the manifest hash and size before a restore is offered. Restore
+writes a separate copy and never overwrites the running database:
+point `LABELWARD_DB` at the copy to use it, and point it back to
+undo. Restoring over an existing file needs explicit confirmation
+and first snapshots that file, so the restore itself can be undone.
+The backup topic in the index below carries the full rules.
 
 ## Where everything else is
 

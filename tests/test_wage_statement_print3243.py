@@ -3,9 +3,10 @@
 Period 2026-12-21..2026-12-27, currency EGP and 2 decimal places
 declared by the leader: Sara 37.5 h x 120.00 = 4500.00; Omar
 32.25 h x 95.50 = 3079.875 -> 3079.88 half-up; Mona 10 h x 50 =
-500.00 then cancelled. Print shows Sara and Omar only, totals
-69.75 hours and 7579.88 (sum of the rounded lines), and states
-1 cancelled entry is excluded. Correcting Omar to 30 h prints
+500.00 then cancelled. Print shows Sara and Omar as the payable
+lines, totals 69.75 hours and 7579.88 (sum of the rounded lines),
+and names Mona as the 1 cancelled entry excluded, with her
+reason, so she is not dropped silently. Correcting Omar to 30 h prints
 2865.00 and total 7365.00 with the old 3079.88 gone.
 """
 
@@ -95,8 +96,10 @@ class WageStatementPrintTest(unittest.TestCase):
             "@media print",
         ):
             self.assertIn(text, page)
-        # The cancelled line is not a payable row on paper.
-        self.assertNotIn("Mona", page)
+        # The cancelled line is not a payable row on paper, but
+        # Mona is named as excluded with her reason, not dropped.
+        self.assertNotIn("<td>Mona</td>", page)
+        self.assertIn("Mona (Paid in the previous statement.", page)
         self.assertNotIn(">500.00<", page)
         # A printed statement carries no editing controls or nav.
         for control in ("<form", "<input", "<button", "<nav", "<select"):
@@ -124,6 +127,10 @@ class WageStatementPrintTest(unittest.TestCase):
         )
         self.assertIn(["Total", "69.75", "", "EGP", "7579.88", "107.75"], rows)
         self.assertIn(["Cancelled entries excluded", "1"], rows)
+        self.assertIn(
+            ["Cancelled entry excluded", "Mona", "Paid in the previous statement."],
+            rows,
+        )
 
         # Correct Omar; the print page shows the new line only.
         self.post(

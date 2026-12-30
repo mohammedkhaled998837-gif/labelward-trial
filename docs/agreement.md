@@ -1,5 +1,7 @@
 ### 3. See who disagrees with whom
 
+This page explains how to see where labelers agree and disagree in a batch, before and after rework.
+
 The batch's **Agreement & disagreements** page shows, for the original
 answers and separately for the current answers after any rework:
 
@@ -117,3 +119,6 @@ CSV carries one row per comparison needing review, worst first,
 with the threshold named. **Printable review** shows the same queue
 as a clean page for paper or PDF, with the same counts and order
 and no form; it refuses without a threshold, like the CSV.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

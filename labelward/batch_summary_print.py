@@ -9,12 +9,12 @@ for what the numbers should be.
 
 from __future__ import annotations
 
-import csv
 import io
 from collections.abc import Sequence
 from decimal import Decimal
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_batches_types import BatchRow
 from .store_common import DETECTION_FINAL_MATCH_NOTE, _csv_cell
 from .store_quality_agreement import LabelerProfileRow
@@ -255,7 +255,7 @@ def batch_summary(batch: BatchRow, quality: QualityReportRow) -> BatchSummary:
 def batch_summary_csv(batch: BatchRow, quality: QualityReportRow) -> bytes:
     summary = batch_summary(batch, quality)
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(["section", "batch", "name", "value", "detail"])
     for section, name, value, detail in summary["csv_rows"]:
         writer.writerow(

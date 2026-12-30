@@ -1,10 +1,11 @@
 """Instruction-set screens: page, CSV, and printable sheet."""
 
-import csv
 import io
 from collections.abc import Sequence
 from fractions import Fraction
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_common import _csv_cell
 from ..store_instructions_types import InstructionSetRow
 from .common import esc
@@ -24,20 +25,14 @@ def median_versions_per_instruction_set(
     1.3.5.1 Measures of Location). With no instruction set the
     median is undefined, never 0. No typical version count is
     invented."""
-    counts = sorted(len(iset["versions"]) for iset in sets)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(len(iset["versions"]) for iset in sets)
 
 
 def median_versions_per_instruction_set_text(
     sets: Sequence[InstructionSetRow],
 ) -> str:
     median = median_versions_per_instruction_set(sets)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class GuideInstructionsPagesMixin(GuidePageContract):
@@ -163,7 +158,7 @@ class GuideInstructionsPagesMixin(GuidePageContract):
         sets = self.store.list_instruction_sets()
         median_text = median_versions_per_instruction_set_text(sets)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "set",

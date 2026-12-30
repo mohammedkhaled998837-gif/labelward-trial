@@ -9,14 +9,25 @@ from .web_post_types import PostContext
 
 class HandlerPostBatchesSetupMixin:
     def _post_batches_setup(self, ctx: PostContext) -> str | tuple[int, bytes] | None:
-        app = ctx.app
+        if ctx.path == "/import":
+            return ctx.app.do_import(ctx.fields, ctx.files)
+        for handler in (
+            self._post_batch_assign,
+            self._post_batch_delivery_checklist,
+            self._post_batch_client_feedback,
+            self._post_batch_guideline_version,
+            self._post_batch_review_sla,
+        ):
+            result = handler(ctx)
+            if result is not None:
+                return result
+        return None
+
+    def _post_batch_assign(self, ctx: PostContext) -> str | None:
         store = ctx.store
         path = ctx.path
         fields = ctx.fields
-        files = ctx.files
         field = ctx.field
-        if path == "/import":
-            return app.do_import(fields, files)
         match = re.fullmatch(r"/batch/(\d+)/assign", path)
         if match:
             batch_id = int(match.group(1))
@@ -37,6 +48,12 @@ class HandlerPostBatchesSetupMixin:
                     outcome["excluded_items"]
                 )
             return f"/batch/{batch_id}?msg={quote(msg)}"
+        return None
+
+    def _post_batch_delivery_checklist(self, ctx: PostContext) -> str | None:
+        store = ctx.store
+        path = ctx.path
+        field = ctx.field
         match = re.fullmatch(r"/batch/(\d+)/delivery-checklist", path)
         if match:
             batch_id = int(match.group(1))
@@ -83,6 +100,12 @@ class HandlerPostBatchesSetupMixin:
                 )
                 verb = "restored"
             return f"/batch/{batch_id}/delivery-checklist?msg=Item+{verb}"
+        return None
+
+    def _post_batch_client_feedback(self, ctx: PostContext) -> str | None:
+        store = ctx.store
+        path = ctx.path
+        field = ctx.field
         match = re.fullmatch(r"/batch/(\d+)/client-feedback", path)
         if match:
             batch_id = int(match.group(1))
@@ -133,6 +156,12 @@ class HandlerPostBatchesSetupMixin:
                 )
                 verb = "restored"
             return f"/batch/{batch_id}/client-feedback?msg=Feedback+{verb}"
+        return None
+
+    def _post_batch_guideline_version(self, ctx: PostContext) -> str | None:
+        store = ctx.store
+        path = ctx.path
+        field = ctx.field
         match = re.fullmatch(r"/batch/(\d+)/guideline-version", path)
         if match:
             batch_id = int(match.group(1))
@@ -216,6 +245,12 @@ class HandlerPostBatchesSetupMixin:
                 )
                 verb = "restored"
             return f"/batch/{batch_id}/guideline-version?msg=Acknowledgement+{verb}"
+        return None
+
+    def _post_batch_review_sla(self, ctx: PostContext) -> str | None:
+        store = ctx.store
+        path = ctx.path
+        field = ctx.field
         match = re.fullmatch(r"/batch/(\d+)/review-sla/target", path)
         if match:
             batch_id = int(match.group(1))

@@ -1,9 +1,9 @@
 """Reading guideline quizzes: questions, attempts, summary, CSV."""
 
-import csv
 import io
 from decimal import Decimal
 
+from .csv_writer import csv_writer
 from .store_common import StoreError, _csv_cell
 from .store_contract import StoreContract
 from .store_quiz import (
@@ -131,7 +131,7 @@ class StoreQuizReadMixin(StoreContract):
         if quiz is None:
             raise StoreError(f"quiz {quiz_id} not found")
         buffer = io.StringIO()
-        writer = csv.writer(buffer)
+        writer = csv_writer(buffer)
         writer.writerow(
             [
                 "quiz",

@@ -1,10 +1,10 @@
 """Whole-batch quality report computation."""
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 
+from .csv_writer import csv_writer
 from .quality_profile_csv import quality_profile_csv
 from .store_batches_types import BatchRow, ItemRow
 from .store_common import StoreError, _csv_cell
@@ -388,7 +388,7 @@ class StoreQualityReportMixin(StoreQualityBaseMixin):
         quality = self.quality(batch_id)
         original = quality["original"]
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "external_id",

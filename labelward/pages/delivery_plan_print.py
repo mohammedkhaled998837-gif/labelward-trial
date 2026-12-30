@@ -6,7 +6,6 @@ printed delivery note covers frozen delivery versions, not this
 plan before a delivery is created.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Iterable
@@ -15,6 +14,9 @@ from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
 from .. import exporters
+from ..csv_writer import csv_writer
+from ..import_common_fields import required
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
 from ..store_quality_types import QualityReportRow
@@ -72,21 +74,15 @@ def median_blocked_per_reason(reasons: Iterable[str]) -> Fraction | None:
     reason with no blocked task is not invented as a zero; with
     no blocked task at all the median is undefined, never 0. No
     typical blocked count is invented."""
-    counts = sorted(
+    return median_of_counts(
         Counter(reason.strip() for reason in reasons if reason.strip()).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_blocked_per_reason_text(reasons: Iterable[str]) -> str:
     """The median as the screen, sheet and CSV show it."""
     median = median_blocked_per_reason(reasons)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class DeliveryPlanPrintStore(Protocol):
@@ -110,8 +106,7 @@ class DeliveryPlanPrintPagesMixin:
         quality, deliverable, blocked = exporters.delivery_plan(self.store, batch_id)
         rows: list[tuple[int, str, str, str]] = []
         for state in deliverable:
-            final = state["final"]
-            assert final is not None
+            final = required(state["final"], "final label of a deliverable task")
             label = final["label"] or "box set"
             rows.append(
                 (
@@ -223,7 +218,7 @@ Deliver screen, read now; printing it creates no delivery.</p>
             detail for _, state, detail in rows if state == "blocked"
         )
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "batch",

@@ -1,9 +1,9 @@
 """Gold reading and reporting: lists, scores, difficulty, coverage."""
 
-import csv
 import io
 from typing import TYPE_CHECKING, TypedDict
 
+from .csv_writer import csv_writer
 from .gold_coverage import GoldCoverageReport, coverage_csv, coverage_report
 from .gold_difficulty import (
     GoldDifficultyReport,
@@ -127,7 +127,7 @@ class StoreGoldReportsMixin(StoreContract):
     def gold_scores_csv(self, batch_id: int) -> bytes:
         batch = self._gold_batch(batch_id)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "batch",

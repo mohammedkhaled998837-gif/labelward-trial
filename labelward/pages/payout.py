@@ -1,4 +1,11 @@
-"""Payout batch screen: snapshot lines, pending/paid tracking."""
+"""Payout batch screen: snapshot lines, pending/paid tracking.
+
+The copied total always stands beside the statement total as it
+reads now and the exact difference between them, on the screen,
+the printable sheet, and the CSV alike, so a correction made
+after a payment cannot leave the copied remaining reading as the
+corrected amount still owed.
+"""
 
 from typing import TYPE_CHECKING, Protocol
 
@@ -56,6 +63,10 @@ class PayoutPagesMixin(PagesShellContract):
                     '<input name="payment_reference" required></label>',
                     "Mark paid",
                 )
+            if line["entry_cancel_reason"]:
+                standing += (
+                    f"; statement entry cancelled: {esc(line['entry_cancel_reason'])}"
+                )
             rows += (
                 f"<tr><td>{esc(line['labeler_name'])}</td>"
                 f"<td>{line['amount']}</td><td>{standing}</td>"
@@ -70,6 +81,14 @@ class PayoutPagesMixin(PagesShellContract):
         median_text = (
             "undefined" if median is None else f"{median} {esc(batch['currency'])}"
         )
+        statement_cancelled_block = ""
+        if batch["statement_cancel_reason"]:
+            statement_cancelled_block = (
+                '<p class="warn">The pay statement is cancelled: '
+                f"{esc(batch['statement_cancel_reason'])}. Its copied "
+                "lines are not payable until the statement is "
+                "restored.</p>"
+            )
         if batch["cancelled_at"]:
             standing_block = (
                 f'<p class="warn">This payout batch is cancelled: '
@@ -107,6 +126,14 @@ class PayoutPagesMixin(PagesShellContract):
         paid and pending lines both standing in it, after the
         NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
         Measures of Location; no typical-line target is invented.</p>
+        <p>Statement total now {batch["statement_total_now"]}
+        {esc(batch["currency"])}, difference (statement now - batch
+        total) {batch["statement_difference"]}
+        {esc(batch["currency"])}: correcting the statement after
+        this batch was created does not move the copied amounts
+        above, and the difference is still to settle outside this
+        batch.</p>
+        {statement_cancelled_block}
         <table><tr><th>Labeler</th>
         <th>Amount ({esc(batch["currency"])})</th><th>Standing</th>
         <th>Track</th></tr>{rows}</table>
@@ -133,6 +160,10 @@ class PayoutPagesMixin(PagesShellContract):
                 standing = "pending"
                 if line["pending_reason"]:
                     standing += f": {esc(line['pending_reason'])}"
+            if line["entry_cancel_reason"]:
+                standing += (
+                    f"; statement entry cancelled: {esc(line['entry_cancel_reason'])}"
+                )
             rows += (
                 f"<tr><td>{esc(line['labeler_name'])}</td>"
                 f"<td>{line['amount']}</td><td>{standing}</td></tr>"
@@ -149,6 +180,13 @@ class PayoutPagesMixin(PagesShellContract):
             "undefined" if median is None else f"{median} {esc(batch['currency'])}"
         )
         cancelled = ""
+        if batch["statement_cancel_reason"]:
+            cancelled += (
+                "<p>The pay statement is cancelled: "
+                f"{esc(batch['statement_cancel_reason'])}. Its copied "
+                "lines are not payable until the statement is "
+                "restored.</p>"
+            )
         if batch["cancelled_at"]:
             cancelled = (
                 f"<p>This payout batch is cancelled: "
@@ -173,6 +211,10 @@ does not move them.</p>
 ({percent})</td></tr>
 <tr><td>Remaining</td><td>{batch["remaining"]}
 {esc(batch["currency"])}</td></tr>
+<tr><td>Statement total now</td><td>{batch["statement_total_now"]}
+{esc(batch["currency"])}</td></tr>
+<tr><td>Difference (statement now - batch total)</td>
+<td>{batch["statement_difference"]} {esc(batch["currency"])}</td></tr>
 <tr><td>Median line amount</td><td>{median_text}</td></tr>
 </table>
 <p>The median line amount is the middle line amount (the mean of

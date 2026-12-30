@@ -15,13 +15,14 @@ Excluded and gold tasks never enter; the caller passes real,
 non-excluded current answers only.
 """
 
-import csv
 import io
 import re
 from collections.abc import Iterable
 from decimal import Decimal, InvalidOperation
 from typing import TypedDict
 
+from .csv_writer import csv_writer
+from .import_common_fields import required
 from .store_common import StoreError, _csv_cell
 
 
@@ -118,8 +119,7 @@ def time_outliers_report(
         slow_bound = factor * median
         fast_bound = median / factor
         for answer in timed:
-            seconds = answer["seconds"]
-            assert seconds is not None
+            seconds = required(answer["seconds"], "recorded lead time")
             if seconds > slow_bound:
                 direction = "slow"
             elif seconds < fast_bound:
@@ -158,7 +158,7 @@ def time_outliers_report(
 def time_outliers_csv(report: TimeOutliersReport) -> str:
     """The outlier rows as CSV, factor and median on every row."""
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "external_id",

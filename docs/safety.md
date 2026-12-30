@@ -1,5 +1,7 @@
 ## Safety of the local screen
 
+This page explains how the local screen is protected against other sites and foreign requests.
+
 Every form carries a CSRF token validated server-side, and POSTs with
 a foreign `Origin` or `Host` are rejected, so another site open in the
 same browser cannot drive the local screen. Reads are guarded the
@@ -34,3 +36,6 @@ weighted equally (NIST/SEMATECH e-Handbook 1.3.5.1). A version no
 assignment cites is not invented as a zero, no cited version at
 all is undefined, never zero, and no typical assignment count is
 imposed.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

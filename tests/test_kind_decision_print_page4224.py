@@ -8,7 +8,9 @@ with both kinds — counts 2 and 1 by hand — markup, Arabic text,
 and an empty detail/actor row, and empty). The empty row prints
 blank cells on the first three sheets and ``not recorded`` on
 the last three; that split is pinned here, so any drift in the
-shared scaffolding or the fallback fails.
+shared scaffolding or the fallback fails. The median intro
+lines are spliced into the golden bytes below with values
+calculated by hand from the fixture rows, beside the splice.
 """
 
 import types
@@ -120,13 +122,160 @@ def sheet(
     return cast(bytes, getattr(page, page_name)())
 
 
+# Median intros, by hand from the fixture rows above: the three
+# batches (Alpha, the Arabic-named batch, Gamma) hold one
+# decision each, so the per-batch counts are [1, 1, 1] and the
+# median is the middle count, 1.00. The named actors hold one
+# decision each and the empty actor stays outside, so the
+# per-actor counts are [1, 1] and the median is
+# (1 + 1) / 2 = 1.00. With no entries both medians are
+# undefined, never 0. Each pair is (golden intro, median intro
+# with {batch} and {actor} for those two hand values); the
+# splice asserts the golden intro occurs exactly once, so the
+# full byte comparison below loses no check.
+MEDIAN_INTROS = {
+    "ACCEPTANCE": (
+        "Each entry names the batch as recorded now,\n"
+        "the recorded detail with the written reason, and who decided,\n"
+        "newest first, read now; printing it accepts and undoes\n"
+        "nothing.",
+        "Median acceptance decisions per batch: {batch}\n"
+        "(the middle recorded acceptance decision count per batch\n"
+        "named in this register, each such batch weighted equally;\n"
+        "NIST/SEMATECH e-Handbook 1.3.5.1, no typical decision\n"
+        "count imposed).\n"
+        "Median acceptance decisions per actor across batches: "
+        "{actor} (the middle recorded\n"
+        "acceptance decision count per named actor across batches,\n"
+        "each such actor weighted equally; a decision with no\n"
+        "recorded actor stays outside). Each entry names the batch\n"
+        "as recorded now,\n"
+        "the recorded detail with the written reason, and who decided,\n"
+        "newest first, read now; printing it accepts and undoes\n"
+        "nothing.",
+    ),
+    "ADJUDICATION": (
+        "Each entry names the batch as recorded now,\n"
+        "the recorded detail with the written reason, and who decided,\n"
+        "newest first, read now; printing it adjudicates and undoes\n"
+        "nothing.",
+        "Median adjudication decisions per batch: {batch}\n"
+        "(the middle recorded adjudication decision count per\n"
+        "batch named in this register, each such batch weighted\n"
+        "equally; NIST/SEMATECH e-Handbook 1.3.5.1, no typical\n"
+        "decision count imposed).\n"
+        "Median adjudication decisions per actor across batches: "
+        "{actor} (the middle recorded\n"
+        "adjudication decision count per named actor across batches,\n"
+        "each such actor weighted equally; a decision with no\n"
+        "recorded actor stays outside). Each entry names the batch\n"
+        "as recorded now,\n"
+        "the recorded detail with the written reason, and who decided,\n"
+        "newest first, read now; printing it adjudicates and undoes\n"
+        "nothing.",
+    ),
+    "EXCLUSION": (
+        "Each entry names the batch as recorded\n"
+        "now, the recorded detail with the written reason, and who decided,\n"
+        "newest first, read now; printing it excludes and un-excludes\n"
+        "nothing.",
+        "Median exclusion decisions per batch: {batch}\n"
+        "(the middle recorded exclusion/un-exclusion\n"
+        "decision count per batch named in this register, each such\n"
+        "batch weighted equally; NIST/SEMATECH e-Handbook 1.3.5.1, no\n"
+        "typical decision count imposed).\n"
+        "Median exclusion decisions per actor across batches: "
+        "{actor} (the middle recorded\n"
+        "exclusion decision count per named actor across batches,\n"
+        "each such actor weighted equally; a decision with no\n"
+        "recorded actor stays outside). Each entry names the batch\n"
+        "as recorded\n"
+        "now, the recorded detail with the written reason, and who decided,\n"
+        "newest first, read now; printing it excludes and un-excludes\n"
+        "nothing.",
+    ),
+    "REASSIGNMENT": (
+        "Each entry names the batch as recorded now,\n"
+        "the recorded detail, and who decided,\n"
+        "newest first, read now; printing it reassigns and removes\n"
+        "nothing.",
+        "Median reassignment decisions per batch: {batch}\n"
+        "(the middle recorded reassignment/removal decision\n"
+        "count per batch named in this register, each such\n"
+        "batch weighted equally; NIST/SEMATECH e-Handbook\n"
+        "1.3.5.1, no typical decision count imposed).\n"
+        "Median reassignment decisions per actor across batches: "
+        "{actor} (the middle recorded\n"
+        "reassignment decision count per named actor across batches,\n"
+        "each such actor weighted equally; a decision with no\n"
+        "recorded actor stays outside). Each entry names the batch\n"
+        "as recorded now,\n"
+        "the recorded detail, and who decided,\n"
+        "newest first, read now; printing it reassigns and removes\n"
+        "nothing.",
+    ),
+    "REVIEW_VERDICT": (
+        "Each entry names the batch as recorded now,\n"
+        "the recorded detail, and who decided, newest first, read now;\n"
+        "printing it records and clears nothing.",
+        "Median review verdict decisions per batch: {batch}\n"
+        "(the middle recorded review verdict decision count per\n"
+        "batch named in this register, each such batch weighted\n"
+        "equally; NIST/SEMATECH e-Handbook 1.3.5.1, no typical\n"
+        "decision count imposed).\n"
+        "Median review verdict decisions per actor across batches: "
+        "{actor} (the middle recorded\n"
+        "review verdict decision count per named actor across\n"
+        "batches, each such actor weighted equally; a decision\n"
+        "with no recorded actor stays outside). Each entry names\n"
+        "the batch as recorded now, the recorded detail, and who\n"
+        "decided,\n"
+        "newest first, read now; printing it records and clears\n"
+        "nothing.",
+    ),
+    "SEND_BACK": (
+        "Each entry names the batch as recorded now,\n"
+        "the recorded detail with the written note, and who decided,\n"
+        "newest first, read now; printing it sends back and recalls\n"
+        "nothing.",
+        "Median send-back decisions per batch: {batch}\n"
+        "(the middle recorded send-back/recall decision count\n"
+        "per batch named in this register, each such batch\n"
+        "weighted equally; NIST/SEMATECH e-Handbook 1.3.5.1, no\n"
+        "typical decision count imposed).\n"
+        "Median send-back decisions per actor across batches: "
+        "{actor} (the middle recorded\n"
+        "send-back decision count per named actor across batches,\n"
+        "each such actor weighted equally; a decision with no\n"
+        "recorded actor stays outside). Each entry names the batch\n"
+        "as recorded now,\n"
+        "the recorded detail with the written note, and who decided,\n"
+        "newest first, read now; printing it sends back and recalls\n"
+        "nothing.",
+    ),
+}
+
+
+def expected(name: str, populated: bool) -> bytes:
+    golden = cast(str, globals()[name + ("_POPULATED" if populated else "_EMPTY")])
+    old_intro, median_intro = MEDIAN_INTROS[name]
+    if golden.count(old_intro) != 1:
+        raise AssertionError(f"{name}: golden intro not found exactly once")
+    # Hand values from the counts above: populated 1.00 and
+    # 1.00; empty undefined and undefined.
+    value = "1.00" if populated else "undefined"
+    return golden.replace(
+        old_intro, median_intro.format(batch=value, actor=value)
+    ).encode()
+
+
 class KindDecisionPrintPageGoldenTest(unittest.TestCase):
     def test_populated_sheets_are_byte_identical(self) -> None:
         for name, mixin, store, page, kind_one, kind_two in SHEETS:
             with self.subTest(sheet=name):
                 self.assertEqual(
                     sheet(mixin, store, page, entries(kind_one, kind_two)),
-                    globals()[name + "_POPULATED"].encode(),
+                    expected(name, populated=True),
                 )
 
     def test_empty_sheets_are_byte_identical(self) -> None:
@@ -134,7 +283,7 @@ class KindDecisionPrintPageGoldenTest(unittest.TestCase):
             with self.subTest(sheet=name):
                 self.assertEqual(
                     sheet(mixin, store, page, []),
-                    globals()[name + "_EMPTY"].encode(),
+                    expected(name, populated=False),
                 )
 
 

@@ -14,12 +14,12 @@ cancelled rows by hand.
 
 from __future__ import annotations
 
-import csv
 import io
 from collections.abc import Sequence
 from decimal import Decimal, localcontext
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 from .store_wages import WageStatementRow, exact_sum
 
@@ -126,7 +126,7 @@ def wage_list_csv(rows: Sequence[WageListRow]) -> bytes:
         total["currency"]: total["median_statement_hours"] for total in totals
     }
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "statement",

@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_types import ImportReportRow
 from ..store_common import (
     IMPORT_REPORT_CSV_HEADER,
@@ -34,22 +35,16 @@ def median_imported_per_standing_report(
     imported nothing counts its recorded zero. With no standing
     report the median is undefined, never 0. No typical import
     size is imposed."""
-    counts = sorted(
+    return median_of_counts(
         report["records_imported"] for report in reports if not report["reversed_at"]
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_imported_per_standing_report_text(
     reports: Sequence[ImportReportRow],
 ) -> str:
     median = median_imported_per_standing_report(reports)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class ImportReportsPrintStore(Protocol):

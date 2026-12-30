@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
+from ..median_common import median_count_text, median_of_counts
 from ..store_admin_types import EventRow
 from ..store_batches_types import BatchRow
 from .register_common import (
@@ -35,24 +36,18 @@ def median_send_backs_per_actor(
     send-back is not invented as a zero; with no named actor at
     all the median is undefined, never 0. No typical send-back
     count is invented."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             event["actor"]
             for event in sent_back
             if event["actor"] and event["actor"].strip()
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_send_backs_per_actor_text(sent_back: Sequence[EventRow]) -> str:
     median = median_send_backs_per_actor(sent_back)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class SendBacksPrintPagesMixin:

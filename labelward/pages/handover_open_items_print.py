@@ -7,12 +7,13 @@ are listed, each with its owner; done and withdrawn items and
 withdrawn handovers are counted named outside the register.
 """
 
-import csv
 import io
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_common import _csv_cell
 from ..store_handover import HandoverItemRow, HandoverRow
 from .common import esc
@@ -35,18 +36,12 @@ def median_open_items_per_owner(owners: Sequence[str]) -> Fraction | None:
         name = owner.strip()
         if name:
             per_owner[name] = per_owner.get(name, 0) + 1
-    counts = sorted(per_owner.values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(per_owner.values())
 
 
 def median_open_items_per_owner_text(owners: Sequence[str]) -> str:
     median = median_open_items_per_owner(owners)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class HandoverOpenItemsPrintStore(Protocol):
@@ -140,7 +135,7 @@ outside it too, named here, so nothing withdrawn reads as open.</p>
         median = median_open_items_per_owner([item["owner"] for _, item in open_rows])
         median_text = "" if median is None else f"{float(median):.2f}"
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "shift",

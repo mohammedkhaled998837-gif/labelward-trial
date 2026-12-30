@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable, Mapping
 
-from .import_common_fields import field_fault
+from .import_common_fields import field_fault, required
 from .import_common_reading import _is_number, _resolve_label, canonical_name
 from .import_common_types import ImportedAnnotation, ImportResult
 
@@ -160,8 +160,7 @@ def _resolve_annotator(
     def checked(name: str, field: str) -> tuple[str | None, str | None]:
         fault = field_fault(name, "text")
         if fault is not None and fault["reason"] == "control":
-            char = fault["char"]
-            assert char is not None
+            char = required(fault["char"], "control character in a name fault")
             return None, (
                 f"{where}: {field} contains control character "
                 f"U+{ord(char):04X}; fix the name in the source "

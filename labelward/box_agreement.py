@@ -26,6 +26,7 @@ not above 0) and boxes whose coordinate system differs from the pair's
 from collections.abc import Sequence
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import Annotation
 
 _OPTIMAL_LIMIT = 12
@@ -288,11 +289,10 @@ def match_boxes(
 
 def box_agreement_csv(report: BoxAgreementReport) -> str:
     """One CSV row per matched, missing, or extra box, threshold named."""
-    import csv
     import io
 
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "task",

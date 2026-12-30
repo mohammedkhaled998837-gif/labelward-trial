@@ -28,12 +28,12 @@ Pairs that never compared stay out, and with no compared pair
 the median is undefined, never zero.
 """
 
-import csv
 import io
 from fractions import Fraction
 from itertools import combinations
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 from .store_quality_agreement import PairAgreementRow
 from .store_quality_types import QualityReportRow
@@ -126,7 +126,7 @@ def _fmt(value: float | None) -> str:
 def pair_matrix_csv(report: PairMatrixReport) -> str:
     """One CSV row per pair, undefined measures named as such."""
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "labeler_a",

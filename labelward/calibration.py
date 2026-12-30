@@ -10,12 +10,12 @@ it, over every task in the batch; withdrawn entries do not count
 and no coverage target is set.
 """
 
-import csv
 import io
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 
@@ -189,7 +189,7 @@ def calibration_report(
 
 def calibration_csv(report: CalibrationReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "session_ref",

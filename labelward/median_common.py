@@ -14,18 +14,32 @@ the arithmetic lives here.
 
 from collections import Counter
 from collections.abc import Iterable
+from decimal import Decimal
 from fractions import Fraction
 
 
-def median_of_counts(counts: Iterable[int]) -> Fraction | None:
-    """Middle count, or mean of the two middle counts."""
-    ordered = sorted(counts)
+def median_of_fractions(values: Iterable[Fraction]) -> Fraction | None:
+    """Middle value, or mean of the two middle values."""
+    ordered = sorted(values)
     if not ordered:
         return None
     middle = len(ordered) // 2
     if len(ordered) % 2:
-        return Fraction(ordered[middle])
-    return Fraction(ordered[middle - 1] + ordered[middle], 2)
+        return ordered[middle]
+    return (ordered[middle - 1] + ordered[middle]) / 2
+
+
+def median_of_counts(counts: Iterable[int]) -> Fraction | None:
+    """Middle count, or mean of the two middle counts."""
+    return median_of_fractions(Fraction(count) for count in counts)
+
+
+def median_decimal_counts(counts: Iterable[int]) -> Decimal | None:
+    """Median count as Decimal, for pages that print it that way."""
+    median = median_of_counts(counts)
+    if median is None:
+        return None
+    return Decimal(median.numerator) / Decimal(median.denominator)
 
 
 def median_per_name(

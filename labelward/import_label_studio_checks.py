@@ -9,6 +9,7 @@ from .import_common import (
     id_control_char,
     identity_key,
     nested_control_fault,
+    required,
 )
 
 
@@ -88,8 +89,7 @@ def _checked_labels(
         if fault is None:
             kept.append(label)
         elif fault["reason"] == "control":
-            char = fault["char"]
-            assert char is not None
+            char = required(fault["char"], "control character in a label fault")
             errors.append(
                 f"{where}: {field} label carries control character "
                 f"U+{ord(char):04X}; fix it in the source file"
@@ -150,8 +150,7 @@ def _span_text_errors(
             "write it as a string in the source file"
         )
     else:
-        char = fault["char"]
-        assert char is not None
+        char = required(fault["char"], "control character in a span text fault")
         errors.append(
             f"{where}: span text contains control character "
             f"U+{ord(char):04X}; remove it in the source file"
@@ -174,8 +173,7 @@ def _result_source_errors(
             "write it as a string in the source file"
         )
     elif fault["reason"] == "control":
-        char = fault["char"]
-        assert char is not None
+        char = required(fault["char"], "control character in a source fault")
         errors.append(
             f"{where}: result source contains control character "
             f"U+{ord(char):04X}; remove it in the source file"
@@ -259,8 +257,7 @@ def _result_name_errors(
                 "write it as a string in the source file"
             )
         elif fault["reason"] == "control":
-            char = fault["char"]
-            assert char is not None
+            char = required(fault["char"], "control character in a name fault")
             errors.append(
                 f"{where}: {field} contains control character "
                 f"U+{ord(char):04X}; remove it in the source file"
@@ -338,8 +335,7 @@ def _source_id_errors(
         if fault is None:
             continue
         if fault["reason"] == "control":
-            char = fault["char"]
-            assert char is not None
+            char = required(fault["char"], "control character in an id fault")
             errors.append(
                 f"{where}: {field} carries control character "
                 f"U+{ord(char):04X}; fix it in the source file"
@@ -371,8 +367,7 @@ def _timestamp_errors(
             "write it as a string in the source file"
         )
     elif fault["reason"] == "control":
-        char = fault["char"]
-        assert char is not None
+        char = required(fault["char"], "control character in a field fault")
         errors.append(
             f"{where}: {field} carries control character "
             f"U+{ord(char):04X}; fix it in the source file"
@@ -393,8 +388,7 @@ def _project_errors(
     if fault is None:
         return
     if fault["reason"] == "control":
-        char = fault["char"]
-        assert char is not None
+        char = required(fault["char"], "control character in a project fault")
         errors.append(
             f"{where}: project carries control character "
             f"U+{ord(char):04X}; fix it in the source file"

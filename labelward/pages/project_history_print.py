@@ -7,12 +7,12 @@ with the history appended as text, and the projects CSV
 carries current projects only, not this register as rows.
 """
 
-import csv
 import io
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
 from ..median_common import median_count_text, median_per_name
 from ..store_common import _csv_cell
 from ..store_projects_types import ProjectHistoryRow
@@ -121,7 +121,7 @@ did it, and the written reason as recorded.</p>
         entries = self.store.project_history()
         median_text = median_project_history_entries_per_actor_text(entries)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "id",

@@ -1,9 +1,9 @@
 """Shift handover screen: open items for the next shift."""
 
-import csv
 import io
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
 from ..store_common import _csv_cell
 from ..store_handover import HandoverRow
 from .common import PagesShellContract, esc
@@ -316,7 +316,7 @@ are named and stay outside the counts.</p>
         items_median = median_items_per_handover(handovers) or "undefined"
         creator_median = median_handovers_per_creator(handovers) or "undefined"
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "shift",

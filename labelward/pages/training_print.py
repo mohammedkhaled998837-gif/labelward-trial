@@ -6,10 +6,10 @@ the adjudicated answer or its reason: the blind re-label stays blind
 on paper, before and after completion.
 """
 
-import csv
 import io
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
 from ..store_common import _csv_cell
 from ..store_training_types import TrainingSessionRow, median_improvement_points
 from .common import esc
@@ -106,7 +106,7 @@ are not production answers.</p>
         if not session:
             return None
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "session",
@@ -218,7 +218,7 @@ Training answers are not production answers.</p>
         median = median_improvement_points(sessions)
         median_text = "undefined" if median is None else f"{float(median):.2f}"
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "session",

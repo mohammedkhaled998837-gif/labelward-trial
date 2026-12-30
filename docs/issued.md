@@ -1,5 +1,7 @@
 ### 11. Issued months, quarters, and years
 
+This page explains issued months, quarters, and years, and the fiscal calendar you declare.
+
 Owner: the QA lead; no external source sets your fiscal calendar,
 so the program invents none. On the **Periods** page, the chosen
 period also shows its **median finals per label** beside the
@@ -94,3 +96,6 @@ already-issued month into a different fiscal year. The
 worked example (fiscal year from April, year imported
 164 = delivered 161 + excluded 3) is
 [fixtures/annual/README.md](../fixtures/annual/README.md).
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

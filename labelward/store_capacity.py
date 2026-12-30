@@ -3,13 +3,13 @@ lead's own daily rates. No rate and no start date is invented:
 a labeler with remaining work and no declared positive rate
 refuses the forecast by name instead of assuming one."""
 
-import csv
 import datetime
 import io
 import math
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Protocol, TypedDict
 
+from .csv_writer import csv_writer
 from .store_batches_types import BatchRow
 from .store_common import StoreError, _csv_cell
 from .store_contract import StoreContract
@@ -229,7 +229,7 @@ class StoreCapacityMixin(StoreContract):
     ) -> bytes:
         forecast = self.capacity_forecast(batch_id, start_text, rates)
         buffer = io.StringIO()
-        writer = csv.writer(buffer)
+        writer = csv_writer(buffer)
         writer.writerow(
             [
                 "labeler",

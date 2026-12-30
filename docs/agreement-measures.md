@@ -1,5 +1,7 @@
 # Pair matrix, Fleiss, per-label agreement, revisions, event log
 
+This page explains the pair matrix, Fleiss' kappa, per-label agreement, revisions, and the event log.
+
 **Labeler pair matrix.** The batch's **Labeler pair matrix** page
 shows every pair of labelers in the batch over current answers —
 agreed/compared, raw agreement, Cohen's kappa (Cohen 1960,
@@ -173,3 +175,6 @@ log, each such batch weighted equally (NIST/SEMATECH e-Handbook
 than being invented as a named batch, a batch with no recorded
 event is not invented as a zero, with no named batch at all it
 is undefined, never 0, and no typical event count is imposed.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

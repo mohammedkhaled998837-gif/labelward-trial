@@ -7,13 +7,14 @@ batch summary sheet carries finals per label, not the set itself
 or who changed it.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_admin_types import EventRow
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
@@ -37,24 +38,18 @@ def median_label_set_changes_per_actor(
     change is not invented as a zero; with no named actor at
     all the median is undefined, never 0. No typical change
     count is invented."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             c["actor"] for c in changes if c["actor"] and c["actor"].strip()
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_label_set_changes_per_actor_text(
     changes: Sequence[EventRow],
 ) -> str:
     median = median_label_set_changes_per_actor(changes)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class LabelSetPrintStore(Protocol):
@@ -143,7 +138,7 @@ the old name in the change detail as recorded.</p>
         if not batch:
             return None
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         changes = self._label_changes(batch_id)
         median_text = median_label_set_changes_per_actor_text(changes)
         writer.writerow(

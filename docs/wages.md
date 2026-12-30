@@ -1,5 +1,7 @@
 ### 13. Hours and pay, and the accountant statement
 
+This page explains hours, pay statements, and the accountant statement for a period you declare.
+
 Open **Hours and pay** and create a pay statement for the period you
 declare: period start and end, the currency name as you pay it, and
 how many decimal places pay is rounded to. None of these has a
@@ -64,14 +66,16 @@ imposed.
 **Accountant statement (CSV)** exports the period, currency,
 decimal places, one row per active entry (labeler, hours, hourly
 rate, currency, pay), and the total; cancelled entries are left
-out and counted in a closing row, registered labelers with no
+out, counted in a closing row, and each named with its reason in
+its own closing row, registered labelers with no
 entry in the statement are named in closing rows so the total
 excludes nobody silently, and a cancelled statement refuses
 export until restored. **Printable statement** is the same
 statement as a clean page for paper or PDF: period, currency,
 decimal places, who created it, one row per active entry, the
-total the lines add to, cancelled entries excluded and counted,
-registered labelers with no entry named as not in the total,
+total the lines add to, cancelled entries excluded, counted, and
+each named with its reason, registered labelers with no entry
+named as not in the total,
 and blank prepared-by / received-by signature lines — no editing
 forms or navigation, and the screen-only links back and to the
 CSV do not print. It reads the same totals as the screen and the
@@ -134,3 +138,6 @@ The printable sheet carries the same selected statements, total,
 final count, and cost for paper or PDF, with signature lines; it
 refuses printing with no selection, a cancelled statement, or
 mixed currencies, by name like the CSV.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

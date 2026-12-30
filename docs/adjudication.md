@@ -1,5 +1,7 @@
 ### 4. Adjudicate, with a written reason
 
+This page explains how disagreements are decided with a written reason so a batch can be delivered.
+
 The batch's **Adjudication triage** page counts the current
 disagreements blocking delivery — answers that disagree, with no
 adjudication and no exclusion; agreed, adjudicated, single, awaiting,
@@ -95,3 +97,6 @@ counts.
 The same pairs print as a clean sheet for paper or PDF, with the
 threshold you chose, the not-compared tasks named, and signature
 lines; like the CSV it refuses without a threshold.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

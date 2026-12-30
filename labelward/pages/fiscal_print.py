@@ -9,10 +9,10 @@ external source sets the fiscal calendar.
 """
 
 import calendar
-import csv
 import io
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
 from ..store_common import _csv_cell
 from ..store_periods_split import FiscalSettingRow
 from .common import esc
@@ -86,7 +86,7 @@ records and changes nothing.</p>
         not set is one named row, never a default month."""
         setting = self.store.fiscal_setting()
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "standing",

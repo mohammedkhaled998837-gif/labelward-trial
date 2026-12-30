@@ -1,9 +1,9 @@
 """Import screen methods split from pages/batches.py; behavior unchanged."""
 
-import csv
 import io
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
 from ..import_common import imported_share_text
 from ..store_batches_types import ImportReportBase
 from ..store_common import _csv_cell
@@ -190,7 +190,7 @@ class BatchesImportPagesMixin(PagesShellContract):
         """The import guide as CSV: one row per project and per
         named choice, formula cells escaped."""
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(["section", "choice", "detail"])
         for section, choice, detail in self._import_guide_rows():
             writer.writerow([_csv_cell(section), _csv_cell(choice), _csv_cell(detail)])

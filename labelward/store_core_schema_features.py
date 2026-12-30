@@ -246,6 +246,7 @@ CREATE TABLE IF NOT EXISTS payout_batches (
 CREATE TABLE IF NOT EXISTS payout_lines (
     id INTEGER PRIMARY KEY,
     batch_id INTEGER NOT NULL REFERENCES payout_batches(id),
+    entry_id INTEGER REFERENCES wage_entries(id),
     labeler_name TEXT NOT NULL,
     amount TEXT NOT NULL,
     status TEXT NOT NULL,

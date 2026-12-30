@@ -1,5 +1,8 @@
 ### 1. Import a batch
 
+This page explains how a batch of tasks enters Labelward from a file
+you choose, and what you must declare yourself at import.
+
 Open **Import a batch** and choose the file. You decide, by name, what
 the program must not invent:
 
@@ -272,3 +275,6 @@ the field and its U+XXXX code, a labeler-names line that is not
 `id=name` or repeats an id refuses naming the line or id, and 0 is
 imported — none of them is silently stripped, ignored, or
 replaced; space/tab padding imports as before.
+
+Sources: the verified format references are collected in
+[sources.md](sources.md).

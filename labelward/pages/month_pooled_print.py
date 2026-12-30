@@ -19,12 +19,13 @@ and no typical compared count is set.
 row, carrying that row's answer-set median.
 """
 
-import csv
 import io
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_common import _csv_cell
 from ..store_periods_month_types import AgreementSummaryRow
 from ..store_periods_month_types import MonthRow as Month
@@ -44,13 +45,7 @@ def median_month_pooled_compared_per_pair(
     in the register and is not invented as a zero, and with no
     pair at all the median is undefined, never 0. No typical
     compared count is invented."""
-    counts = sorted(pair["compared"] for pair in pairwise)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(pair["compared"] for pair in pairwise)
 
 
 def median_month_pooled_compared_per_pair_text(
@@ -61,7 +56,7 @@ def median_month_pooled_compared_per_pair_text(
         if agreement is None
         else median_month_pooled_compared_per_pair(agreement["pairwise"])
     )
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class MonthPooledPrintStore(Protocol):
@@ -140,7 +135,7 @@ nothing.</p>
         gets one named row with the store's note."""
         month = self.store.month(start, end)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "start",

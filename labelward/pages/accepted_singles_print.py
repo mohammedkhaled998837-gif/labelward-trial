@@ -7,13 +7,14 @@ carries the accept-all form, and who accepted which single, why,
 and when otherwise shows only on each task page.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
 from ..store_quality_types import QualityReportRow, SingleLabeledTaskRow
@@ -42,26 +43,20 @@ def median_accepted_singles_per_acceptor(
     not invented as a zero; with no named acceptor at all the
     median is undefined, never 0. No typical accepted-single
     count is invented."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             task["accepted_by"]
             for task in tasks
             if task["accepted_by"] and task["accepted_by"].strip()
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_accepted_singles_per_acceptor_text(
     tasks: Sequence[SingleLabeledTaskRow],
 ) -> str:
     median = median_accepted_singles_per_acceptor(tasks)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def _final_text(task: SingleLabeledTaskRow) -> str:
@@ -139,7 +134,7 @@ undoes nothing, and a single nobody accepted is not listed.</p>
         if not batch:
             return None
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "task",

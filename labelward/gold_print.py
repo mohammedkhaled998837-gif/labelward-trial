@@ -11,11 +11,11 @@ and no pass bar or minimum is set by the program.
 
 from __future__ import annotations
 
-import csv
 import io
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 if TYPE_CHECKING:
@@ -61,7 +61,7 @@ def gold_print_csv(
     coverage: GoldCoverageReport,
 ) -> bytes:
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "section",

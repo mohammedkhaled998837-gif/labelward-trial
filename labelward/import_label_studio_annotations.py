@@ -10,6 +10,7 @@ from .import_common import (
     _validate_annotation,
     extra_fields_fault,
     field_fault,
+    required,
 )
 from .import_label_studio_checks import (
     _KNOWN_ANNOTATION_FIELDS,
@@ -122,7 +123,7 @@ def _label_studio_record_annotations(
             continue
         # _resolve_annotator returns a name exactly when it
         # returns no error.
-        assert annotator is not None
+        annotator = required(annotator, "resolved annotator name")
         lead_time_error = _lead_time_error(awhere, ann)
         if lead_time_error is not None:
             results_raw = ann.get("result")
@@ -252,8 +253,9 @@ def _label_studio_record_annotations(
                     if error:
                         errors.append(error)
                     else:
-                        assert checked is not None
-                        annotations.append(checked)
+                        annotations.append(
+                            required(checked, "checked choices annotation")
+                        )
             elif rtype == "rectanglelabels":
                 labels, read_count = _label_list(
                     awhere, "rectanglelabels", value.get("rectanglelabels"), errors
@@ -286,8 +288,9 @@ def _label_studio_record_annotations(
                     if error:
                         errors.append(error)
                     else:
-                        assert checked is not None
-                        annotations.append(checked)
+                        annotations.append(
+                            required(checked, "checked rectangle annotation")
+                        )
             elif rtype == "labels":
                 labels, read_count = _label_list(
                     awhere, "labels", value.get("labels"), errors
@@ -316,8 +319,7 @@ def _label_studio_record_annotations(
                     if error:
                         errors.append(error)
                     else:
-                        assert checked is not None
-                        annotations.append(checked)
+                        annotations.append(required(checked, "checked span annotation"))
             else:
                 read_here += 1
                 errors.append(

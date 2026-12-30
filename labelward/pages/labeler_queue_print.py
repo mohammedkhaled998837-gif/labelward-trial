@@ -9,12 +9,13 @@ screen: only this labeler's own assignments, never another
 labeler's name or answer.
 """
 
-import csv
 import io
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_assign import LabelerQueueRow
 from ..store_batches_labelers import LabelerRow
 from ..store_common import _csv_cell
@@ -43,20 +44,14 @@ def median_open_assignments_per_batch(
         open_per_batch.setdefault(batch_id, 0)
         if assignment["status"] in ("pending", "rework"):
             open_per_batch[batch_id] += 1
-    counts = sorted(open_per_batch.values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(open_per_batch.values())
 
 
 def median_open_assignments_per_batch_text(
     queue: Sequence[LabelerQueueRow],
 ) -> str:
     median = median_open_assignments_per_batch(queue)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class LabelerQueuePrintStore(Protocol):
@@ -132,7 +127,7 @@ answer. Printing it records and clears nothing.</p>
         median = median_open_assignments_per_batch(queue)
         median_text = "" if median is None else f"{float(median):.2f}"
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "assignment",

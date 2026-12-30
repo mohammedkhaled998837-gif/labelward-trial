@@ -7,14 +7,14 @@ the screen; the guideline version sheet shows current standing
 only, so past decisions otherwise vanish from every screen.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
-from ..median_common import median_count_text, median_per_name
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts, median_per_name
 from ..store_common import _csv_cell
 from ..store_guideline_version import GuidelineDecisionRow
 from .common import esc
@@ -43,13 +43,7 @@ def median_guideline_decisions_per_batch(
     and is not invented as a zero; with no decision at all the
     median is undefined, never 0. No typical decision count is
     invented."""
-    counts = sorted(Counter(e["batch"] for e in entries).values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(Counter(e["batch"] for e in entries).values())
 
 
 def median_guideline_decisions_per_batch_text(
@@ -156,7 +150,7 @@ Printing it corrects, withdraws, and restores nothing.</p>
         median_text = median_guideline_decisions_per_batch_text(decisions)
         actor_median_text = median_all_guideline_decisions_per_actor_text(decisions)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "decision",

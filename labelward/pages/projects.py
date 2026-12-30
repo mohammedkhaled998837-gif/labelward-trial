@@ -1,6 +1,5 @@
 """Screen page methods split from web.py; behavior unchanged."""
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
@@ -8,6 +7,8 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_decimal_counts, median_of_counts
 from ..store_common import _csv_cell
 from ..store_periods_split import SplitRow
 from ..store_projects_types import ProjectHistoryRow, ProjectRow
@@ -34,24 +35,18 @@ def median_active_projects_per_creator(
     out, so a creator with no active project is not invented
     as a zero; with no active project at all the median is
     undefined, never 0. No typical project count is imposed."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             p["created_by"].strip()
             for p in projects
             if not p["merged_into_id"] and not p["withdrawn_at"]
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def _median_creator_text(projects: Sequence[Project]) -> str:
     median = median_active_projects_per_creator(projects)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class ProjectsStore(Protocol):
@@ -83,17 +78,11 @@ class ProjectsPagesMixin(PagesShellContract):
         Merged and withdrawn projects stay out; with no active
         project the median is undefined, never 0. No typical
         project size is invented."""
-        counts = sorted(
+        return median_decimal_counts(
             p["batch_count"]
             for p in projects
             if not p["merged_into_id"] and not p["withdrawn_at"]
         )
-        if not counts:
-            return None
-        middle = len(counts) // 2
-        if len(counts) % 2:
-            return Decimal(counts[middle])
-        return Decimal(counts[middle - 1] + counts[middle]) / 2
 
     @classmethod
     def _median_batches_text(cls, projects: list[Project]) -> str:
@@ -117,17 +106,11 @@ class ProjectsPagesMixin(PagesShellContract):
         for entry in history:
             if entry["project_id"] is not None:
                 entries[entry["project_id"]] = entries.get(entry["project_id"], 0) + 1
-        counts = sorted(
+        return median_decimal_counts(
             entries.get(p["id"], 0)
             for p in projects
             if not p["merged_into_id"] and not p["withdrawn_at"]
         )
-        if not counts:
-            return None
-        middle = len(counts) // 2
-        if len(counts) % 2:
-            return Decimal(counts[middle])
-        return Decimal(counts[middle - 1] + counts[middle]) / 2
 
     @classmethod
     def _median_history_text(
@@ -323,7 +306,7 @@ class ProjectsPagesMixin(PagesShellContract):
     def projects_csv(self) -> bytes:
         """The projects as CSV: same rows as the screen and sheet."""
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         projects = self.store.list_projects()
         median = self._median_batches_per_active_project(projects)
         median_history = self._median_history_entries_per_active_project(

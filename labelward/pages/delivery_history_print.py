@@ -15,6 +15,7 @@ from collections.abc import Iterable
 from decimal import Decimal
 from typing import TYPE_CHECKING, Protocol
 
+from ..median_common import median_decimal_counts
 from ..store_batches_types import BatchRow
 from ..store_delivery_types import DeliveryRow, DeliveryVersionRow
 from .common import csv_text, esc
@@ -56,13 +57,7 @@ def median_files_per_version(
     for version_no in delivery_version_nos:
         if version_no in counts:
             counts[version_no] += 1
-    ordered = sorted(counts.values())
-    if not ordered:
-        return None
-    middle = len(ordered) // 2
-    if len(ordered) % 2:
-        return Decimal(ordered[middle])
-    return (Decimal(ordered[middle - 1]) + Decimal(ordered[middle])) / 2
+    return median_decimal_counts(counts.values())
 
 
 def median_files_per_version_text(

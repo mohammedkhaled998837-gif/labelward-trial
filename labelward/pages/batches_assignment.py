@@ -1,10 +1,10 @@
 """Assignment/delivery screen methods; behavior unchanged."""
 
-import csv
 import io
 from typing import TYPE_CHECKING
 
 from .. import exporters
+from ..csv_writer import csv_writer
 from ..store_common import _csv_cell
 from .batches_assignment_types import AssignmentStore, Delivery, DeliveryVersion
 from .common import PagesShellContract, esc
@@ -182,7 +182,7 @@ and no final appear on this sheet.</p>
         )
         rework = assignment["open_rework"]
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "batch",

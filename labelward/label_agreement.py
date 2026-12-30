@@ -26,7 +26,6 @@ is invented. No pass/fail band is applied; that judgment is
 the lead's.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Iterable, Sequence
@@ -34,6 +33,7 @@ from fractions import Fraction
 from itertools import combinations
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 
@@ -153,7 +153,7 @@ def _fmt_count(value: float | None) -> str:
 def label_agreement_csv(report: LabelAgreementReport) -> str:
     """One row per label, undefined named, counts beside the rate."""
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "label",

@@ -15,6 +15,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..median_common import median_count_text, median_of_counts
 from ..store_delivery_types import (
     AllDeliveryRow4046,
     AllDeliveryVersionRow4046,
@@ -35,13 +36,7 @@ def median_delivery_versions_per_batch(
     delivered is not in the register and is not invented as a
     zero; with no delivery version at all the median is
     undefined, never 0. No typical version count is imposed."""
-    counts = sorted(count for _, count in batch_counts)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts((count for _, count in batch_counts))
 
 
 def _median_delivery_versions_per_batch_text(
@@ -50,7 +45,7 @@ def _median_delivery_versions_per_batch_text(
     median = median_delivery_versions_per_batch(
         list(Counter(v["batch_name"] for v in versions).items())
     )
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def median_all_delivery_versions_per_creator(
@@ -66,13 +61,9 @@ def median_all_delivery_versions_per_creator(
     creator with no version in the register is not invented as
     a zero; with no named creator at all the median is
     undefined, never 0. No typical version count is imposed."""
-    counts = sorted(Counter(c.strip() for c in creators if c and c.strip()).values())
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(
+        Counter(c.strip() for c in creators if c and c.strip()).values()
+    )
 
 
 def median_all_delivery_versions_per_creator_text(
@@ -81,7 +72,7 @@ def median_all_delivery_versions_per_creator_text(
     median = median_all_delivery_versions_per_creator(
         [v["created_by"] for v in versions]
     )
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def _version_text4046(delivery: AllDeliveryRow4046) -> str:

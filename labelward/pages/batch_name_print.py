@@ -7,13 +7,14 @@ the Correct this batch section only renames or deletes, and the
 recorded renames otherwise sit inside the whole event log.
 """
 
-import csv
 import io
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_admin_types import EventRow
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
@@ -39,24 +40,18 @@ def median_renames_per_renamer(
     rename is not invented as a zero; with no named renamer at
     all the median is undefined, never 0. No typical rename
     count is imposed."""
-    counts = sorted(
+    return median_of_counts(
         Counter(
             actor.strip()
             for event in renames
             if (actor := event["actor"]) and actor.strip()
         ).values()
     )
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
 
 
 def median_renames_per_renamer_text(renames: Sequence[EventRow]) -> str:
     median = median_renames_per_renamer(renames)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class BatchNamePrintPagesMixin:
@@ -119,7 +114,7 @@ read now; printing it renames nothing.</p>
             return None
         batch, renames = register
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         median = median_renames_per_renamer_text(renames)
         writer.writerow(
             ["state", "detail", "renamed_by", "when", "median_renames_per_renamer"]

@@ -12,12 +12,12 @@ turnaround of standing reviewed packets stands beside the average
 and longest; it is undefined when nothing has been reviewed.
 """
 
-import csv
 import datetime
 import io
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 
@@ -151,7 +151,7 @@ def review_sla_report(
 
 def review_sla_csv(report: ReviewSlaReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "reference",

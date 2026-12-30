@@ -24,10 +24,10 @@ minimum, and with no labels at all it is undefined, never 0.
 
 from __future__ import annotations
 
-import csv
 import io
 from typing import TYPE_CHECKING, TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 if TYPE_CHECKING:
@@ -123,7 +123,7 @@ def coverage_report(label_set: list[str], gold: list[GoldRow]) -> GoldCoverageRe
 
 def coverage_csv(batch_name: str, report: GoldCoverageReport) -> bytes:
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "batch",

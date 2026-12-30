@@ -7,10 +7,16 @@ used as metric labels: the route is a template such as
 ``/batch/{id}/quality``, and an unrecognized path is ``/other``.
 """
 
+import json
+import os
 import re
 import sys
+import threading
 import time
+import urllib.request
+from pathlib import Path
 from typing import TextIO
+from urllib.parse import urlparse
 
 import structlog
 from prometheus_client import (
@@ -136,6 +142,76 @@ def log_request(method: str, route: str, status: int, started: float) -> float:
         duration_ms=round(seconds * 1000, 3),
     )
     return seconds
+
+
+ERROR_TRACKING_ENV = "LABELWARD_ERROR_TRACKING_URL"
+
+
+def _error_place(exc: BaseException) -> str:
+    """Where the error was raised: file, line, and function.
+
+    The file is named without its directory, so a log line never
+    carries the operator's home path.
+    """
+    traceback = exc.__traceback__
+    if traceback is None:
+        return "unknown"
+    while traceback.tb_next is not None:
+        traceback = traceback.tb_next
+    frame = traceback.tb_frame
+    return (
+        f"{Path(frame.f_code.co_filename).name}:{traceback.tb_lineno}"
+        f" in {frame.f_code.co_name}"
+    )
+
+
+def _send_tracking(url: str, payload: dict[str, str]) -> None:
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=2) as response:
+            response.read()
+    except Exception as exc:  # tracking must never break the screen
+        log.warning("error_tracking_failed", error_type=type(exc).__name__)
+
+
+def log_unexpected_error(exc: BaseException, method: str, route: str) -> None:
+    """Log an unexpected error with its place and cause.
+
+    The local log line carries the cause as raised, for the operator
+    who runs the program. Optional error tracking is off unless
+    ``LABELWARD_ERROR_TRACKING_URL`` names an http(s) endpoint; what
+    it sends is only the error type, place, method, and route
+    template — never the message, which can carry a person's name,
+    and never a query string or form contents. Sending runs aside
+    so a slow endpoint cannot hold a screen up.
+    """
+    place = _error_place(exc)
+    error_type = type(exc).__name__
+    log.error(
+        "unexpected_error",
+        method=method,
+        route=route,
+        error_type=error_type,
+        error=str(exc),
+        place=place,
+    )
+    url = os.environ.get(ERROR_TRACKING_ENV, "").strip()
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return
+    payload = {
+        "event": "unexpected_error",
+        "error_type": error_type,
+        "place": place,
+        "method": method,
+        "route": route,
+    }
+    threading.Thread(target=_send_tracking, args=(url, payload), daemon=True).start()
 
 
 def ensure_logging() -> None:

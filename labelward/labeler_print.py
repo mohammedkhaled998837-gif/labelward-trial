@@ -17,10 +17,10 @@ ranking, or typical batch size from these numbers.
 
 from __future__ import annotations
 
-import csv
 import io
 from typing import TYPE_CHECKING, TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 if TYPE_CHECKING:
@@ -121,7 +121,7 @@ def labeler_print_csv(labeler: LabelerRow, report: LabelerReport) -> bytes:
     median = report["median_assignments_per_batch"]
     median_text = "" if median is None else f"{median:.2f}"
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "section",

@@ -88,14 +88,14 @@ class StoreDeliveryCorrectionsMixin(StoreContract):
         moves the decision, preserving the old one in the
         correction record it writes next.
         """
-        with self.db:
+        with self.atomic("correcting the final label"):
             self.db.execute(
                 "DELETE FROM accepted_singles WHERE item_id = ?",
                 (item_id,),
             )
-        self.adjudicate(
-            item_id, final_annotations, reason, corrected_by, _correction=True
-        )
+            self.adjudicate(
+                item_id, final_annotations, reason, corrected_by, _correction=True
+            )
 
     def record_final_correction(
         self,
@@ -120,7 +120,7 @@ class StoreDeliveryCorrectionsMixin(StoreContract):
             if batch["task_type"] == "classification"
             else None
         )
-        with self.db:
+        with self.atomic("recording the final correction"):
             self.db.execute(
                 "UPDATE final_corrections SET status = 'superseded' "
                 "WHERE item_id = ? AND status = 'current'",

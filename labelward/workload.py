@@ -20,11 +20,11 @@ verdict is computed. Gold and excluded tasks never enter; the
 caller passes real assignment counts only.
 """
 
-import csv
 import io
 from fractions import Fraction
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 
@@ -155,7 +155,7 @@ def _percent_text(value: float | None) -> str:
 
 def workload_csv(report: WorkloadReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "from",

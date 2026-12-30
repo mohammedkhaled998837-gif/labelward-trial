@@ -4,10 +4,10 @@ Both read the same store.period_view + store.list_issued_periods as
 the Periods screen, so the paper numbers cannot disagree with it.
 """
 
-import csv
 import io
 from typing import TYPE_CHECKING
 
+from ..csv_writer import csv_writer
 from ..store_common import StoreError, _csv_cell
 from .common import esc
 from .periods_types import (
@@ -140,7 +140,7 @@ count is invented).</p>
         now = view["now"]
         issued = view["issued"]
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "level",
@@ -334,7 +334,7 @@ JSON SHA-256 <code>{esc(report["json_sha256"])}</code></p>
             return None
         totals = report["totals"]
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "level",

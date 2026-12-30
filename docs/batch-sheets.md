@@ -1,5 +1,7 @@
 # Delivery checklist, feedback, guideline, turnaround, archive
 
+This page explains the delivery checklist, client feedback, guideline versions, turnaround, and archiving for a batch.
+
 **Delivery checklist.** The batch's **Delivery checklist** page
 lets the leader declare the items this delivery needs — item,
 owner, and due date written by the leader, each plainly **done**
@@ -243,3 +245,6 @@ outside the median, a labeler with no recorded previous answer
 is not invented as a zero, with no named labeler at all it is
 undefined, never 0, and no typical previous-answer count is
 imposed.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

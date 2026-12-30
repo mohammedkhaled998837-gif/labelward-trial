@@ -9,12 +9,12 @@ its restoration otherwise sit inside the whole event log, and the
 sample sheets show only the standing status.
 """
 
-import csv
 import io
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
+from ..csv_writer import csv_writer
 from ..median_common import median_count_text, median_per_name
 from ..store_admin_types import EventRow
 from ..store_batches_types import BatchRow
@@ -133,7 +133,7 @@ first, read now; printing it changes nothing.</p>
         _batch, entries = register
         median_text = median_sample_cancellation_decisions_per_actor_text(entries)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "action",

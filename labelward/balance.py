@@ -76,13 +76,13 @@ undefined with no finals, and a real 1 with one label
 present. No balanced/unbalanced band is sourced, so none applies.
 """
 
-import csv
 import io
 import math
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import StoreError, _csv_cell
 from .store_quality_types import QualityReportRow
 
@@ -317,7 +317,7 @@ def balance_csv(report: BalanceReport) -> str:
             "to 100); there is no default and nothing was exported"
         )
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\n")
+    writer = csv_writer(out, lineterminator="\n")
     writer.writerow(
         [
             "label",

@@ -1,10 +1,11 @@
 """Random review sample screen: draw, review, error rate."""
 
-import csv
 import io
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_of_counts, median_of_fractions
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
 from ..store_review_sample import ReviewSampleDetailRow, ReviewSampleRow
@@ -43,17 +44,11 @@ class ReviewSamplePagesMixin(PagesShellContract):
         samples stay outside; with none left the median is
         undefined, never zero. No error-rate target is invented.
         """
-        rates = sorted(
+        return median_of_fractions(
             Fraction(sample["errors"], sample["reviewed"])
             for sample in samples
             if sample["status"] == "active" and sample["reviewed"] > 0
         )
-        if not rates:
-            return None
-        middle = len(rates) // 2
-        if len(rates) % 2:
-            return rates[middle]
-        return (rates[middle - 1] + rates[middle]) / 2
 
     @classmethod
     def _median_error_text(cls, samples: list[ReviewSampleDetailRow]) -> str:
@@ -81,17 +76,11 @@ class ReviewSamplePagesMixin(PagesShellContract):
         even count; NIST/SEMATECH e-Handbook, 1.3.5.1).
         Unreviewed and cancelled samples stay outside; with none
         left undefined, never zero. No typical count invented."""
-        counts = sorted(
+        return median_of_counts(
             sample["reviewed"]
             for sample in samples
             if sample["status"] == "active" and sample["reviewed"] > 0
         )
-        if not counts:
-            return None
-        middle = len(counts) // 2
-        if len(counts) % 2:
-            return Fraction(counts[middle])
-        return Fraction(counts[middle - 1] + counts[middle], 2)
 
     @classmethod
     def _median_reviewed_text(cls, samples: list[ReviewSampleDetailRow]) -> str:
@@ -440,7 +429,7 @@ rate yet, never 0%.</p>
         if not batch:
             return None
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "batch",

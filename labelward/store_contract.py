@@ -13,6 +13,7 @@ itself.
 import sqlite3
 import threading
 from collections.abc import Sequence
+from contextlib import AbstractContextManager
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -32,6 +33,8 @@ class StoreContract:
 
     if TYPE_CHECKING:
         # Provided by sibling store mixins in the Store MRO.
+
+        def atomic(self, what: str) -> AbstractContextManager[None]: ...
 
         def _event(
             self,

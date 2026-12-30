@@ -9,12 +9,13 @@ lead's sheet: expected answers print as they do on the screen,
 and labelers never see it.
 """
 
-import csv
 import io
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
+from ..csv_writer import csv_writer
+from ..median_common import median_count_text, median_of_counts
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
 from ..store_gold import GoldRow
@@ -36,13 +37,7 @@ def median_gold_answered_per_active_task(
     recorded zero, and with no active gold task at all the
     median is undefined, never 0. No typical answered count
     is imposed."""
-    counts = sorted(g["answered"] for g in gold if g["status"] == "active")
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(g["answered"] for g in gold if g["status"] == "active")
 
 
 def median_correct_per_gold_task(
@@ -57,13 +52,7 @@ def median_correct_per_gold_task(
     answered correctly counts its recorded zero. With no gold
     task at all the median is undefined, never 0. No typical
     correct count is imposed."""
-    counts = sorted(correct_counts)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(correct_counts)
 
 
 def median_answered_per_gold_task(
@@ -78,13 +67,7 @@ def median_answered_per_gold_task(
     answered counts its recorded zero. With no gold task at all
     the median is undefined, never 0. No typical answered count
     is imposed."""
-    counts = sorted(answered_counts)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(answered_counts)
 
 
 def median_assigned_per_gold_task(
@@ -99,35 +82,29 @@ def median_assigned_per_gold_task(
     to nobody counts its recorded zero. With no gold task at all
     the median is undefined, never 0. No typical assigned count
     is imposed."""
-    counts = sorted(assigned_counts)
-    if not counts:
-        return None
-    middle = len(counts) // 2
-    if len(counts) % 2:
-        return Fraction(counts[middle])
-    return Fraction(counts[middle - 1] + counts[middle], 2)
+    return median_of_counts(assigned_counts)
 
 
 def median_gold_answered_per_active_task_text(
     gold: Sequence[GoldRow],
 ) -> str:
     median = median_gold_answered_per_active_task(gold)
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def _median_answered_per_gold_task_text(gold: Sequence[GoldRow]) -> str:
     median = median_answered_per_gold_task([g["answered"] for g in gold])
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def _median_correct_per_gold_task_text(gold: Sequence[GoldRow]) -> str:
     median = median_correct_per_gold_task([g["correct"] for g in gold])
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 def _median_assigned_per_gold_task_text(gold: Sequence[GoldRow]) -> str:
     median = median_assigned_per_gold_task([g["assigned"] for g in gold])
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return median_count_text(median)
 
 
 class GoldTasksPrintStore(Protocol):
@@ -232,7 +209,7 @@ register changes nothing.</p>
         median_text = median_gold_answered_per_active_task_text(gold)
         all_median_text = _median_answered_per_gold_task_text(gold)
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv_writer(out)
         writer.writerow(
             [
                 "task",

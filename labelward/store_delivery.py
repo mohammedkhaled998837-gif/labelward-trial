@@ -32,7 +32,7 @@ class StoreDeliveryMixin(StoreDeliveryCorrectionsMixin, StoreContract):
         if not self.get_batch(batch_id):
             raise StoreError(f"batch {batch_id} not found; nothing was saved")
         self._refuse_delivered_batch(batch_id, "its quality bar")
-        with self.db:
+        with self.atomic("recording the delivery"):
             self.db.execute(
                 "UPDATE batches SET quality_bar_percent = NULL, "
                 "quality_bar_set_by = NULL WHERE id = ?",
@@ -110,7 +110,7 @@ class StoreDeliveryMixin(StoreDeliveryCorrectionsMixin, StoreContract):
                             "nothing was saved"
                         )
                 return current
-        with self.db:
+        with self.atomic("recording the delivery"):
             if current:
                 self.db.execute(
                     "UPDATE delivery_versions SET status = 'superseded' WHERE id = ?",
@@ -170,7 +170,7 @@ class StoreDeliveryMixin(StoreDeliveryCorrectionsMixin, StoreContract):
             )
         snapshot = {str(key): value for key, value in loaded.items()}
         snapshot.update(extra)
-        with self.db:
+        with self.atomic("recording the delivery"):
             self.db.execute(
                 "UPDATE delivery_versions SET snapshot_json = ? WHERE id = ?",
                 (json.dumps(snapshot, ensure_ascii=False), version_id),
@@ -204,7 +204,7 @@ class StoreDeliveryMixin(StoreDeliveryCorrectionsMixin, StoreContract):
             "ORDER BY id DESC LIMIT 1",
             (batch_id, fmt),
         ).fetchone()
-        with self.db:
+        with self.atomic("recording the delivery"):
             cur = self.db.execute(
                 "INSERT INTO deliveries (batch_id, format, filename, content, "
                 "sha256, delivered_count, excluded_count, excluded_json, "

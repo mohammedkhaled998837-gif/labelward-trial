@@ -25,12 +25,12 @@ times, or a zero total, makes the rate undefined (None, shown as
 enter; the caller passes real, non-excluded current answers only.
 """
 
-import csv
 import io
 import math
 from collections.abc import Iterable
 from typing import TypedDict
 
+from .csv_writer import csv_writer
 from .store_common import _csv_cell
 
 
@@ -152,7 +152,7 @@ def _seconds(value: float | None) -> str:
 
 def throughput_csv(report: ThroughputReport) -> str:
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv_writer(out)
     writer.writerow(
         [
             "labeler",

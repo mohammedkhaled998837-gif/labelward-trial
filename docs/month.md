@@ -1,5 +1,8 @@
 ### 8. The month: several batches, people joining and leaving
 
+This page explains the month view: several batches in one period, with
+people joining and leaving.
+
 On the **Month** page, choose the period — no period is assumed. A
 batch belongs to the period by its creation date (the lead's rule,
 printed on the report). The month view and its downloadable report
@@ -116,3 +119,6 @@ e-Handbook of Statistical Methods, 1.3.5.1 Measures of Location.
 A pair with no compared task is not invented as a zero; with no
 pair in an answer set it is undefined, never 0, and no typical
 compared count is set for you.
+
+Sources: the verified measure references are collected in
+[sources.md](sources.md).
