@@ -19,7 +19,7 @@ from .csv_writer import csv_writer
 from .number_text import exact_decimal_text
 from .store_batches_assign import LabelerQueueRow
 from .store_batches_labelers import LabelerRow
-from .store_common import _csv_cell
+from .store_common import _csv_cell, joined_text
 
 
 class RosterRow(TypedDict):
@@ -49,7 +49,7 @@ def roster_rows(
             {
                 "labeler": labeler["name"],
                 "standing": standing,
-                "joined": labeler.get("joined_date") or labeler["created_at"],
+                "joined": joined_text(labeler.get("joined_date")),
                 "assignments": len(queue),
                 "open": sum(1 for a in queue if a["status"] in ("pending", "rework")),
             }
@@ -117,7 +117,13 @@ def roster_csv(rows: Sequence[RosterRow]) -> bytes:
             [
                 _csv_cell(row["labeler"]),
                 _csv_cell(row["standing"]),
-                _csv_cell(row["joined"]),
+                # The cell says the whole sentence the screen and
+                # print show, so the CSV alone never reads as a date.
+                _csv_cell(
+                    "joined date not recorded"
+                    if row["joined"] == "date not recorded"
+                    else row["joined"]
+                ),
                 row["assignments"],
                 row["open"],
                 "" if median is None else exact_decimal_text(median),

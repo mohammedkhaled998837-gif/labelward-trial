@@ -1,6 +1,6 @@
 """Joined after the period: named, never silently vanished.
 
-Hand calculation: Sara 10 h x 100 = 1000.00 for 2026-12-21 to
+Worked out first: Sara 10 h x 100 = 1000.00 for 2026-12-21 to
 2026-12-27. Omar registered with joined date 2026-12-30 (after
 the period) and no entry: he stays named "joined 2026-12-30,
 after this period" on screen, print, and CSV, and is not in

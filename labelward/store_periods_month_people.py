@@ -9,6 +9,7 @@ corrections, by their stored month_delta. Behavior unchanged.
 from collections.abc import Mapping, Sequence
 
 from .store_batches_labelers import LabelerRow
+from .store_common import joined_text
 from .store_periods_month_types import (
     LabelCountsRow,
     MonthBatchRow,
@@ -87,9 +88,7 @@ def month_people(
                 "rework_recalled": acc["rework_recalled"],
                 "rework_still_open": acc["rework_still_open"],
                 "status": record["status"] if record else "active",
-                "joined_at": (
-                    (record["joined_date"] or record["created_at"]) if record else None
-                ),
+                "joined_at": (joined_text(record["joined_date"]) if record else None),
                 "left_at": (
                     (record["left_date"] or record["left_at"]) if record else None
                 ),

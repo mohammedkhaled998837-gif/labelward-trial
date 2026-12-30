@@ -86,19 +86,19 @@ class RecordedDateStrictTest(unittest.TestCase):
         self.store = Store(":memory:")
 
     def test_basic_and_week_forms_refused_nothing_saved(self) -> None:
-        for written in ("20440719", "2044-W29-4", "2044-7-19", "19-07-2044"):
+        for written in ("20290719", "2029-W29-4", "2029-7-19", "19-07-2029"):
             with self.assertRaises(StoreError) as caught:
                 make_batch(self.store, f"bad-{written}", recorded_date=written)
             self.assertIn("YYYY-MM-DD", str(caught.exception))
             self.assertIn(written, str(caught.exception))
         self.assertEqual(self.store.list_batches(), [])
         with self.assertRaises(StoreError):
-            self.store.add_labeler("Cid765", joined_date="20440719")
+            self.store.add_labeler("Cid765", joined_date="20290719")
         self.assertEqual(self.store.list_labelers(), [])
 
     def test_real_yyyy_mm_dd_still_works_and_blank_is_none(self) -> None:
-        batch_id = make_batch(self.store, "good765", recorded_date="2044-07-19")
-        self.assertEqual(self.store.get_batch(batch_id)["recorded_date"], "2044-07-19")
+        batch_id = make_batch(self.store, "good765", recorded_date="2029-07-19")
+        self.assertEqual(self.store.get_batch(batch_id)["recorded_date"], "2029-07-19")
         blank_id = make_batch(self.store, "blank765")
         # Blank means today, the entry date, as the screen says.
         self.assertRegex(

@@ -299,6 +299,17 @@ def recorded_date(value: object, field: str = "recorded date") -> str | None:
         ) from None
 
 
+def joined_text(joined_date: str | None) -> str:
+    """The joined date as written, or that none was recorded.
+
+    A blank joined date stays unknown: the day the record was
+    created is not the day the person joined, so it is never
+    shown in its place. Renderings prefix this with "joined",
+    giving "joined date not recorded" when nothing was written.
+    """
+    return joined_date or "date not recorded"
+
+
 def actual_date(value: object, field: str = "recorded date") -> str | None:
     """Lead-entered date for something that already happened.
 

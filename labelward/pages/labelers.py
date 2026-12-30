@@ -15,6 +15,7 @@ from ..number_text import exact_decimal_text
 from ..store_admin_labelers import LabelerMergeRow
 from ..store_batches_assign import LabelerQueueRow
 from ..store_batches_labelers import LabelerRow
+from ..store_common import joined_text
 from .common import PagesShellContract, esc
 from .labeler_queue_print import median_open_assignments_per_batch_text
 from .print_style import PRINT_SIGN_FOOTER, print_head
@@ -85,7 +86,7 @@ class LabelersPagesMixin(PagesShellContract):
                     '<input name="left_date" type="date"></label>',
                     "Record as left (answers stay, no new assignments)",
                 )
-            joined = labeler.get("joined_date") or labeler["created_at"]
+            joined = joined_text(labeler.get("joined_date"))
             rows += (
                 f'<tr><td><a href="/labeler/{labeler["id"]}">'
                 f"{esc(labeler['name'])}</a></td>"
@@ -200,7 +201,7 @@ class LabelersPagesMixin(PagesShellContract):
             self.form(
                 "/labelers",
                 '<label>Name <input name="name" required></label> '
-                "<label>Joined date (YYYY-MM-DD; blank = today) "
+                "<label>Joined date (YYYY-MM-DD; blank = not recorded) "
                 '<input name="joined_date" type="date"></label>',
                 "Add labeler",
             )
@@ -375,7 +376,7 @@ workload is set for you.</p>
             )
             or '<tr><td colspan="7">No assignments yet.</td></tr>'
         )
-        joined = labeler.get("joined_date") or labeler["created_at"]
+        joined = joined_text(labeler.get("joined_date"))
         body = (
             print_head(f"Labeler report: {esc(labeler['name'])}", "56rem")
             + f"""<p class="no-print"><a href="/labeler/{labeler_id}">Back to queue</a>
