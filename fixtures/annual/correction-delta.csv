@@ -1,0 +1,23 @@
+scope,measure,then,now,delta,cause
+Q1,final_positive,32,33,1,Month-1 adjudicated final corrected negative to positive in October on a new fact
+Q1,final_negative,24,23,-1,Same correction
+Q1,final_neutral,1,1,0,Same correction
+Q1,finals_agreed,37,37,0,Provenance unchanged
+Q1,finals_adjudicated,8,8,0,Provenance unchanged
+Q1,agreed_original,37,37,0,Answers unchanged
+Q1,Sara matched final,34,35,1,Corrected final now matches Sara
+Q1,Omar matched final,26,25,-1,Corrected final no longer matches Omar
+Annual,final_positive,87,88,1,Same correction carried through Q1
+Annual,final_negative,60,59,-1,Same correction carried through Q1
+Q1,finals_single,12,12,0,Provenance unchanged
+Q1,compared_original,46,46,0,Answers unchanged
+Q1,deliveries (versions),9,10,1,Corrected delivery version beside the original
+Annual,final_neutral,9,9,0,Same correction carried through Q1
+Annual,finals_agreed,101,101,0,Provenance unchanged
+Annual,finals_adjudicated,23,23,0,Provenance unchanged
+Annual,finals_single,32,32,0,Provenance unchanged
+Annual,compared_original,125,125,0,Answers unchanged
+Annual,agreed_original,101,101,0,Answers unchanged
+Annual,deliveries (versions),24,25,1,Corrected delivery version beside the original
+Annual,Sara matched final,95,96,1,Corrected final now matches Sara
+Annual,Omar matched final,61,60,-1,Corrected final no longer matches Omar

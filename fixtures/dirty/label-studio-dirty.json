@@ -1,0 +1,365 @@
+[
+  {
+    "id": 101,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T09:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "Thank you, the problem is solved.",
+      "received_date": "2026-12-20"
+    },
+    "annotations": [
+      {
+        "id": 2001,
+        "result": [
+          {
+            "id": "r2001",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T09:00:00.000000Z",
+        "updated_at": "2026-12-26T09:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 101,
+        "completed_by": 11
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 101,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T09:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "Same task id as record 1.",
+      "received_date": "2026-12-20"
+    },
+    "annotations": [
+      {
+        "id": 2002,
+        "result": [
+          {
+            "id": "r2002",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T09:00:00.000000Z",
+        "updated_at": "2026-12-26T09:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 101,
+        "completed_by": 12
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 102,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T09:30:00.000000Z",
+    "project": 7,
+    "data": {},
+    "annotations": [
+      {
+        "id": 2003,
+        "result": [
+          {
+            "id": "r2003",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "neutral"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T09:00:00.000000Z",
+        "updated_at": "2026-12-26T09:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 102,
+        "completed_by": 11
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 103,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T09:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "أنا غضبان جدًا من التأخير",
+      "received_date": "2026-12-20"
+    },
+    "annotations": [
+      {
+        "id": 2004,
+        "result": [
+          {
+            "id": "r2004",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "angry"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T09:00:00.000000Z",
+        "updated_at": "2026-12-26T09:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 103,
+        "completed_by": 11
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 104,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T09:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "The export still fails.",
+      "received_date": "2026-12-20"
+    },
+    "annotations": [
+      {
+        "id": 2005,
+        "result": [
+          {
+            "id": "r2005",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "negative"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T09:00:00.000000Z",
+        "updated_at": "2026-12-26T09:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 104
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T09:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "This task has no id.",
+      "received_date": "2026-12-20"
+    },
+    "annotations": [
+      {
+        "id": 2006,
+        "result": [
+          {
+            "id": "r2006",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "neutral"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T09:00:00.000000Z",
+        "updated_at": "2026-12-26T09:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": null,
+        "completed_by": 12
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 105,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T09:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "No label was actually chosen.",
+      "received_date": "2026-12-20"
+    },
+    "annotations": [
+      {
+        "id": 2007,
+        "result": [
+          {
+            "id": "r2007",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": []
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T09:00:00.000000Z",
+        "updated_at": "2026-12-26T09:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 105,
+        "completed_by": 12
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 106,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T09:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "",
+      "received_date": "2026-12-20"
+    },
+    "annotations": [
+      {
+        "id": 2008,
+        "result": [
+          {
+            "id": "r2008",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "neutral"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T09:00:00.000000Z",
+        "updated_at": "2026-12-26T09:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 106,
+        "completed_by": 11
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 107,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T09:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "completed_by is a word, not a user id.",
+      "received_date": "2026-12-20"
+    },
+    "annotations": [
+      {
+        "id": 2009,
+        "result": [
+          {
+            "id": "r2009",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T09:00:00.000000Z",
+        "updated_at": "2026-12-26T09:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 107,
+        "completed_by": "eleven"
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 108,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T09:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "خدمة كويسة والرد كان سريع",
+      "received_date": "2026-12-20"
+    },
+    "annotations": [
+      {
+        "id": 2010,
+        "result": [
+          {
+            "id": "r2010",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T09:00:00.000000Z",
+        "updated_at": "2026-12-26T09:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 108,
+        "completed_by": 12
+      }
+    ],
+    "predictions": []
+  }
+]

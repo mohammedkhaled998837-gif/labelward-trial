@@ -1,0 +1,4 @@
+# Runtime dependencies, pinned exactly. Development tools are in
+# requirements-dev.lock.
+prometheus-client==0.27.0
+structlog==26.1.0

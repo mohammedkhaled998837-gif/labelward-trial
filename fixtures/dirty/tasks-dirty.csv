@@ -1,0 +1,9 @@
+task_id,text,received_date,existing_label,labeler_id
+C-101,"The invoice is correct now, thank you",2026-12-20,positive,11
+C-101,Duplicate of the row above,20/12/2026,positive,11
+C-102,,2026-12-21,,
+C-103,أنا غضبان جدًا من التأخير,21/12/2026,angry,12
+C-104,The export still fails,2026-13-40,negative,11
+,No task id on this row,2026-12-22,neutral,12
+C-105,Extra field on this row,22/12/2026,neutral,12,surprise
+C-109,خدمة كويسة والرد كان سريع,2026-12-23,positive,12

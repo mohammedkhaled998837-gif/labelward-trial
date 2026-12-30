@@ -1,0 +1,612 @@
+[
+ {
+  "id": 1,
+  "created_at": "2027-01-05T08:00:00.000000Z",
+  "updated_at": "2027-01-05T09:30:00.000000Z",
+  "project": 7,
+  "data": {
+   "text": "الخدمة اتحسنت جدًا",
+   "received_date": "2027-01-04"
+  },
+  "annotations": [
+   {
+    "id": 1010,
+    "result": [
+     {
+      "id": "r10",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "positive"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 1,
+    "completed_by": 11
+   },
+   {
+    "id": 1011,
+    "result": [
+     {
+      "id": "r11",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "positive"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 1,
+    "completed_by": 12
+   }
+  ],
+  "predictions": []
+ },
+ {
+  "id": 2,
+  "created_at": "2027-01-05T08:00:00.000000Z",
+  "updated_at": "2027-01-05T09:30:00.000000Z",
+  "project": 7,
+  "data": {
+   "text": "Fast and clear, thank you",
+   "received_date": "2027-01-04"
+  },
+  "annotations": [
+   {
+    "id": 1020,
+    "result": [
+     {
+      "id": "r20",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "positive"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 2,
+    "completed_by": 11
+   },
+   {
+    "id": 1021,
+    "result": [
+     {
+      "id": "r21",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "positive"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 2,
+    "completed_by": 12
+   }
+  ],
+  "predictions": []
+ },
+ {
+  "id": 3,
+  "created_at": "2027-01-05T08:00:00.000000Z",
+  "updated_at": "2027-01-05T09:30:00.000000Z",
+  "project": 7,
+  "data": {
+   "text": "المشكلة اتحلت",
+   "received_date": "2027-01-04"
+  },
+  "annotations": [
+   {
+    "id": 1030,
+    "result": [
+     {
+      "id": "r30",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "positive"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 3,
+    "completed_by": 11
+   },
+   {
+    "id": 1031,
+    "result": [
+     {
+      "id": "r31",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "positive"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 3,
+    "completed_by": 12
+   }
+  ],
+  "predictions": []
+ },
+ {
+  "id": 4,
+  "created_at": "2027-01-05T08:00:00.000000Z",
+  "updated_at": "2027-01-05T09:30:00.000000Z",
+  "project": 7,
+  "data": {
+   "text": "Great update",
+   "received_date": "2027-01-04"
+  },
+  "annotations": [
+   {
+    "id": 1040,
+    "result": [
+     {
+      "id": "r40",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "positive"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 4,
+    "completed_by": 11
+   },
+   {
+    "id": 1041,
+    "result": [
+     {
+      "id": "r41",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "positive"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 4,
+    "completed_by": 12
+   }
+  ],
+  "predictions": []
+ },
+ {
+  "id": 5,
+  "created_at": "2027-01-05T08:00:00.000000Z",
+  "updated_at": "2027-01-05T09:30:00.000000Z",
+  "project": 7,
+  "data": {
+   "text": "لسه بطيء",
+   "received_date": "2027-01-04"
+  },
+  "annotations": [
+   {
+    "id": 1050,
+    "result": [
+     {
+      "id": "r50",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "negative"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 5,
+    "completed_by": 11
+   },
+   {
+    "id": 1051,
+    "result": [
+     {
+      "id": "r51",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "negative"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 5,
+    "completed_by": 12
+   }
+  ],
+  "predictions": []
+ },
+ {
+  "id": 6,
+  "created_at": "2027-01-05T08:00:00.000000Z",
+  "updated_at": "2027-01-05T09:30:00.000000Z",
+  "project": 7,
+  "data": {
+   "text": "Still broken after update",
+   "received_date": "2027-01-04"
+  },
+  "annotations": [
+   {
+    "id": 1060,
+    "result": [
+     {
+      "id": "r60",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "negative"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 6,
+    "completed_by": 11
+   },
+   {
+    "id": 1061,
+    "result": [
+     {
+      "id": "r61",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "negative"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 6,
+    "completed_by": 12
+   }
+  ],
+  "predictions": []
+ },
+ {
+  "id": 7,
+  "created_at": "2027-01-05T08:00:00.000000Z",
+  "updated_at": "2027-01-05T09:30:00.000000Z",
+  "project": 7,
+  "data": {
+   "text": "محدش رد عليا",
+   "received_date": "2027-01-04"
+  },
+  "annotations": [
+   {
+    "id": 1070,
+    "result": [
+     {
+      "id": "r70",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "negative"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 7,
+    "completed_by": 11
+   },
+   {
+    "id": 1071,
+    "result": [
+     {
+      "id": "r71",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "negative"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 7,
+    "completed_by": 12
+   }
+  ],
+  "predictions": []
+ },
+ {
+  "id": 8,
+  "created_at": "2027-01-05T08:00:00.000000Z",
+  "updated_at": "2027-01-05T09:30:00.000000Z",
+  "project": 7,
+  "data": {
+   "text": "It is okay, nothing special",
+   "received_date": "2027-01-04"
+  },
+  "annotations": [
+   {
+    "id": 1080,
+    "result": [
+     {
+      "id": "r80",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "neutral"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 8,
+    "completed_by": 11
+   },
+   {
+    "id": 1081,
+    "result": [
+     {
+      "id": "r81",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "neutral"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 8,
+    "completed_by": 12
+   }
+  ],
+  "predictions": []
+ },
+ {
+  "id": 9,
+  "created_at": "2027-01-05T08:00:00.000000Z",
+  "updated_at": "2027-01-05T09:30:00.000000Z",
+  "project": 7,
+  "data": {
+   "text": "الفلوس رجعت؟",
+   "received_date": "2027-01-04"
+  },
+  "annotations": [
+   {
+    "id": 1090,
+    "result": [
+     {
+      "id": "r90",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "positive"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 9,
+    "completed_by": 11
+   },
+   {
+    "id": 1091,
+    "result": [
+     {
+      "id": "r91",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "negative"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 9,
+    "completed_by": 12
+   }
+  ],
+  "predictions": []
+ },
+ {
+  "id": 10,
+  "created_at": "2027-01-05T08:00:00.000000Z",
+  "updated_at": "2027-01-05T09:30:00.000000Z",
+  "project": 7,
+  "data": {
+   "text": "Refund still missing",
+   "received_date": "2027-01-04"
+  },
+  "annotations": [
+   {
+    "id": 1100,
+    "result": [
+     {
+      "id": "r100",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "negative"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 10,
+    "completed_by": 11
+   },
+   {
+    "id": 1101,
+    "result": [
+     {
+      "id": "r101",
+      "from_name": "sentiment",
+      "to_name": "text",
+      "type": "choices",
+      "value": {
+       "choices": [
+        "positive"
+       ]
+      }
+     }
+    ],
+    "was_cancelled": false,
+    "ground_truth": false,
+    "created_at": "2027-01-05T09:00:00.000000Z",
+    "updated_at": "2027-01-05T09:00:00.000000Z",
+    "lead_time": 10.0,
+    "result_count": 1,
+    "task": 10,
+    "completed_by": 12
+   }
+  ],
+  "predictions": []
+ }
+]

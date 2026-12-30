@@ -1,0 +1,132 @@
+{
+  "annotations": [
+    {
+      "area": 12000.0,
+      "bbox": [
+        100,
+        80,
+        60,
+        200
+      ],
+      "category_id": 1,
+      "id": 1,
+      "image_id": 1,
+      "iscrowd": 0,
+      "segmentation": []
+    },
+    {
+      "area": 36000.0,
+      "bbox": [
+        250,
+        200,
+        180,
+        200
+      ],
+      "category_id": 2,
+      "id": 2,
+      "image_id": 1,
+      "iscrowd": 0,
+      "segmentation": []
+    },
+    {
+      "area": 9000.0,
+      "bbox": [
+        50,
+        300,
+        120,
+        75
+      ],
+      "category_id": 3,
+      "id": 3,
+      "image_id": 2,
+      "iscrowd": 0,
+      "segmentation": []
+    },
+    {
+      "area": 15000.0,
+      "bbox": [
+        400,
+        150,
+        75,
+        200
+      ],
+      "category_id": 1,
+      "id": 4,
+      "image_id": 2,
+      "iscrowd": 0,
+      "segmentation": []
+    },
+    {
+      "area": 42000.0,
+      "bbox": [
+        10,
+        220,
+        210,
+        200
+      ],
+      "category_id": 2,
+      "id": 5,
+      "image_id": 3,
+      "iscrowd": 0,
+      "segmentation": []
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "person",
+      "supercategory": "human"
+    },
+    {
+      "id": 2,
+      "name": "car",
+      "supercategory": "vehicle"
+    },
+    {
+      "id": 3,
+      "name": "bicycle",
+      "supercategory": "vehicle"
+    }
+  ],
+  "images": [
+    {
+      "date_captured": "2026-12-20",
+      "file_name": "street-001.jpg",
+      "height": 480,
+      "id": 1,
+      "license": 1,
+      "width": 640
+    },
+    {
+      "date_captured": "21/12/2026",
+      "file_name": "شارع-002.jpg",
+      "height": 600,
+      "id": 2,
+      "license": 1,
+      "width": 800
+    },
+    {
+      "date_captured": "2026-12-22",
+      "file_name": "street-003.jpg",
+      "height": 480,
+      "id": 3,
+      "license": 1,
+      "width": 640
+    }
+  ],
+  "info": {
+    "contributor": "Labeling team",
+    "date_created": "2026-12-26",
+    "description": "Street scenes batch, December 2026",
+    "url": "",
+    "version": "1.0",
+    "year": 2026
+  },
+  "licenses": [
+    {
+      "id": 1,
+      "name": "Internal use",
+      "url": ""
+    }
+  ]
+}

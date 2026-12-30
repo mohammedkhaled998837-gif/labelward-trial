@@ -1,0 +1,150 @@
+[
+  {
+    "id": 401,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T10:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "Great support, resolved in minutes.",
+      "received_date": "2026-12-24"
+    },
+    "annotations": [
+      {
+        "id": 2013,
+        "result": [
+          {
+            "id": "r2013",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T10:00:00.000000Z",
+        "updated_at": "2026-12-26T10:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 401,
+        "completed_by": 11
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 402,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T10:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "أنا متضايق جدًا من التأخير ده",
+      "received_date": "24/12/2026"
+    },
+    "annotations": [
+      {
+        "id": 2014,
+        "result": [
+          {
+            "id": "r2014",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "angry"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T10:00:00.000000Z",
+        "updated_at": "2026-12-26T10:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 402,
+        "completed_by": 12
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 403,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T10:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "The app crashes when I open billing.",
+      "received_date": "2026-12-25"
+    },
+    "annotations": [
+      {
+        "id": 2015,
+        "result": [
+          {
+            "id": "r2015",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "negative"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T10:00:00.000000Z",
+        "updated_at": "2026-12-26T10:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 403,
+        "completed_by": 11
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 404,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T10:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "URGENT: the whole team is locked out.",
+      "received_date": "25/12/2026"
+    },
+    "annotations": [
+      {
+        "id": 2016,
+        "result": [
+          {
+            "id": "r2016",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "urgent"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T10:00:00.000000Z",
+        "updated_at": "2026-12-26T10:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 404,
+        "completed_by": 12
+      }
+    ],
+    "predictions": []
+  }
+]

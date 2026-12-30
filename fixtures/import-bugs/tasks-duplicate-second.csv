@@ -1,0 +1,4 @@
+task_id,text,received_date,existing_label,labeler_id
+D-01,أول رسالة في الدفعة,2026-12-20,positive,11
+D-02,تاني رسالة في الدفعة,20/12/2026,,
+D-03,The third message in the batch,2026-12-21,neutral,12

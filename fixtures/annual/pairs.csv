@@ -1,0 +1,6 @@
+scope,labeler_a,labeler_b,compared,agreed,a_positive,a_negative,b_positive,b_negative
+Q1,Sara,Omar,30,24,17,13,19,11
+Q2,Sara,Omar,18,14,10,8,10,8
+Q3,Sara,Omar,8,6,4,4,5,3
+Q4,Sara,Omar,4,3,3,1,2,2
+Annual,Sara,Omar,60,47,34,26,36,24

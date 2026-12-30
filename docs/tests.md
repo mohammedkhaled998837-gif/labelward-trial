@@ -1,0 +1,11 @@
+## Tests
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+The suite walks the whole day over HTTP against independently
+computed expected numbers, reproduces both published worked examples,
+imports the clean, dirty,
+edge, and import-bug fixtures with every expected error, and covers
+the undo/correct path of every screen action.

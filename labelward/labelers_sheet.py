@@ -1,0 +1,126 @@
+"""Labelers roster rows: one set of rows for screen, print and CSV.
+
+The Labelers screen, its printable roster and its CSV download all
+read the same labeler records and queues, so the paper copy can
+never disagree with the screen. A labeler recorded as left is named
+left with the recorded reason and recorder, exactly as on screen;
+open means pending or rework, as on screen.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+from collections.abc import Sequence
+from decimal import Decimal
+from fractions import Fraction
+from typing import TypedDict
+
+from .store_batches_assign import LabelerQueueRow
+from .store_batches_labelers import LabelerRow
+from .store_common import _csv_cell
+
+
+class RosterRow(TypedDict):
+    """One roster row every rendering shares."""
+
+    labeler: str
+    standing: str
+    joined: str
+    assignments: int
+    open: int
+
+
+def roster_rows(
+    labelers: Sequence[LabelerRow],
+    queues: Sequence[Sequence[LabelerQueueRow]],
+) -> list[RosterRow]:
+    rows: list[RosterRow] = []
+    for labeler, queue in zip(labelers, queues, strict=True):
+        if labeler.get("status") == "left":
+            standing = (
+                f"left {labeler['left_at']}: {labeler['left_reason']} "
+                f"(recorded by {labeler['left_by']})"
+            )
+        else:
+            standing = "active"
+        rows.append(
+            {
+                "labeler": labeler["name"],
+                "standing": standing,
+                "joined": labeler.get("joined_date") or labeler["created_at"],
+                "assignments": len(queue),
+                "open": sum(1 for a in queue if a["status"] in ("pending", "rework")),
+            }
+        )
+    return rows
+
+
+def median_assignments_per_active_labeler(
+    rows: Sequence[RosterRow],
+) -> Decimal | None:
+    """Median assignment count over active labelers, each active
+    labeler weighted equally including one holding no assignments:
+    the middle count, or the mean of the two middle counts for an
+    even labeler count (NIST/SEMATECH e-Handbook of Statistical
+    Methods, 1.3.5.1 Measures of Location). Labelers recorded as
+    left stay out; with no active labeler the median is undefined,
+    never 0. No typical workload is invented."""
+    counts = sorted(row["assignments"] for row in rows if row["standing"] == "active")
+    if not counts:
+        return None
+    middle = len(counts) // 2
+    if len(counts) % 2:
+        return Decimal(counts[middle])
+    return Decimal(counts[middle - 1] + counts[middle]) / 2
+
+
+def median_open_assignments_per_active_labeler(
+    rows: Sequence[RosterRow],
+) -> Fraction | None:
+    """Median open-assignment count over active labelers, each
+    active labeler weighted equally including one holding no open
+    work: the middle count, or the mean of the two middle counts
+    for an even labeler count (NIST/SEMATECH e-Handbook of
+    Statistical Methods, 1.3.5.1 Measures of Location). Open
+    means pending or rework, as on the roster. Labelers recorded
+    as left stay out; with no active labeler the median is
+    undefined, never 0. No typical open workload is invented."""
+    counts = sorted(row["open"] for row in rows if row["standing"] == "active")
+    if not counts:
+        return None
+    middle = len(counts) // 2
+    if len(counts) % 2:
+        return Fraction(counts[middle])
+    return Fraction(counts[middle - 1] + counts[middle], 2)
+
+
+def roster_csv(rows: Sequence[RosterRow]) -> bytes:
+    median = median_assignments_per_active_labeler(rows)
+    open_median = median_open_assignments_per_active_labeler(rows)
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(
+        [
+            "labeler",
+            "standing",
+            "joined",
+            "assignments",
+            "open",
+            "median_assignments_per_active_labeler",
+            "median_open_assignments_per_active_labeler",
+        ]
+    )
+    for row in rows:
+        writer.writerow(
+            [
+                _csv_cell(row["labeler"]),
+                _csv_cell(row["standing"]),
+                _csv_cell(row["joined"]),
+                row["assignments"],
+                row["open"],
+                "" if median is None else f"{median:.2f}",
+                "" if open_median is None else f"{float(open_median):.2f}",
+            ]
+        )
+    return out.getvalue().encode()

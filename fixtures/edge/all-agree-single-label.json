@@ -1,0 +1,246 @@
+[
+  {
+    "id": 201,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T10:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "Thank you, that solved it completely.",
+      "received_date": "2026-12-20"
+    },
+    "annotations": [
+      {
+        "id": 2001,
+        "result": [
+          {
+            "id": "r2001",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T10:00:00.000000Z",
+        "updated_at": "2026-12-26T10:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 201,
+        "completed_by": 11
+      },
+      {
+        "id": 2002,
+        "result": [
+          {
+            "id": "r2002",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T10:00:00.000000Z",
+        "updated_at": "2026-12-26T10:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 201,
+        "completed_by": 12
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 202,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T10:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "خدمة ممتازة، شكرًا على سرعة الرد",
+      "received_date": "20/12/2026"
+    },
+    "annotations": [
+      {
+        "id": 2003,
+        "result": [
+          {
+            "id": "r2003",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T10:00:00.000000Z",
+        "updated_at": "2026-12-26T10:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 202,
+        "completed_by": 11
+      },
+      {
+        "id": 2004,
+        "result": [
+          {
+            "id": "r2004",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T10:00:00.000000Z",
+        "updated_at": "2026-12-26T10:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 202,
+        "completed_by": 12
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 203,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T10:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "The new invoice page is clear and fast.",
+      "received_date": "2026-12-21"
+    },
+    "annotations": [
+      {
+        "id": 2005,
+        "result": [
+          {
+            "id": "r2005",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T10:00:00.000000Z",
+        "updated_at": "2026-12-26T10:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 203,
+        "completed_by": 11
+      },
+      {
+        "id": 2006,
+        "result": [
+          {
+            "id": "r2006",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T10:00:00.000000Z",
+        "updated_at": "2026-12-26T10:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 203,
+        "completed_by": 12
+      }
+    ],
+    "predictions": []
+  },
+  {
+    "id": 204,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T10:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "أحسن تحديث حصل من فترة، كل حاجة شغالة",
+      "received_date": "21/12/2026"
+    },
+    "annotations": [
+      {
+        "id": 2007,
+        "result": [
+          {
+            "id": "r2007",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T10:00:00.000000Z",
+        "updated_at": "2026-12-26T10:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 204,
+        "completed_by": 11
+      },
+      {
+        "id": 2008,
+        "result": [
+          {
+            "id": "r2008",
+            "from_name": "sentiment",
+            "to_name": "text",
+            "type": "choices",
+            "value": {
+              "choices": [
+                "positive"
+              ]
+            }
+          }
+        ],
+        "was_cancelled": false,
+        "ground_truth": false,
+        "created_at": "2026-12-26T10:00:00.000000Z",
+        "updated_at": "2026-12-26T10:00:00.000000Z",
+        "lead_time": 10.0,
+        "result_count": 1,
+        "task": 204,
+        "completed_by": 12
+      }
+    ],
+    "predictions": []
+  }
+]

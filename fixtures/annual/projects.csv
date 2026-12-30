@@ -1,0 +1,5 @@
+project,imported,delivered,excluded,unlabeled,detection_delivered,classification_finals,finals_agreed,finals_adjudicated,finals_single,final_positive,final_negative,final_neutral,compared_original,agreed_original
+Project A,100,98,2,0,0,98,70,15,13,55,38,5,85,70
+Project B,50,49,1,0,5,44,20,6,18,24,17,3,28,20
+Unassigned,14,14,0,0,0,14,11,2,1,8,5,1,12,11
+Total,164,161,3,0,5,156,101,23,32,87,60,9,125,101

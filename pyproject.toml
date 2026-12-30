@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools==75.6.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "labelward"
+version = "0.1.0"
+description = "Labeling quality workbench: import, assign, adjudicate, and deliver labeled batches with an agreement report."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["prometheus-client==0.27.0", "structlog==26.1.0"]
+
+[project.scripts]
+labelward = "labelward.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["labelward*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+# datetime.UTC is 3.11+; timezone.utc keeps 3.10 working.
+ignore = ["UP017"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[tool.coverage.run]
+source = ["labelward"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 84
+show_missing = true
+skip_covered = true
+
+[tool.pylint.similarities]
+min-similarity-lines = 8

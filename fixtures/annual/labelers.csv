@@ -1,0 +1,16 @@
+scope,labeler,matched_then,matched_now,denominator
+Q1,Sara,34,35,40
+Q1,Omar,26,25,32
+Q1,Layla,20,20,24
+Q2,Sara,26,26,30
+Q2,Omar,15,15,18
+Q2,Layla,17,17,20
+Q3,Sara,22,22,24
+Q3,Omar,11,11,12
+Q3,Layla,15,15,17
+Q4,Sara,13,13,18
+Q4,Omar,9,9,12
+Q4,Layla,11,11,13
+Annual,Sara,95,96,112
+Annual,Omar,61,60,74
+Annual,Layla,63,63,74

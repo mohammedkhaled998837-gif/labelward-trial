@@ -1,0 +1,1 @@
+[{"id": {"x": 1}, "data": "notdict", "annotations": "nope"}, {"id": 2, "data": {"text": 123}, "annotations": [{"completed_by": true, "result": "no"}]}, {"id": 3, "data": {"text": "ok"}, "annotations": [{"completed_by": 11, "result": [{"from_name": "sentiment", "value": {"choices": "positive"}}]}]}]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": 501,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T10:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "How do I add a second billing contact?",
+      "received_date": "2026-12-26"
+    },
+    "annotations": [],
+    "predictions": []
+  },
+  {
+    "id": 502,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T10:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "الخصم ما اتطبقش على آخر فاتورة",
+      "received_date": "26/12/2026"
+    },
+    "annotations": [],
+    "predictions": []
+  },
+  {
+    "id": 503,
+    "created_at": "2026-12-26T08:00:00.000000Z",
+    "updated_at": "2026-12-26T10:30:00.000000Z",
+    "project": 7,
+    "data": {
+      "text": "Lovely, the report finally matches our records.",
+      "received_date": "2026-12-27"
+    },
+    "annotations": [],
+    "predictions": []
+  }
+]

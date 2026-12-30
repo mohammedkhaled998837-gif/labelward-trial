@@ -1,0 +1,3 @@
+# Import-bug fixtures are byte-exact test inputs (Windows-1256 bytes,
+# CRLF endings); never convert line endings or re-encode them.
+fixtures/import-bugs/*.csv binary
