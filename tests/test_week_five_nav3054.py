@@ -135,15 +135,15 @@ class WeekFiveNavTest(unittest.TestCase):
 
         # Detection batch for IoU, same fresh database.
         content = (FIXTURES / "clean/coco.json").read_text(encoding="utf-8")
-        result = parse_coco(content, existing_annotator="سارة")
+        result = parse_coco(content, existing_annotator="Mona")
         det_id, _ = store.create_batch_from_import(
             "Street scenes", "detection", None, "coco", result, box_coord="pixels"
         )
         assert det_id is not None
-        sara_ar, _ = store.add_labeler("سارة")
-        omar_ar, _ = store.add_labeler("عمر")
-        store.assign_batch(det_id, [sara_ar["id"], omar_ar["id"]], 3)
-        for assignment in store.assignments_for_labeler(omar_ar["id"]):
+        mona, _ = store.add_labeler("Mona")
+        karim, _ = store.add_labeler("Karim")
+        store.assign_batch(det_id, [mona["id"], karim["id"]], 3)
+        for assignment in store.assignments_for_labeler(karim["id"]):
             store.submit(
                 assignment["id"],
                 [{"label": "person", "bbox": [100, 80, 60, 200], "coord": "pixels"}],

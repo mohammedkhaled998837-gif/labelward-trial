@@ -52,7 +52,7 @@ def adjudicate_first_task(store: Store, batch_id: int) -> ItemRow:
 def import_coco_single(store: Store) -> int:
     """Clean COCO fixture as imported: Sara's boxes, nobody assigned."""
     content = (FIXTURES / "clean/coco.json").read_text(encoding="utf-8")
-    result = parse_coco(content, existing_annotator="سارة")
+    result = parse_coco(content, existing_annotator="Sara")
     batch_id: int | None
     batch_id, _ = store.create_batch_from_import(
         "Street scenes single",
@@ -200,8 +200,8 @@ class EmptyBoxSetWordingTest(unittest.TestCase):
         store = Store(":memory:")
         try:
             batch_id = import_coco_single(store)
-            sara, _ = store.add_labeler("سارة")
-            omar, _ = store.add_labeler("عمر")
+            sara, _ = store.add_labeler("Sara")
+            omar, _ = store.add_labeler("Omar")
             store.assign_batch(batch_id, [sara["id"], omar["id"]], 3)
             pending = store.assignments_for_labeler(omar["id"])[0]
             with self.assertRaises(StoreError) as caught:

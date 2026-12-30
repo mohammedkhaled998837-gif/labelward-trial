@@ -107,6 +107,31 @@ def _median_assigned_per_gold_task_text(gold: Sequence[GoldRow]) -> str:
     return median_count_text(median)
 
 
+GOLD_TASK_CSV_FIELDS = [
+    "task",
+    "text",
+    "expected",
+    "status",
+    "assigned",
+    "answered",
+    "correct",
+]
+
+
+def gold_task_csv_cells(gold: GoldRow) -> list[object]:
+    """The gold-task fields every gold register CSV writes, before
+    its own median columns."""
+    return [
+        _csv_cell(gold["external_id"]),
+        _csv_cell(gold["text"] or ""),
+        _csv_cell(gold["expected_label"]),
+        _csv_cell(gold["status"]),
+        gold["assigned"],
+        gold["answered"],
+        gold["correct"],
+    ]
+
+
 class GoldTasksPrintStore(Protocol):
     def get_batch(self, batch_id: int) -> BatchRow | None: ...
 
@@ -211,14 +236,8 @@ register changes nothing.</p>
         out = io.StringIO()
         writer = csv_writer(out)
         writer.writerow(
-            [
-                "task",
-                "text",
-                "expected",
-                "status",
-                "assigned",
-                "answered",
-                "correct",
+            GOLD_TASK_CSV_FIELDS
+            + [
                 "median_gold_answered_per_active_task",
                 "median_answered_per_gold_task",
                 "median_correct_per_gold_task",
@@ -227,14 +246,8 @@ register changes nothing.</p>
         )
         for g in gold:
             writer.writerow(
-                [
-                    _csv_cell(g["external_id"]),
-                    _csv_cell(g["text"] or ""),
-                    _csv_cell(g["expected_label"]),
-                    _csv_cell(g["status"]),
-                    g["assigned"],
-                    g["answered"],
-                    g["correct"],
+                gold_task_csv_cells(g)
+                + [
                     median_text,
                     all_median_text,
                     _median_correct_per_gold_task_text(gold),

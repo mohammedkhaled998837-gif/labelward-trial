@@ -54,6 +54,7 @@ class StoreAdminLabelsMixin(StoreContract):
         batch = self.get_batch(batch_id)
         if not batch:
             raise StoreError(f"batch {batch_id} not found; nothing was saved")
+        self._refuse_archived_batch(batch_id)
         self._refuse_delivered_batch(batch_id, "its label set")
         for existing in batch["label_set"]:
             if identity_key(existing) == identity_key(label):
@@ -75,6 +76,7 @@ class StoreAdminLabelsMixin(StoreContract):
         batch = self.get_batch(batch_id)
         if not batch:
             raise StoreError(f"batch {batch_id} not found; nothing was saved")
+        self._refuse_archived_batch(batch_id)
         self._refuse_delivered_batch(batch_id, "its label set")
         if label not in batch["label_set"]:
             return False
@@ -152,6 +154,7 @@ class StoreAdminLabelsMixin(StoreContract):
         batch = self.get_batch(batch_id)
         if not batch:
             raise StoreError(f"batch {batch_id} not found; nothing was saved")
+        self._refuse_archived_batch(batch_id)
         if self._has_deliveries(batch_id):
             raise StoreError(
                 "this batch has been delivered, so its labels cannot "

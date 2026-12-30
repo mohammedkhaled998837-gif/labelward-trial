@@ -15,13 +15,13 @@ from .store_batches_types import (
 from .store_common import (
     MAX_NAME_CHARS,
     StoreError,
+    actual_date,
     canonical_name,
     check_name_length,
     check_no_control_chars,
     entry_date,
     identity_key,
     now_iso,
-    recorded_date,
 )
 from .store_contract import StoreContract
 
@@ -49,7 +49,7 @@ class StoreBatchesImportMixin(StoreBatchesImportInsertMixin, StoreContract):
             recorded_date_value = kw.pop("recorded_date")
         if kw:
             raise TypeError(f"unexpected {sorted(kw)}")
-        batch_date = recorded_date(recorded_date_value, "batch recorded date")
+        batch_date = actual_date(recorded_date_value, "batch recorded date")
         check_no_control_chars(name, "batch name")
         name = canonical_name(name)
         if not name:

@@ -16,7 +16,7 @@ def seed(store: Store) -> int:
     result = parse_label_studio(
         content,
         LABELS,
-        annotator_map={"11": "سارة", "12": "عمر"},
+        annotator_map={"11": "Sara", "12": "Omar"},
         date_field="received_date",
     )
     batch_id: int | None

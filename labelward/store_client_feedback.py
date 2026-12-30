@@ -41,8 +41,32 @@ class StoreClientFeedbackMixin(StoreContract):
         if self.get_batch(batch_id) is None:
             raise StoreError(f"batch {batch_id} not found; nothing was changed")
 
-    @staticmethod
+    def _refuse_left_addresser(self, addressed_by: str, addressed_on: str) -> None:
+        """Feedback addressed after its addresser left cannot have happened.
+
+        A registered labeler recorded as left no longer works here,
+        so feedback she addressed after the left date is refused
+        naming both dates. One addressed on or before she left is
+        history and still records, and an unregistered addresser is
+        not refused.
+        """
+        for row in self.db.execute(
+            "SELECT name, status, left_date, left_reason FROM labelers"
+        ):
+            if identity_key(str(row["name"])) != identity_key(addressed_by):
+                continue
+            left_date = str(row["left_date"] or "")
+            if row["status"] == "left" and left_date and addressed_on > left_date:
+                raise StoreError(
+                    f"{row['name']} is recorded as left on {left_date} "
+                    f"({row['left_reason']}), so feedback addressed on "
+                    f"{addressed_on} by them cannot have happened; "
+                    "nothing was saved"
+                )
+            return
+
     def _feedback_fields(
+        self,
         reference: str,
         received_date: str,
         summary: str,
@@ -100,6 +124,8 @@ class StoreClientFeedbackMixin(StoreContract):
             raise StoreError(
                 "feedback cannot be addressed before it was received; nothing was saved"
             )
+        if addressed_on is not None and by is not None:
+            self._refuse_left_addresser(by, addressed_on)
         return (
             reference,
             received,

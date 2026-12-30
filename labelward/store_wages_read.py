@@ -14,6 +14,7 @@ from .store_wages import (
     WageStatementRow,
     _hours_text,
     _pay,
+    exact_difference,
     exact_quantize,
     exact_sum,
 )
@@ -113,6 +114,22 @@ class StoreWagesReadMixin(StoreContract):
                     "cancel_reason": entry["cancel_reason"],
                 }
             )
+        # Exact copied total from the line amounts as TEXT, never float.
+        copied_amounts = [
+            Decimal(str(r["amount"]))
+            for r in self.db.execute(
+                "SELECT l.amount FROM payout_lines l JOIN payout_batches b "
+                "ON b.id = l.batch_id WHERE b.statement_id = ? AND b.id = "
+                "(SELECT MAX(id) FROM payout_batches WHERE statement_id = ?)",
+                (statement_id, statement_id),
+            )
+        ]
+        total_now = exact_quantize(exact_sum(active_pays), places)
+        copied_total = (
+            exact_quantize(exact_sum(copied_amounts), places)
+            if copied_amounts
+            else None
+        )
         return {
             "id": statement_id,
             "period_start": str(row["period_start"]),
@@ -127,7 +144,18 @@ class StoreWagesReadMixin(StoreContract):
             "entries": entries,
             "cancelled_count": cancelled_count,
             "total_hours": _hours_text(exact_sum(active_hours)),
-            "total_pay": format(exact_quantize(exact_sum(active_pays), places), "f"),
+            "total_pay": format(total_now, "f"),
+            "copied_total": (
+                None if copied_total is None else format(copied_total, "f")
+            ),
+            "correction_difference": (
+                None
+                if copied_total is None
+                else format(
+                    exact_quantize(exact_difference(total_now, copied_total), places),
+                    "f",
+                )
+            ),
         }
 
     def list_wage_statements(self) -> list[WageStatementRow]:
@@ -147,25 +175,31 @@ class StoreWagesReadMixin(StoreContract):
         print view, and the CSV keeps the total from excluding
         anyone silently. A cancelled entry is already named on
         its own row, so only labelers with no row at all appear.
-        A labeler who joined after the period or left before it
-        was not there to be paid and is not named missing; one
-        who left mid-period still is. No recorded joined/left
-        date stays named, as before.
+        A labeler who joined after the period stays named with
+        "joined <date>, after this period": registering the team
+        today must not make anyone vanish from last week's
+        statement without a word. Only a labeler whose left
+        date is before the period is not named; one who left
+        mid-period still is.
         """
-        return [
-            str(row["name"])
-            for row in self.db.execute(
-                "SELECT name FROM labelers WHERE id NOT IN "
-                "(SELECT labeler_id FROM wage_entries "
-                "WHERE statement_id = ?) "
-                "AND (joined_date IS NULL OR joined_date <= "
-                "(SELECT period_end FROM wage_statements WHERE id = ?)) "
-                "AND (left_date IS NULL OR left_date >= "
-                "(SELECT period_start FROM wage_statements WHERE id = ?)) "
-                "ORDER BY name",
-                (statement_id, statement_id, statement_id),
-            )
-        ]
+        names = []
+        for row in self.db.execute(
+            "SELECT name, joined_date, "
+            "(SELECT period_end FROM wage_statements WHERE id = ?) "
+            "AS period_end FROM labelers WHERE id NOT IN "
+            "(SELECT labeler_id FROM wage_entries "
+            "WHERE statement_id = ?) "
+            "AND (left_date IS NULL OR left_date >= "
+            "(SELECT period_start FROM wage_statements WHERE id = ?)) "
+            "ORDER BY name",
+            (statement_id, statement_id, statement_id),
+        ):
+            joined = row["joined_date"]
+            if joined is not None and str(joined) > str(row["period_end"]):
+                names.append(f"{row['name']} (joined {joined}, after this period)")
+            else:
+                names.append(str(row["name"]))
+        return names
 
     def wage_entry_history(self, entry_id: int) -> list[WageHistoryRow]:
         return [
@@ -258,6 +292,16 @@ class StoreWagesReadMixin(StoreContract):
                             cell(entry["cancel_reason"] or ""),
                         ]
                     )
+        if statement["copied_total"] is not None:
+            writer.writerow(
+                ["Copied into payout batch total", statement["copied_total"]]
+            )
+            writer.writerow(
+                [
+                    "Correction difference since copy",
+                    statement["correction_difference"],
+                ]
+            )
         for name in self.wage_statement_missing_labelers(statement_id):
             writer.writerow(["No entry in this statement", cell(name)])
         return out.getvalue().encode("utf-8")

@@ -20,7 +20,7 @@ from labelward.store_instructions_types import (
 from tests.http_helper import HttpDay
 
 LABELS = ["positive", "negative", "neutral"]
-SARA, OMAR = "سارة", "عمر"
+SARA, OMAR = "Sara", "Omar"
 V1 = "Sarcasm counts as negative. Neutral is only for messages with no sentiment."
 V2 = (
     "Neutral is only for messages with no sentiment at all; mixed "
@@ -39,7 +39,7 @@ class BuildCtx(TypedDict):
 
 
 def make_batch(store: Store, name: str, count: int) -> int:
-    lines = ["id,text"] + [f"{i},رسالة {name} {i}" for i in range(1, count + 1)]
+    lines = ["id,text"] + [f"{i},message {name} {i}" for i in range(1, count + 1)]
     result = parse_csv("\n".join(lines) + "\n", LABELS)
     assert not result["errors"]
     batch_id, _ = store.create_batch_from_import(
@@ -68,7 +68,7 @@ def adjudicate(
 ) -> None:
     item = {i["external_id"]: i for i in store.list_items(batch_id)}[external_id]
     store.adjudicate(
-        item["id"], [{"label": label, "bbox": None, "coord": None}], reason, "ليلى"
+        item["id"], [{"label": label, "bbox": None, "coord": None}], reason, "Layla"
     )
 
 
@@ -76,12 +76,12 @@ def build(store: Store) -> BuildCtx:
     """Batches E (v1) and F (v2) with expected counts."""
     sara, _ = store.add_labeler(SARA)
     omar, _ = store.add_labeler(OMAR)
-    iset = store.create_instruction_set("support sentiment", LABELS, V1, "ليلى")
+    iset = store.create_instruction_set("support sentiment", LABELS, V1, "Layla")
     v1 = iset["versions"][0]
     assert v1["version_no"] == 1 and v1["status"] == "in-force"
 
     e = make_batch(store, "After E", 6)
-    store.attach_instructions(e, v1["id"], "ليلى")
+    store.attach_instructions(e, v1["id"], "Layla")
     store.assign_batch(e, [sara["id"], omar["id"]], 6)
     submit(
         store,
@@ -107,12 +107,12 @@ def build(store: Store) -> BuildCtx:
     adjudicate(store, e, "6", "negative", "closing sentence complains")
 
     v2 = store.add_instruction_version(
-        iset["id"], V2, "Neutral was overused on batch E.", "ليلى"
+        iset["id"], V2, "Neutral was overused on batch E.", "Layla"
     )
-    store.activate_instruction_version(v2["id"], "ليلى")
+    store.activate_instruction_version(v2["id"], "Layla")
 
     f = make_batch(store, "After F", 4)
-    store.attach_instructions(f, v2["id"], "ليلى")
+    store.attach_instructions(f, v2["id"], "Layla")
     store.assign_batch(f, [sara["id"], omar["id"]], 4)
     submit(
         store,
@@ -175,29 +175,29 @@ class InstructionsTest(unittest.TestCase):
             ctx["iset"]["id"],
             V2 + " (typo fixed)",
             "Typo correction as a new version.",
-            "ليلى",
+            "Layla",
         )
         self.assertEqual(v3["status"], "upcoming")
         withdrawn = store.withdraw_instruction_version(
-            v3["id"], "ليلى", "Written by mistake, never used."
+            v3["id"], "Layla", "Written by mistake, never used."
         )
         self.assertEqual(withdrawn["status"], "withdrawn")
         with self.assertRaises(StoreError):
             store.withdraw_instruction_version(
-                ctx["v1"]["id"], "ليلى", "try to erase history"
+                ctx["v1"]["id"], "Layla", "try to erase history"
             )
         with self.assertRaises(StoreError):
-            store.add_instruction_version(ctx["iset"]["id"], "", "r", "ليلى")
+            store.add_instruction_version(ctx["iset"]["id"], "", "r", "Layla")
         with self.assertRaises(StoreError):
-            store.add_instruction_version(ctx["iset"]["id"], "text", "", "ليلى")
+            store.add_instruction_version(ctx["iset"]["id"], "text", "", "Layla")
         # Detach before assignment is the undo; after assignment the
         # citation stands and correction needs a reason.
         g = make_batch(store, "After G", 2)
-        store.attach_instructions(g, ctx["v2"]["id"], "ليلى")
-        store.detach_instructions(g, "ليلى", "Attached by mistake.")
+        store.attach_instructions(g, ctx["v2"]["id"], "Layla")
+        store.detach_instructions(g, "Layla", "Attached by mistake.")
         self.assertIsNone(store.quality(g)["instructions"])
         with self.assertRaises(StoreError):
-            store.detach_instructions(ctx["e"], "ليلى", "erase citation")
+            store.detach_instructions(ctx["e"], "Layla", "erase citation")
 
 
 class ErrorPatternsTest(unittest.TestCase):
@@ -249,15 +249,15 @@ class ErrorPatternsTest(unittest.TestCase):
 
     def test_lead_cause_taxonomy_counts_and_undo(self) -> None:
         store, ctx = self.store, self.ctx
-        sarcasm = store.add_cause_category("sarcasm missed", "ليلى")
-        overuse = store.add_cause_category("neutral overuse", "ليلى")
+        sarcasm = store.add_cause_category("sarcasm missed", "Layla")
+        overuse = store.add_cause_category("neutral overuse", "Layla")
         store.set_pattern_cause(
             ctx["sara"]["id"],
             "neutral",
             "negative",
             ctx["v1"]["id"],
             sarcasm["id"],
-            "ليلى",
+            "Layla",
         )
         store.set_pattern_cause(
             ctx["sara"]["id"],
@@ -265,7 +265,7 @@ class ErrorPatternsTest(unittest.TestCase):
             "positive",
             ctx["v1"]["id"],
             overuse["id"],
-            "ليلى",
+            "Layla",
         )
         result = store.error_patterns(batch_id=ctx["e"])
         self.assertEqual(result["uncategorised"], 2)
@@ -283,15 +283,15 @@ class ErrorPatternsTest(unittest.TestCase):
         )
         # Undo: clearing a cause returns the pattern to uncategorised.
         store.clear_pattern_cause(
-            ctx["sara"]["id"], "neutral", "negative", ctx["v1"]["id"], "ليلى"
+            ctx["sara"]["id"], "neutral", "negative", ctx["v1"]["id"], "Layla"
         )
         self.assertEqual(store.error_patterns(batch_id=ctx["e"])["uncategorised"], 3)
         # A category in use cannot be removed; an unused one can.
         with self.assertRaises(StoreError):
-            store.remove_cause_category(overuse["id"], "ليلى")
-        store.rename_cause_category(sarcasm["id"], "sarcasm missed (renamed)", "ليلى")
-        unused = store.add_cause_category("typo category", "ليلى")
-        store.remove_cause_category(unused["id"], "ليلى")
+            store.remove_cause_category(overuse["id"], "Layla")
+        store.rename_cause_category(sarcasm["id"], "sarcasm missed (renamed)", "Layla")
+        unused = store.add_cause_category("typo category", "Layla")
+        store.remove_cause_category(unused["id"], "Layla")
         report = exporters.quality_report(store, ctx["e"]).decode()
         self.assertIn("neutral overuse", report)
         self.assertIn("uncategorised", report)
@@ -316,7 +316,7 @@ class TrainingTest(unittest.TestCase):
             "Omar neutral drill",
             "return to production",
             75,
-            "ليلى",
+            "Layla",
             batch_id=ctx["e"],
             recorded_date="2026-06-01",
         )
@@ -331,9 +331,9 @@ class TrainingTest(unittest.TestCase):
                 exercise["id"], answers[exercise["external_id"]], OMAR
             )
         with self.assertRaises(StoreError):
-            store.complete_training_session(session["id"], "ليلى")
-        store.mark_training_attendance(session["id"], "ليلى")
-        done = store.complete_training_session(session["id"], "ليلى")
+            store.complete_training_session(session["id"], "Layla")
+        store.mark_training_attendance(session["id"], "Layla")
+        done = store.complete_training_session(session["id"], "Layla")
         self.assertEqual((done["after_matched"], done["after_answered"]), (4, 4))
         self.assertTrue(done["bar_met"])
         self.assertEqual(done["status"], "completed")
@@ -367,10 +367,10 @@ class TrainingTest(unittest.TestCase):
         store, ctx = self.store, self.ctx
         with self.assertRaises(StoreError):
             store.create_training_session(
-                ctx["omar"]["id"], "no bar", "", None, "ليلى", batch_id=ctx["e"]
+                ctx["omar"]["id"], "no bar", "", None, "Layla", batch_id=ctx["e"]
             )
         session = store.create_training_session(
-            ctx["sara"]["id"], "Sara drill", "lead bar", 90, "ليلى", batch_id=ctx["e"]
+            ctx["sara"]["id"], "Sara drill", "lead bar", 90, "Layla", batch_id=ctx["e"]
         )
         exercise = session["exercises"][0]
         store.answer_training_exercise(exercise["id"], "positive", SARA)
@@ -378,14 +378,14 @@ class TrainingTest(unittest.TestCase):
         refreshed = store.get_training_session(session["id"])
         self.assertEqual(refreshed["after_answered"], 0)
         store.correct_training_bar(
-            session["id"], "lead bar corrected", 50, "Bar was typed wrong.", "ليلى"
+            session["id"], "lead bar corrected", 50, "Bar was typed wrong.", "Layla"
         )
         cancelled = store.cancel_training_session(
-            session["id"], "ليلى", "Scheduled by mistake."
+            session["id"], "Layla", "Scheduled by mistake."
         )
         self.assertEqual(cancelled["status"], "cancelled")
         reopened = store.reopen_training_session(
-            session["id"], "ليلى", reason="Rescheduled."
+            session["id"], "Layla", reason="Rescheduled."
         )
         self.assertEqual(reopened["status"], "open")
         self.assertEqual(reopened["bar_percent"], 50)
@@ -411,7 +411,7 @@ class AfterReportScreenTest(unittest.TestCase):
                     "name": "Omar neutral drill",
                     "bar_name": "return to production",
                     "bar_percent": "75",
-                    "created_by": "ليلى",
+                    "created_by": "Layla",
                     "batch_id": str(ctx["e"]),
                 },
             )

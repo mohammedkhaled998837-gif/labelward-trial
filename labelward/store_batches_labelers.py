@@ -65,9 +65,12 @@ class StoreBatchesLabelersMixin(StoreContract):
             if identity_key(row["name"]) == identity_key(name):
                 return _labeler_row(row), False
         joined = recorded_date(joined_date, "joined date")
+        # No joined date written stays unknown (NULL): inventing
+        # the registration day would hide the labeler from every
+        # statement period before today.
         cur = self.db.execute(
             "INSERT INTO labelers (name, created_at, joined_date) VALUES (?, ?, ?)",
-            (name, now_iso(), joined or entry_date()),
+            (name, now_iso(), joined),
         )
         self.db.commit()
         created = self.get_labeler(int(cur.lastrowid or 0))
@@ -107,6 +110,9 @@ class StoreBatchesLabelersMixin(StoreContract):
                 "nothing was changed"
             )
         joined = recorded_date(joined_date, "joined date")
+        # No joined date written stays unknown (NULL): inventing
+        # the registration day would hide the labeler from every
+        # statement period before today.
         left = labeler.get("left_date")
         if joined and left and joined > left:
             raise StoreError(

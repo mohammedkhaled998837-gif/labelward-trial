@@ -33,6 +33,23 @@ class WagesStore(Protocol):
     def wage_statement_missing_labelers(self, statement_id: int) -> list[str]: ...
 
 
+def _copied_note(statement: WageStatementRow) -> str:
+    """March stays March: after a payout copy, a later correction
+    must not silently rewrite the copied month. The copied total
+    and the exact correction difference stand beside the current
+    total on screen, print, and CSV alike."""
+    if statement["copied_total"] is None:
+        return ""
+    return (
+        f"<p>Copied into payout batch total "
+        f"{statement['copied_total']} {esc(statement['currency'])}; "
+        f"correction difference since copy "
+        f"{statement['correction_difference']} "
+        f"{esc(statement['currency'])}; total now "
+        f"{statement['total_pay']} {esc(statement['currency'])}.</p>"
+    )
+
+
 def _median_rate_note(statement: WageStatementRow) -> str:
     text = median_hourly_rate_text(
         [
@@ -233,6 +250,7 @@ class WagesStatementPagesMixin(WagesCorrectionsPagesMixin):
         <tr><th>Total</th><th>{statement["total_hours"]}</th><th></th>
         <th>{statement["total_pay"]}</th><th></th><th></th></tr></table>
         {_median_rate_note(statement)}
+        {_copied_note(statement)}
         {cancelled_note}
         {_missing_note(self.store.wage_statement_missing_labelers(statement_id))}
         {history_block}
@@ -299,6 +317,7 @@ is the sum of the rounded lines. Created by
 <tr><th>Total</th><th>{statement["total_hours"]}</th><th></th>
 <th>{statement["total_pay"]}</th></tr></table>
 {_median_rate_note(statement)}
+{_copied_note(statement)}
 {cancelled_note}
 {_missing_note(self.store.wage_statement_missing_labelers(statement_id))}
 """

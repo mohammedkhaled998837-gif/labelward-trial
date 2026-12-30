@@ -18,10 +18,19 @@ from .store_common import (
     identity_key,
     now_iso,
     recorded_date,
+    today,
 )
 from .store_contract import StoreContract
 from .store_row_lookup import batch_row
 from .store_withdraw import withdraw_or_restore
+
+
+class OverdueChecklistRow(TypedDict):
+    batch_id: int
+    batch_name: str
+    item: str
+    owner: str
+    due_date: str
 
 
 class ChecklistDecisionRow(TypedDict):
@@ -217,6 +226,10 @@ class StoreDeliveryChecklistMixin(StoreContract):
         self._checklist_batch(batch_id)
         self._refuse_archived_batch(batch_id)
         row = self._checklist_row(batch_id, item_id)
+        if not withdraw:
+            # Restoring a missing item puts pending work back on its
+            # owner, so the same left-owner refusal as adding applies.
+            self._refuse_left_missing_owner(str(row["owner"]), str(row["state"]))
         withdraw_or_restore(
             self.db,
             items_table="delivery_checklist_items",
@@ -241,6 +254,29 @@ class StoreDeliveryChecklistMixin(StoreContract):
         self, batch_id: int, item_id: int, reason: str, actor: str
     ) -> None:
         self._checklist_withdraw(batch_id, item_id, reason, actor, False)
+
+    def overdue_checklist_items(self) -> list[OverdueChecklistRow]:
+        """Missing checklist items past their due date, oldest first.
+
+        An overdue item nobody closed stays on the morning list
+        until its outcome is recorded; nothing here expires it."""
+        return [
+            {
+                "batch_id": int(r["batch_id"]),
+                "batch_name": str(r["batch_name"]),
+                "item": str(r["item"]),
+                "owner": str(r["owner"]),
+                "due_date": str(r["due_date"]),
+            }
+            for r in self.db.execute(
+                "SELECT c.batch_id, b.name AS batch_name, c.item, "
+                "c.owner, c.due_date FROM delivery_checklist_items c "
+                "JOIN batches b ON b.id = c.batch_id "
+                "WHERE c.state = 'missing' AND c.withdrawn_at IS NULL "
+                "AND c.due_date < ? ORDER BY c.due_date, c.id",
+                (today().isoformat(),),
+            )
+        ]
 
     def delivery_checklist(self, batch_id: int) -> ChecklistReport:
         self._checklist_batch(batch_id)

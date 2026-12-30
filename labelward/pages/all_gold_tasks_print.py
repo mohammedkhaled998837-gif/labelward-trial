@@ -22,6 +22,7 @@ from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
 from ..store_gold import GoldRow
 from .common import esc
+from .gold_tasks_print import GOLD_TASK_CSV_FIELDS, gold_task_csv_cells
 from .print_style import PRINT_SIGN_FOOTER, print_head
 
 
@@ -164,15 +165,9 @@ nothing.</p>
         out = io.StringIO()
         writer = csv_writer(out)
         writer.writerow(
-            [
-                "batch",
-                "task",
-                "text",
-                "expected",
-                "status",
-                "assigned",
-                "answered",
-                "correct",
+            ["batch"]
+            + GOLD_TASK_CSV_FIELDS
+            + [
                 "median_gold_tasks_per_batch",
                 "median_all_answered_per_gold_task",
             ]
@@ -181,17 +176,8 @@ nothing.</p>
         answered_median_text = _median_all_answered_per_gold_task_text(entries)
         for name, gold in entries:
             writer.writerow(
-                [
-                    _csv_cell(name),
-                    _csv_cell(gold["external_id"]),
-                    _csv_cell(gold["text"] or ""),
-                    _csv_cell(gold["expected_label"]),
-                    _csv_cell(gold["status"]),
-                    gold["assigned"],
-                    gold["answered"],
-                    gold["correct"],
-                    median_text,
-                    answered_median_text,
-                ]
+                [_csv_cell(name)]
+                + gold_task_csv_cells(gold)
+                + [median_text, answered_median_text]
             )
         return out.getvalue()

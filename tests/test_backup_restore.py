@@ -18,7 +18,7 @@ def seed(store: Store) -> tuple[int, int]:
     result = parse_label_studio(
         content,
         LABELS,
-        annotator_map={"11": "سارة", "12": "عمر"},
+        annotator_map={"11": "Sara", "12": "Omar"},
         date_field="received_date",
     )
     batch_id: int | None
@@ -37,10 +37,10 @@ def seed(store: Store) -> tuple[int, int]:
         item["id"],
         [{"label": "negative", "bbox": None, "coord": None}],
         "A week with no reply is a complaint.",
-        "ليلى",
+        "Layla",
     )
     delivery_id = store.record_delivery(
-        batch_id, "csv", "support-final.csv", b"hello\n", 12, [], created_by="ليلى"
+        batch_id, "csv", "support-final.csv", b"hello\n", 12, [], created_by="Layla"
     )
     return batch_id, delivery_id
 
@@ -59,7 +59,7 @@ class BackupRestoreTest(unittest.TestCase):
 
     def test_backup_manifest_counts_hashes_and_restore_drill(self) -> None:
         manifest = self.store.create_backup(
-            str(self.root / "backups"), created_by="ليلى"
+            str(self.root / "backups"), created_by="Layla"
         )
         backup = pathlib.Path(manifest["backup_path"])
         manifest_path = pathlib.Path(manifest["manifest_path"])
@@ -89,7 +89,7 @@ class BackupRestoreTest(unittest.TestCase):
 
         restored_path = self.root / "restored.sqlite3"
         result = self.store.restore_backup(
-            str(backup), str(restored_path), actor="ليلى"
+            str(backup), str(restored_path), actor="Layla"
         )
         self.assertEqual(result["counts"]["items"], 12)
         restored = Store(str(restored_path))
@@ -311,7 +311,7 @@ class BackupScreenTest(unittest.TestCase):
                 folder = str(pathlib.Path(tmp) / "backups")
                 status, _, location = day.post_form(
                     "/backup",
-                    {"folder": folder, "created_by": "ليلى"},
+                    {"folder": folder, "created_by": "Layla"},
                     referer="/backup",
                 )
                 self.assertEqual(status, 303)
@@ -333,7 +333,7 @@ class BackupScreenTest(unittest.TestCase):
                     {
                         "backup_path": str(backups[0]),
                         "target_path": target,
-                        "actor": "ليلى",
+                        "actor": "Layla",
                     },
                     referer="/backup",
                 )
@@ -363,7 +363,7 @@ class BackupScreenTest(unittest.TestCase):
                         "backup_path": manifest["backup_path"],
                         "target_path": str(target),
                         "confirm_overwrite": "1",
-                        "actor": "ليلى",
+                        "actor": "Layla",
                     },
                     referer="/backup",
                 )

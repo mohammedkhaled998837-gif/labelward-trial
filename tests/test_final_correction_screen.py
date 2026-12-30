@@ -30,7 +30,7 @@ class CorrectionScreenTest(unittest.TestCase):
                     "final_label": "positive",
                     "new_fact": FACT,
                     "reason": REASON,
-                    "corrected_by": "ليلى",
+                    "corrected_by": "Layla",
                 },
                 referer=f"/item/{item_id}",
             )
@@ -49,7 +49,7 @@ class CorrectionScreenTest(unittest.TestCase):
                     "final_label": "positive",
                     "new_fact": FACT,
                     "reason": REASON,
-                    "corrected_by": "ليلى",
+                    "corrected_by": "Layla",
                 },
                 referer=f"/item/{item_id}",
             )
@@ -62,7 +62,7 @@ class CorrectionScreenTest(unittest.TestCase):
             self.assertIn("withdrawn", page.lower() + " withdrawn")
             status, _, location = http.post_form(
                 f"/final-correction/{correction['id']}/withdraw",
-                {"reason": "Fact belonged to another order.", "actor": "ليلى"},
+                {"reason": "Fact belonged to another order.", "actor": "Layla"},
                 referer=f"/item/{item_id}",
             )
             self.assertEqual(status, 303)
@@ -90,9 +90,9 @@ class DetectionCorrectionTest(unittest.TestCase):
                     item["id"],
                     [dict(a) for a in boxes],
                     "Both objects present.",
-                    "ليلى",
+                    "Layla",
                 )
-            v1 = exporters.make_delivery(store, batch, "coco", created_by="ليلى")
+            v1 = exporters.make_delivery(store, batch, "coco", created_by="Layla")
             item = store.list_items(batch)[0]
             preview = exporters.preview_final_correction(
                 store,
@@ -100,7 +100,7 @@ class DetectionCorrectionTest(unittest.TestCase):
                 [dict(boxes[0])],
                 "Higher-resolution frame shows no car.",
                 REASON,
-                "ليلى",
+                "Layla",
             )
             lines = "\n".join(preview["diff_lines"])
             self.assertIn("Final boxes `car`: 3 -> 2 (-1)", lines)
@@ -112,7 +112,7 @@ class DetectionCorrectionTest(unittest.TestCase):
                 [dict(boxes[0])],
                 "Higher-resolution frame shows no car.",
                 REASON,
-                "ليلى",
+                "Layla",
             )
             old = store.get_delivery(v1["id"])
             self.assertEqual(old["content"], v1["content"])

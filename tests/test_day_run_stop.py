@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
 FIXTURES = pathlib.Path(__file__).resolve().parent.parent / "fixtures"
 LABELS = ["positive", "negative", "neutral"]
-NAMES = {"11": "سارة (Sara)", "12": "عمر (Omar)"}
+NAMES = {"11": "Sara", "12": "Omar"}
 ADJUDICATIONS = {
     "5": ("negative", "A week with no reply is a complaint, not a neutral statement."),
     "6": ("negative", "Double charge with no refund is a complaint."),
@@ -71,7 +71,7 @@ def run_day_to_delivery(
     labelers = {entry["name"]: entry for entry in store.list_labelers()}
     omar_assignments = {
         a["external_id"]: a
-        for a in store.assignments_for_labeler(labelers["عمر (Omar)"]["id"])
+        for a in store.assignments_for_labeler(labelers["Omar"]["id"])
     }
     for external_id in ("5", "6", "7"):
         store.request_rework(
@@ -121,14 +121,14 @@ class QualityReportStopTest(unittest.TestCase):
         self.assertEqual(sorted(singles), ["11", "12"])
         self.assertEqual(singles["11"]["final_label"], "positive")
         self.assertEqual(singles["12"]["final_label"], "negative")
-        self.assertEqual(singles["11"]["labeler_name"], "سارة (Sara)")
-        self.assertEqual(singles["12"]["labeler_name"], "عمر (Omar)")
+        self.assertEqual(singles["11"]["labeler_name"], "Sara")
+        self.assertEqual(singles["12"]["labeler_name"], "Omar")
         self.assertEqual(singles["11"]["accepted_by"], "QA lead")
 
     def test_rework_answers_and_none_still_open(self) -> None:
         self.assertIn("3 sent back, 3 reworked, 0 still open", self.report)
         for external_id, label in REWORK_ANSWERS.items():
-            self.assertIn(f"Task {external_id} back to عمر (Omar)", self.report)
+            self.assertIn(f"Task {external_id} back to Omar", self.report)
             self.assertIn(f"rework answer: `{label}`", self.report)
         self.assertEqual(self.payload["rework_still_open"], 0)
         answers = {
@@ -166,11 +166,11 @@ class QualityReportStopTest(unittest.TestCase):
         )
         original = {p["name"]: p for p in self.payload["per_labeler_original"]}
         self.assertEqual(
-            original["سارة (Sara)"]["confusion"],
+            original["Sara"]["confusion"],
             [{"final": "negative", "chose": "neutral", "count": 1, "task_ids": ["8"]}],
         )
         self.assertEqual(
-            original["عمر (Omar)"]["confusion"],
+            original["Omar"]["confusion"],
             [
                 {
                     "final": "negative",
@@ -204,7 +204,7 @@ class OpenReworkReportTest(unittest.TestCase):
             labelers = {entry["name"]: entry for entry in store.list_labelers()}
             omar_assignments = {
                 a["external_id"]: a
-                for a in store.assignments_for_labeler(labelers["عمر (Omar)"]["id"])
+                for a in store.assignments_for_labeler(labelers["Omar"]["id"])
             }
             store.request_rework(omar_assignments["5"]["id"], REWORK_NOTE, "QA lead")
             report = exporters.quality_report(store, batch_id).decode("utf-8")

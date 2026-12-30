@@ -234,6 +234,9 @@ class StoreHandoverMixin(StoreContract):
             raise StoreError(
                 f"item {item['item_text']!r} is still open; nothing was saved"
             )
+        # Reopening resurrects pending work waiting on its owner,
+        # the same refusal creating or restoring it already gives.
+        self._refuse_left_receiver(str(item["owner"]), "the item owner")
         self.db.execute(
             "UPDATE handover_items SET done_by = NULL, done_at = NULL, "
             "reopened_reason = ? WHERE id = ?",
@@ -261,6 +264,20 @@ class StoreHandoverMixin(StoreContract):
             raise StoreError(
                 f"handover {row['shift_label']!r} is standing; nothing was saved"
             )
+        # Restoring resurrects pending work: an unacknowledged
+        # handover waits on its receiver, and each standing open
+        # item waits on its owner. Neither may be a labeler who
+        # has since left, the same refusal creating them gives.
+        # A fully acknowledged handover with no open items is
+        # history and restores as before.
+        if not row["acknowledged_by"]:
+            self._refuse_left_receiver(str(row["to_name"]), "who takes over")
+        for item in self.db.execute(
+            "SELECT owner FROM handover_items WHERE handover_id = ? "
+            "AND withdrawn_at IS NULL AND done_by IS NULL",
+            (handover_id,),
+        ):
+            self._refuse_left_receiver(str(item["owner"]), "the item owner")
         for other in self.db.execute(
             "SELECT shift_label, from_name, to_name FROM shift_handovers "
             "WHERE withdrawn_at IS NULL AND id != ?",
@@ -311,6 +328,8 @@ class StoreHandoverMixin(StoreContract):
             raise StoreError(
                 f"item {item['item_text']!r} is standing; nothing was saved"
             )
+        if not item["done_by"]:
+            self._refuse_left_receiver(str(item["owner"]), "the item owner")
         for other in self.db.execute(
             "SELECT item_text FROM handover_items WHERE handover_id = ? "
             "AND withdrawn_at IS NULL AND id != ?",

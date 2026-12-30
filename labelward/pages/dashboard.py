@@ -9,6 +9,7 @@ from ..median_common import median_decimal_counts
 from ..store_admin_types import EventRow
 from ..store_batches_types import BatchRow, ImportReportRow
 from ..store_common import _csv_cell
+from ..store_delivery_checklist import OverdueChecklistRow
 from .common import CSS, esc
 from .deleted_batches_print import median_deleted_batches_text
 from .import_reports_print import ImportReportsPrintPagesMixin
@@ -27,6 +28,8 @@ class DashboardStore(Protocol):
     def count_import_reports(self) -> int: ...
 
     def list_deleted_batches(self) -> list[EventRow]: ...
+
+    def overdue_checklist_items(self) -> list[OverdueChecklistRow]: ...
 
 
 class DashboardPagesMixin(ImportReportsPrintPagesMixin):
@@ -177,7 +180,26 @@ class DashboardPagesMixin(ImportReportsPrintPagesMixin):
             )
             or '<tr><td colspan="6">No imports yet.</td></tr>'
         )
+        overdue = self.store.overdue_checklist_items()
+        overdue_rows = "".join(
+            f'<tr><td><a href="/batch/{o["batch_id"]}/delivery-checklist">'
+            f"{esc(o['item'])}</a></td><td>{esc(o['batch_name'])}</td>"
+            f"<td>{esc(o['owner'])}</td><td>{esc(o['due_date'])}</td>"
+            "<td>overdue, still missing</td></tr>"
+            for o in overdue
+        )
+        overdue_block = (
+            "<h2>Overdue, still missing</h2>"
+            "<p>Delivery checklist items past their due date with no "
+            "outcome recorded yet. They stay here until done or "
+            "withdrawn is recorded.</p>"
+            "<table><tr><th>Item</th><th>Batch</th><th>Owner</th>"
+            f"<th>Due</th><th>Standing</th></tr>{overdue_rows}</table>"
+            if overdue
+            else ""
+        )
         body = f"""
+        {overdue_block}
         <p class="muted">Local screen on {esc(self.host)}:{self.port};
         database <code>{esc(self.store.path)}</code>.</p>
         <h2>Batches</h2>

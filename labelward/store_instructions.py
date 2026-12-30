@@ -10,13 +10,13 @@ from .store_common import (
     ActionDecisionRow,
     StoreError,
     action_decision_events,
+    actual_date,
     canonical_name,
     check_name_length,
     check_no_control_chars,
     entry_date,
     identity_key,
     now_iso,
-    recorded_date,
 )
 from .store_contract import StoreContract
 from .store_instructions_attach import StoreInstructionsAttachMixin
@@ -251,6 +251,9 @@ class StoreInstructionsMixin(
                 f"{version['label']} is {version['status']}; only an "
                 "upcoming version can be put in force"
             )
+        # Putting a version in force happens now and supersedes the
+        # current one at once, so its date already happened.
+        activated_on = actual_date(activated_date, "activation date") or entry_date()
         with self.db:
             self.db.execute(
                 "UPDATE instruction_versions SET status = 'superseded' "
@@ -264,7 +267,7 @@ class StoreInstructionsMixin(
                 (
                     actor,
                     now_iso(),
-                    recorded_date(activated_date, "activation date") or entry_date(),
+                    activated_on,
                     version_id,
                 ),
             )

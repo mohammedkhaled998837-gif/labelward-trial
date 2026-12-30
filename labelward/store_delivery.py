@@ -31,6 +31,7 @@ class StoreDeliveryMixin(StoreDeliveryCorrectionsMixin, StoreContract):
         check_no_control_chars(actor or "", "who clears the quality bar")
         if not self.get_batch(batch_id):
             raise StoreError(f"batch {batch_id} not found; nothing was saved")
+        self._refuse_archived_batch(batch_id)
         self._refuse_delivered_batch(batch_id, "its quality bar")
         with self.atomic("recording the delivery"):
             self.db.execute(

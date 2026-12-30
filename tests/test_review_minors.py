@@ -23,7 +23,7 @@ COLUMNS = {
     "annotator": "labeler_id",
     "date": "received_date",
 }
-NAMES = {"11": "سارة", "12": "عمر"}
+NAMES = {"11": "Sara", "12": "Omar"}
 
 
 class ReviewMinorsTest(unittest.TestCase):

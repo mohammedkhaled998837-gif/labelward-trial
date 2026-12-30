@@ -11,6 +11,7 @@ from .store_common import (
     check_text_length,
     identity_key,
     now_iso,
+    refuse_left_work,
     set_withdrawn,
 )
 from .store_contract import StoreContract
@@ -52,29 +53,14 @@ class StoreGuidelineAckMixin(StoreContract):
         happened. One dated on or before the left date is history
         and still records.
         """
-        for row in self.db.execute(
-            "SELECT name, status, left_date, left_reason FROM labelers"
-        ):
-            if identity_key(str(row["name"])) != identity_key(labeler_name):
-                continue
-            if row["status"] != "left":
-                return
-            left_date = str(row["left_date"] or "")
-            if state == "pending":
-                raise StoreError(
-                    f"{row['name']} is recorded as left "
-                    f"({left_date}: {row['left_reason']}) and takes no "
-                    "new acknowledgement work; reactivate the labeler "
-                    "first if that record is wrong; nothing was saved"
-                )
-            if ack_date is not None and left_date and ack_date > left_date:
-                raise StoreError(
-                    f"{row['name']} is recorded as left on {left_date} "
-                    f"({row['left_reason']}), so an acknowledgement "
-                    f"dated {ack_date} cannot have happened; "
-                    "nothing was saved"
-                )
-            return
+        refuse_left_work(
+            self.db,
+            labeler_name,
+            state,
+            ack_date,
+            "new acknowledgement work",
+            "an acknowledgement",
+        )
 
     def _ack_fields(
         self,

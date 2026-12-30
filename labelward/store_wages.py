@@ -127,6 +127,38 @@ class StoreWagesMixin(StoreContract):
             )
         return statement_id
 
+    def _refuse_wage_outside_employment(
+        self, statement: sqlite3.Row, labeler_id: int
+    ) -> None:
+        """Hours for a period entirely before joining or after
+        leaving cannot have been worked; a period she was there
+        for part of still records, as the missing-labelers list
+        already reads it."""
+        labeler = self.db.execute(
+            "SELECT name, joined_date, left_date, left_reason "
+            "FROM labelers WHERE id = ?",
+            (labeler_id,),
+        ).fetchone()
+        if labeler is None:
+            return
+        if labeler["left_date"] and labeler["left_date"] < statement["period_start"]:
+            raise StoreError(
+                f"{labeler['name']} left the team "
+                f"({labeler['left_date']}: {labeler['left_reason']}) "
+                f"before this statement period "
+                f"{statement['period_start']}..{statement['period_end']} "
+                "began, so no hours in it can be hers; "
+                "nothing was saved"
+            )
+        if labeler["joined_date"] and labeler["joined_date"] > statement["period_end"]:
+            raise StoreError(
+                f"{labeler['name']} joined {labeler['joined_date']}, "
+                f"after this statement period "
+                f"{statement['period_start']}..{statement['period_end']} "
+                "ended, so no hours in it can be hers; "
+                "nothing was saved"
+            )
+
     @atomic_press("adding the wage entry")
     def add_wage_entry(
         self,
@@ -148,6 +180,7 @@ class StoreWagesMixin(StoreContract):
         ).fetchone()
         if labeler is None:
             raise StoreError(f"labeler {labeler_id} does not exist; nothing was saved")
+        self._refuse_wage_outside_employment(statement, labeler_id)
         hours_dec = _decimal(hours, "hours")
         if hours_dec <= 0:
             raise StoreError(
@@ -319,6 +352,9 @@ class StoreWagesMixin(StoreContract):
                 "a reason is required to restore an entry; nothing was saved"
             )
         who = _actor(actor, "who restored the entry")
+        self._refuse_wage_outside_employment(
+            self._wage_statement_row(statement_id), int(entry["labeler_id"])
+        )
         clash = self.db.execute(
             "SELECT id FROM wage_entries WHERE statement_id = ? "
             "AND labeler_id = ? AND cancelled_at IS NULL AND id != ?",

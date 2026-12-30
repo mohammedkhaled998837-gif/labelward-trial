@@ -54,7 +54,7 @@ class DayRunTest(unittest.TestCase):
                 "image_field": "image",
                 "label_from_name": "sentiment",
                 "date_field": "received_date",
-                "annotator_map": "11=سارة (Sara)\n12=عمر (Omar)",
+                "annotator_map": "11=Sara\n12=Omar",
                 "date_order": "unambiguous",
             },
             "batch_file",
@@ -88,7 +88,7 @@ class DayRunTest(unittest.TestCase):
 
         # Step 2: assignment already arrived; filling gaps changes nothing.
         labelers = {entry["name"]: entry for entry in store.list_labelers()}
-        sara, omar = labelers["سارة (Sara)"], labelers["عمر (Omar)"]
+        sara, omar = labelers["Sara"], labelers["Omar"]
         status, _, location = day.post_form(
             f"/batch/{batch_id}/assign",
             {"labeler_id": [str(sara["id"]), str(omar["id"])], "overlap_count": "10"},
@@ -100,7 +100,7 @@ class DayRunTest(unittest.TestCase):
             urllib.parse.unquote_plus(_loc(location)),
         )
         _, batch_page = day.get(f"/batch/{batch_id}")
-        self.assertIn("سارة (Sara)", batch_page)
+        self.assertIn("Sara", batch_page)
 
         # Step 3: agreement numbers match the expected values.
         _, agreement = day.get(f"/batch/{batch_id}/disagreements")
@@ -169,7 +169,7 @@ class DayRunTest(unittest.TestCase):
             assignment_id = omar_assignments[external_id]["id"]
             _, page = day.get(f"/assignment/{assignment_id}")
             self.assertIn("Sent back by QA lead", page)
-            self.assertNotIn("سارة (Sara):", page)
+            self.assertNotIn("Sara:", page)
             status, _, location = day.post_form(
                 f"/assignment/{assignment_id}/submit",
                 {"label": label},

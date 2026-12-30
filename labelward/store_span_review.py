@@ -90,11 +90,14 @@ class StoreSpanReviewMixin(QueueStoreMixin):
                 "ORDER BY l.name",
                 (item["id"],),
             ).fetchall()
-            span_sets: list[tuple[str, list[Span]]] = []
-            for row in answers:
-                spans = _spans_of(str(row["annotations_json"]))
-                if spans:
-                    span_sets.append((str(row["name"]), spans))
+            # An answer with no spans is still an answer: one span
+            # against none is a differing set (the unmatched span
+            # span agreement counts), while no spans on every side
+            # is equal and stays out.
+            span_sets: list[tuple[str, list[Span]]] = [
+                (str(row["name"]), _spans_of(str(row["annotations_json"])))
+                for row in answers
+            ]
             if len(span_sets) < 2:
                 continue
             first = Counter(span_sets[0][1])
@@ -102,8 +105,11 @@ class StoreSpanReviewMixin(QueueStoreMixin):
                 continue
             summary = "; ".join(
                 f"{name}: "
-                + ", ".join(
-                    f"{label}[{start},{end}]" for label, start, end in sorted(spans)
+                + (
+                    ", ".join(
+                        f"{label}[{start},{end}]" for label, start, end in sorted(spans)
+                    )
+                    or "no spans"
                 )
                 for name, spans in span_sets
             )

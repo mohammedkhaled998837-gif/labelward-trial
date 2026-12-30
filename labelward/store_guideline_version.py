@@ -206,6 +206,17 @@ class StoreGuidelineVersionMixin(StoreGuidelineAckMixin, StoreContract):
             self._version_duplicate(
                 batch_id, str(row["version"]), exclude_id=version_id
             )
+            for ack in self.db.execute(
+                "SELECT labeler_name, state, ack_date "
+                "FROM guideline_version_acks WHERE version_id = ? "
+                "AND withdrawn_at IS NULL ORDER BY id",
+                (version_id,),
+            ):
+                self._refuse_left_ack(
+                    str(ack["labeler_name"]),
+                    str(ack["state"]),
+                    ack["ack_date"],
+                )
         set_withdrawn(
             self.db,
             "guideline_versions",

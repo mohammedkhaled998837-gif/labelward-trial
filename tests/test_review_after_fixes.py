@@ -18,12 +18,12 @@ class AttachInForceOnlyTest(unittest.TestCase):
     def test_superseded_and_upcoming_attach_refused(self) -> None:
         store, ctx = self.store, self.ctx
         v3 = store.add_instruction_version(
-            ctx["iset"]["id"], "Third text.", "Later change.", "ليلى"
+            ctx["iset"]["id"], "Third text.", "Later change.", "Layla"
         )
         for version, status in ((ctx["v1"], "superseded"), (v3, "upcoming")):
             batch = make_batch(store, f"Attach {status}", 2)
             with self.assertRaises(StoreError) as caught:
-                store.attach_instructions(batch, version["id"], "ليلى")
+                store.attach_instructions(batch, version["id"], "Layla")
             self.assertIn(status, str(caught.exception))
             self.assertIsNone(store.get_batch(batch)["instruction_version_id"])
 
@@ -35,7 +35,7 @@ class AttachInForceOnlyTest(unittest.TestCase):
         store.attach_instructions(
             ctx["e"],
             ctx["v2"]["id"],
-            "ليلى",
+            "Layla",
             reason="Citation was recorded wrong; work followed v2.",
         )
         report = exporters.quality_report(store, ctx["e"]).decode()
@@ -50,14 +50,14 @@ class TrainingTerminalTest(unittest.TestCase):
         self.ctx = build(self.store)
         store, ctx = self.store, self.ctx
         self.session = store.create_training_session(
-            ctx["omar"]["id"], "Omar neutral drill", "return to production", 75, "ليلى"
+            ctx["omar"]["id"], "Omar neutral drill", "return to production", 75, "Layla"
         )
         for exercise in self.session["exercises"]:
             store.answer_training_exercise(
-                exercise["id"], exercise["expected_label"], "عمر"
+                exercise["id"], exercise["expected_label"], "Omar"
             )
-        store.mark_training_attendance(self.session["id"], "ليلى")
-        self.session = store.complete_training_session(self.session["id"], "ليلى")
+        store.mark_training_attendance(self.session["id"], "Layla")
+        self.session = store.complete_training_session(self.session["id"], "Layla")
         self.assertEqual(self.session["status"], "completed")
         self.assertEqual(self.session["after_matched"], 5)
 
@@ -68,16 +68,16 @@ class TrainingTerminalTest(unittest.TestCase):
         store = self.store
         exercise = self.session["exercises"][0]
         attempts: list[Callable[[], object]] = [
-            lambda: store.withdraw_training_answer(exercise["id"], "عمر"),
+            lambda: store.withdraw_training_answer(exercise["id"], "Omar"),
             lambda: store.cancel_training_session(
-                self.session["id"], "ليلى", "changed my mind"
+                self.session["id"], "Layla", "changed my mind"
             ),
-            lambda: store.mark_training_attendance(self.session["id"], "ليلى"),
+            lambda: store.mark_training_attendance(self.session["id"], "Layla"),
             lambda: store.correct_training_bar(
-                self.session["id"], "easier", 10, "too hard", "ليلى"
+                self.session["id"], "easier", 10, "too hard", "Layla"
             ),
-            lambda: store.remove_training_exercise(exercise["id"], "ليلى", "drop it"),
-            lambda: store.answer_training_exercise(exercise["id"], "neutral", "عمر"),
+            lambda: store.remove_training_exercise(exercise["id"], "Layla", "drop it"),
+            lambda: store.answer_training_exercise(exercise["id"], "neutral", "Omar"),
         ]
         for attempt in attempts:
             with self.assertRaises(StoreError):
@@ -88,35 +88,35 @@ class TrainingTerminalTest(unittest.TestCase):
         self.assertTrue(after["bar_met"])
         # Reopen needs a reason, then changes are possible again.
         with self.assertRaises(StoreError):
-            store.reopen_training_session(self.session["id"], "ليلى")
+            store.reopen_training_session(self.session["id"], "Layla")
         reopened = store.reopen_training_session(
-            self.session["id"], "ليلى", reason="Answer recorded wrong."
+            self.session["id"], "Layla", reason="Answer recorded wrong."
         )
         self.assertEqual(reopened["status"], "open")
-        store.withdraw_training_answer(exercise["id"], "عمر")
+        store.withdraw_training_answer(exercise["id"], "Omar")
 
     def test_zero_exercise_session_cannot_complete(self) -> None:
         store, ctx = self.store, self.ctx
         session = store.create_training_session(
-            ctx["sara"]["id"], "Sara drill", "bar", 50, "ليلى"
+            ctx["sara"]["id"], "Sara drill", "bar", 50, "Layla"
         )
         for exercise in list(session["exercises"]):
-            store.remove_training_exercise(exercise["id"], "ليلى", "Not needed.")
-        store.mark_training_attendance(session["id"], "ليلى")
+            store.remove_training_exercise(exercise["id"], "Layla", "Not needed.")
+        store.mark_training_attendance(session["id"], "Layla")
         with self.assertRaises(StoreError) as caught:
-            store.complete_training_session(session["id"], "ليلى")
+            store.complete_training_session(session["id"], "Layla")
         self.assertIn("0", str(caught.exception))
 
     def test_answer_actor_checked_and_overwrite_evented(self) -> None:
         store, ctx = self.store, self.ctx
         session = store.create_training_session(
-            ctx["sara"]["id"], "Sara actor drill", "bar", 50, "ليلى"
+            ctx["sara"]["id"], "Sara actor drill", "bar", 50, "Layla"
         )
         exercise = session["exercises"][0]
         with self.assertRaises(StoreError):
-            store.answer_training_exercise(exercise["id"], "positive", "عمر")
-        store.answer_training_exercise(exercise["id"], "positive", "سارة")
-        store.answer_training_exercise(exercise["id"], "negative", "سارة")
+            store.answer_training_exercise(exercise["id"], "positive", "Omar")
+        store.answer_training_exercise(exercise["id"], "positive", "Sara")
+        store.answer_training_exercise(exercise["id"], "negative", "Sara")
         [e for e in store.list_events(ctx["e"]) if "training" in e["kind"]]
         all_events = store.db.execute(
             "SELECT kind, detail FROM events WHERE kind LIKE 'training%'"
@@ -131,21 +131,26 @@ class TrainingTerminalTest(unittest.TestCase):
 
     def test_pattern_cause_unknown_ids_named_refusal(self) -> None:
         store, ctx = self.store, self.ctx
-        category = store.add_cause_category("sarcasm missed", "ليلى")
+        category = store.add_cause_category("sarcasm missed", "Layla")
         with self.assertRaises(StoreError):
             store.set_pattern_cause(
-                999999, "neutral", "negative", ctx["v1"]["id"], category["id"], "ليلى"
+                999999, "neutral", "negative", ctx["v1"]["id"], category["id"], "Layla"
             )
         with self.assertRaises(StoreError):
             store.set_pattern_cause(
-                ctx["sara"]["id"], "neutral", "negative", 999999, category["id"], "ليلى"
+                ctx["sara"]["id"],
+                "neutral",
+                "negative",
+                999999,
+                category["id"],
+                "Layla",
             )
 
     def test_bar_zero_needs_explicit_confirmation(self) -> None:
         store, ctx = self.store, self.ctx
         with self.assertRaises(StoreError) as caught:
             store.create_training_session(
-                ctx["sara"]["id"], "Zero bar", "bar", 0, "ليلى"
+                ctx["sara"]["id"], "Zero bar", "bar", 0, "Layla"
             )
         self.assertIn("0", str(caught.exception))
         session = store.create_training_session(
@@ -153,7 +158,7 @@ class TrainingTerminalTest(unittest.TestCase):
             "Zero bar confirmed",
             "bar",
             0,
-            "ليلى",
+            "Layla",
             confirm_zero_bar=True,
         )
         self.assertEqual(session["bar_percent"], 0)
@@ -171,7 +176,7 @@ class WithdrawNonLatestCorrectionTest(unittest.TestCase):
                 ann("positive"),
                 "Refund landed.",
                 "Read the landed refund.",
-                "ليلى",
+                "Layla",
             )
             second = exporters.correct_final(
                 store,
@@ -179,7 +184,7 @@ class WithdrawNonLatestCorrectionTest(unittest.TestCase):
                 ann("negative"),
                 "Refund reversed.",
                 "Bank reversed it.",
-                "ليلى",
+                "Layla",
             )
             corrections = store.list_final_corrections(main)
             self.assertEqual(
@@ -189,7 +194,7 @@ class WithdrawNonLatestCorrectionTest(unittest.TestCase):
             month_before = store.month(*period)
             with self.assertRaises(StoreError) as caught:
                 exporters.withdraw_final_correction(
-                    store, first["id"], "Undo the first.", "ليلى"
+                    store, first["id"], "Undo the first.", "Layla"
                 )
             self.assertIn(str(second["id"]), str(caught.exception))
             versions = store.list_delivery_versions(main)
@@ -202,10 +207,10 @@ class WithdrawNonLatestCorrectionTest(unittest.TestCase):
             self.assertEqual(month_after["totals"], month_before["totals"])
             # Strict reverse order still works.
             exporters.withdraw_final_correction(
-                store, second["id"], "Undo latest first.", "ليلى"
+                store, second["id"], "Undo latest first.", "Layla"
             )
             exporters.withdraw_final_correction(
-                store, first["id"], "Then the earlier one.", "ليلى"
+                store, first["id"], "Then the earlier one.", "Layla"
             )
             versions = store.list_delivery_versions(main)
             current = [v for v in versions if v["status"] == "current"]

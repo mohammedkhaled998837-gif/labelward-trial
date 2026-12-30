@@ -128,11 +128,17 @@ class AnnualB45Test(unittest.TestCase):
                 issued_date="2020-01-01",
                 note="close",
             )
-        far = self.store.issue_period(
-            "month", "2027-07", issuer="Lead", issued_date="2999-01-01", note="close"
-        )
-        self.assertIn("2999-01-01", far["report_md"].decode("utf-8"))
-        self.assertIn("warning", far["report_md"].decode("utf-8").lower())
+        before = self.store.list_issued_periods()
+        with self.assertRaises(StoreError) as ctx:
+            self.store.issue_period(
+                "month",
+                "2027-07",
+                issuer="Lead",
+                issued_date="2999-01-01",
+                note="close",
+            )
+        self.assertIn("2999-01-01", str(ctx.exception))
+        self.assertEqual(self.store.list_issued_periods(), before)
 
     def test_hash_tamper_refused_on_serve(self) -> None:
         row = self.store.list_issued_periods()[0]

@@ -26,6 +26,8 @@ class StorePeriodsMonthTrainingMixin(StoreContract):
 
         def _training_session_open(self, session_id: int) -> TrainingSessionRow: ...
 
+        def _refuse_left_training(self, labeler_id: int, action: str) -> None: ...
+
         def _agreement(
             self,
             states: Sequence[ItemStateRow],
@@ -67,6 +69,9 @@ class StorePeriodsMonthTrainingMixin(StoreContract):
                 "write why this finished session is reopened; its "
                 "completed measurement stays in history"
             )
+        self._refuse_left_training(
+            session["labeler_id"], "takes no reopened training session"
+        )
         with self.db:
             self.db.execute(
                 "UPDATE training_sessions SET status = 'open', "

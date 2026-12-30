@@ -3,10 +3,12 @@
 Hand expectation first. January 2027 statement. Sara joined
 2026-11-01 and left mid-period 2027-01-15: she worked part of
 the period, so with no entry she is owed and must be named
-missing. Mona joined 2027-02-01, after the period: not missing.
+missing. Mona joined 2027-02-01, after the period: named with
+"joined 2027-02-01, after this period", never vanished.
 Omar left 2026-12-20, before the period: not missing. Layla joined
 2026-12-01, still here, and has no entry: named missing. So the
-missing list is exactly [Layla, Sara].
+missing list is exactly
+[Layla, Mona (joined 2027-02-01, after this period), Sara].
 """
 
 import unittest
@@ -34,7 +36,7 @@ class MissingLabelersPeriodTest(unittest.TestCase):
             )
             self.assertEqual(
                 store.wage_statement_missing_labelers(statement_id),
-                ["Layla", "Sara"],
+                ["Layla", "Mona (joined 2027-02-01, after this period)", "Sara"],
             )
         finally:
             day.close()

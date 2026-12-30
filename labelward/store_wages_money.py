@@ -54,6 +54,8 @@ class WageStatementRow(TypedDict):
     cancelled_count: int
     total_hours: str
     total_pay: str
+    copied_total: str | None
+    correction_difference: str | None
 
 
 class WageHistoryRow(TypedDict):

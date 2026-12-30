@@ -12,6 +12,7 @@ from .store_common import (
     identity_key,
     now_iso,
     recorded_date,
+    refuse_left_work,
     set_withdrawn,
 )
 from .store_contract import StoreContract
@@ -41,8 +42,28 @@ class StoreReviewSlaEntriesMixin(StoreContract):
             actor: str,
         ) -> None: ...
 
-    @staticmethod
+    def _refuse_left_packet_reviewer(
+        self, reviewer: str, state: str, reviewed_date: str | None
+    ) -> None:
+        """New review work cannot wait on a reviewer who left.
+
+        A pending packet naming a registered labeler recorded as
+        left would wait on someone who no longer works here, and a
+        review dated after she left cannot have happened. One dated
+        on or before the left date is history and still records, and
+        an unregistered reviewer is not refused.
+        """
+        refuse_left_work(
+            self.db,
+            reviewer,
+            state,
+            reviewed_date,
+            "new review work",
+            "a review",
+        )
+
     def _entry_fields(
+        self,
         reference: str,
         ready_date: str,
         state: str,
@@ -88,6 +109,7 @@ class StoreReviewSlaEntriesMixin(StoreContract):
             raise StoreError(
                 "a packet cannot be reviewed before its ready date; nothing was saved"
             )
+        self._refuse_left_packet_reviewer(reviewer, state, reviewed)
         return (
             reference,
             ready,
@@ -202,6 +224,11 @@ class StoreReviewSlaEntriesMixin(StoreContract):
                     "this review packet is not withdrawn; nothing was changed"
                 )
             self._entry_duplicate(batch_id, str(row["reference"]), exclude_id=entry_id)
+            self._refuse_left_packet_reviewer(
+                str(row["reviewer"]),
+                str(row["state"]),
+                str(row["reviewed_date"]) if row["reviewed_date"] else None,
+            )
         set_withdrawn(
             self.db,
             "review_sla_entries",

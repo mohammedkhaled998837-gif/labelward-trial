@@ -10,12 +10,27 @@ import calendar
 import hashlib
 import json
 import unittest
+from datetime import date
 from typing import TypedDict
+from unittest import mock
 
-from labelward import exporters
+from labelward import exporters, store_common
 from labelward.importers import parse_csv
 from labelward.store import Store
 from labelward.store_common import StoreError
+
+# This file speaks about December 2026, so today is pinned inside
+# the file to 2026-12-29 (the suite pin is 2030-01-01); no
+# expected number changes.
+_pin = mock.patch.object(store_common, "today", lambda: date(2026, 12, 29))
+
+
+def setUpModule() -> None:
+    _pin.start()
+
+
+def tearDownModule() -> None:
+    _pin.stop()
 
 
 class Annotation(TypedDict):
@@ -37,7 +52,7 @@ class DeliveryRow(TypedDict):
 
 
 LABELS = ["positive", "negative", "neutral"]
-SARA, OMAR = "سارة", "عمر"
+SARA, OMAR = "Sara", "Omar"
 FACT = "Customer confirmed the refund landed on 2026-12-28."
 REASON = "Old adjudication read the promise, not the landed refund."
 
@@ -47,7 +62,7 @@ def ann(label: str) -> list[Annotation]:
 
 
 def make_batch(store: Store, name: str, count: int) -> int:
-    lines = ["id,text"] + [f"{i},رسالة {i}" for i in range(1, count + 1)]
+    lines = ["id,text"] + [f"{i},message {i}" for i in range(1, count + 1)]
     result = parse_csv("\n".join(lines) + "\n", LABELS)
     assert not result["errors"], result["errors"]
     batch_id, _ = store.create_batch_from_import(
@@ -97,10 +112,10 @@ def build_main(
     )
     by_id = items(store, main)
     store.adjudicate(
-        by_id["3"]["id"], ann("negative"), "Promise sounded empty.", "ليلى"
+        by_id["3"]["id"], ann("negative"), "Promise sounded empty.", "Layla"
     )
     store.adjudicate(
-        by_id["4"]["id"], ann("negative"), "Complaint, no resolution.", "ليلى"
+        by_id["4"]["id"], ann("negative"), "Complaint, no resolution.", "Layla"
     )
     companion = make_batch(store, "Correction companion", 2)
     store.assign_batch(companion, [sara["id"], omar["id"]], 2)
@@ -114,10 +129,10 @@ def build_main(
             ("2", OMAR): "negative",
         },
     )
-    exporters.make_delivery(store, companion, "csv", created_by="ليلى")
+    exporters.make_delivery(store, companion, "csv", created_by="Layla")
     deliveries = {}
     for fmt in ("label_studio", "csv", "report", "report_json"):
-        deliveries[fmt] = exporters.make_delivery(store, main, fmt, created_by="ليلى")
+        deliveries[fmt] = exporters.make_delivery(store, main, fmt, created_by="Layla")
     return main, companion, by_id, deliveries
 
 
@@ -164,7 +179,7 @@ class FinalCorrectionTest(unittest.TestCase):
     def test_preview_names_diff_and_changes_nothing(self) -> None:
         before = hashes(self.store, self.main)
         preview = exporters.preview_final_correction(
-            self.store, self.by_id["3"]["id"], ann("positive"), FACT, REASON, "ليلى"
+            self.store, self.by_id["3"]["id"], ann("positive"), FACT, REASON, "Layla"
         )
         self.assertEqual(preview["affected_batches"], ["Correction main"])
         self.assertEqual(
@@ -196,10 +211,10 @@ class FinalCorrectionTest(unittest.TestCase):
     def test_blank_or_same_correction_refused_hash_proof(self) -> None:
         before = hashes(self.store, self.main)
         for fact, reason, by, label in (
-            ("", REASON, "ليلى", "positive"),
-            (FACT, "  ", "ليلى", "positive"),
+            ("", REASON, "Layla", "positive"),
+            (FACT, "  ", "Layla", "positive"),
             (FACT, REASON, "", "positive"),
-            (FACT, REASON, "ليلى", "negative"),
+            (FACT, REASON, "Layla", "negative"),
         ):
             with self.assertRaises(StoreError):
                 exporters.correct_final(
@@ -212,11 +227,11 @@ class FinalCorrectionTest(unittest.TestCase):
         before = hashes(self.store, self.main)
         with self.assertRaises(StoreError) as caught:
             self.store.adjudicate(
-                self.by_id["3"]["id"], ann("positive"), "Quiet change.", "ليلى"
+                self.by_id["3"]["id"], ann("positive"), "Quiet change.", "Layla"
             )
         self.assertIn("correction", str(caught.exception).lower())
         with self.assertRaises(StoreError):
-            self.store.undo_adjudication(self.by_id["3"]["id"], "ليلى")
+            self.store.undo_adjudication(self.by_id["3"]["id"], "Layla")
         self.assertEqual(hashes(self.store, self.main), before)
         self.assertEqual(
             self.store.item_state(self.by_id["3"]["id"])["final"]["label"], "negative"
@@ -227,12 +242,12 @@ class FinalCorrectionTest(unittest.TestCase):
             fmt: (d["id"], d["content"], d["sha256"]) for fmt, d in self.v1.items()
         }
         correction = exporters.correct_final(
-            self.store, self.by_id["3"]["id"], ann("positive"), FACT, REASON, "ليلى"
+            self.store, self.by_id["3"]["id"], ann("positive"), FACT, REASON, "Layla"
         )
         self.assertEqual(correction["previous_label"], "negative")
         self.assertEqual(correction["previous_provenance"], "adjudicated")
         self.assertEqual(correction["previous_reason"], "Promise sounded empty.")
-        self.assertEqual(correction["previous_by"], "ليلى")
+        self.assertEqual(correction["previous_by"], "Layla")
         self.assertEqual(correction["previous_version_no"], 1)
         self.assertEqual(correction["version_no"], 2)
         self.assertEqual(correction["new_fact"], FACT)
@@ -279,7 +294,7 @@ class FinalCorrectionTest(unittest.TestCase):
 
     def test_month_shows_then_now_delta_never_restates(self) -> None:
         exporters.correct_final(
-            self.store, self.by_id["3"]["id"], ann("positive"), FACT, REASON, "ليلى"
+            self.store, self.by_id["3"]["id"], ann("positive"), FACT, REASON, "Layla"
         )
         month = self.store.month(*self.period)
         self.assertEqual(
@@ -312,17 +327,17 @@ class FinalCorrectionTest(unittest.TestCase):
 
     def test_withdraw_restores_prior_current_version(self) -> None:
         correction = exporters.correct_final(
-            self.store, self.by_id["3"]["id"], ann("positive"), FACT, REASON, "ليلى"
+            self.store, self.by_id["3"]["id"], ann("positive"), FACT, REASON, "Layla"
         )
         with self.assertRaises(StoreError):
             exporters.withdraw_final_correction(
-                self.store, correction["id"], "", "ليلى"
+                self.store, correction["id"], "", "Layla"
             )
         withdrawn = exporters.withdraw_final_correction(
             self.store,
             correction["id"],
             "Refund confirmation was for another order.",
-            "ليلى",
+            "Layla",
         )
         self.assertEqual(withdrawn["status"], "withdrawn")
         self.assertEqual(
@@ -360,15 +375,15 @@ class SingleAndAgreedCorrectionTest(unittest.TestCase):
         self.store.assign_batch(batch, [self.sara["id"]], 0)
         submit(self.store, batch, {("1", SARA): "positive"})
         item = items(self.store, batch)["1"]
-        self.store.accept_single(item["id"], "ليلى", "Checked alone.")
-        exporters.make_delivery(self.store, batch, "csv", created_by="ليلى")
+        self.store.accept_single(item["id"], "Layla", "Checked alone.")
+        exporters.make_delivery(self.store, batch, "csv", created_by="Layla")
         preview = exporters.preview_final_correction(
             self.store,
             item["id"],
             ann("negative"),
             "Customer cancelled after delivery.",
             REASON,
-            "ليلى",
+            "Layla",
         )
         lines = "\n".join(preview["diff_lines"])
         self.assertIn(
@@ -381,7 +396,7 @@ class SingleAndAgreedCorrectionTest(unittest.TestCase):
             ann("negative"),
             "Customer cancelled after delivery.",
             REASON,
-            "ليلى",
+            "Layla",
         )
         self.assertEqual(correction["previous_provenance"], "single-labeled")
         quality = self.store.quality(batch)
@@ -395,7 +410,7 @@ class SingleAndAgreedCorrectionTest(unittest.TestCase):
         }
         self.assertTrue({"csv", "report", "report_json"} <= v1_formats)
         exporters.withdraw_final_correction(
-            self.store, correction["id"], "Cancellation was reversed.", "ليلى"
+            self.store, correction["id"], "Cancellation was reversed.", "Layla"
         )
         state = self.store.item_state(item["id"])
         self.assertEqual(state["final"]["provenance"], "single-labeled")
@@ -414,7 +429,7 @@ class SingleAndAgreedCorrectionTest(unittest.TestCase):
                 ("2", OMAR): "negative",
             },
         )
-        exporters.make_delivery(self.store, batch, "report", created_by="ليلى")
+        exporters.make_delivery(self.store, batch, "report", created_by="Layla")
         item = items(self.store, batch)["1"]
         preview = exporters.preview_final_correction(
             self.store,
@@ -422,7 +437,7 @@ class SingleAndAgreedCorrectionTest(unittest.TestCase):
             ann("negative"),
             "Source record was corrected by the owner.",
             REASON,
-            "ليلى",
+            "Layla",
         )
         lines = "\n".join(preview["diff_lines"])
         self.assertIn(
@@ -437,7 +452,7 @@ class SingleAndAgreedCorrectionTest(unittest.TestCase):
             ann("negative"),
             "Source record was corrected by the owner.",
             REASON,
-            "ليلى",
+            "Layla",
         )
         quality = self.store.quality(batch)
         self.assertEqual(quality["final_counts"], {"agreed": 1, "adjudicated": 1})

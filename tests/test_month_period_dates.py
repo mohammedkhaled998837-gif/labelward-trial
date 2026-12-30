@@ -17,7 +17,7 @@ LABELS = ["positive", "negative"]
 class MonthPeriodDatesTest(unittest.TestCase):
     def setUp(self) -> None:
         self.store = Store(":memory:")
-        result = parse_csv("id,text\n1,أ\n2,ب\n3,ج\n", LABELS)
+        result = parse_csv("id,text\n1,a\n2,b\n3,c\n", LABELS)
         assert not result["errors"], result["errors"]
         self.store.create_batch_from_import(
             "July batch",

@@ -69,9 +69,9 @@ class IssuedNote340Test(unittest.TestCase):
         with self.assertRaises(StoreError) as ctx:
             self.store.issue_period(
                 "month",
-                "2034-03",
+                "2029-12",
                 issuer="Lead340",
-                issued_date="2034-04-01",
+                issued_date="2029-12-31",
                 note="n" * 100334,
             )
         self.assertIn("100334", str(ctx.exception))
@@ -81,9 +81,9 @@ class IssuedNote340Test(unittest.TestCase):
     def test_note_at_limit_issues(self) -> None:
         report = self.store.issue_period(
             "month",
-            "2034-03",
+            "2029-12",
             issuer="Lead340",
-            issued_date="2034-04-01",
+            issued_date="2029-12-31",
             note="n" * 50000,
         )
         self.assertEqual(len(report["note"]), 50000)

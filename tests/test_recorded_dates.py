@@ -18,7 +18,7 @@ def make_batch(
     store: Store,
     name: str,
     recorded_date: str | None = None,
-    rows: tuple[str, ...] = ("1,أ", "2,ب"),
+    rows: tuple[str, ...] = ("1,a", "2,b"),
 ) -> int:
     result = parse_csv("id,text\n" + "\n".join(rows) + "\n", LABELS)
     assert not result["errors"], result["errors"]
@@ -50,9 +50,9 @@ class RecordedDatesTest(unittest.TestCase):
         self.assertEqual(self.store.list_batches(), [])
 
     def test_join_leave_activation_dates_recorded(self) -> None:
-        layla, _ = self.store.add_labeler("ليلى", joined_date="2027-02-03")
+        layla, _ = self.store.add_labeler("Layla", joined_date="2027-02-03")
         self.assertEqual(layla["joined_date"], "2027-02-03")
-        omar, _ = self.store.add_labeler("عمر", joined_date="2027-01-05")
+        omar, _ = self.store.add_labeler("Omar", joined_date="2027-01-05")
         left = self.store.mark_labeler_left(
             omar["id"], "left the team", "lead", left_date="2027-02-10"
         )
@@ -67,9 +67,9 @@ class RecordedDatesTest(unittest.TestCase):
         self.assertEqual(active["activated_date"], "2027-02-11")
 
     def test_reassignment_cites_in_force_version_and_report_names_both(self) -> None:
-        sara, _ = self.store.add_labeler("سارة")
-        omar, _ = self.store.add_labeler("عمر")
-        layla, _ = self.store.add_labeler("ليلى")
+        sara, _ = self.store.add_labeler("Sara")
+        omar, _ = self.store.add_labeler("Omar")
+        layla, _ = self.store.add_labeler("Layla")
         iset = self.store.create_instruction_set("sentiment", LABELS, "v1 text", "lead")
         v1 = iset["versions"][0] if "versions" in iset else None
         if v1 is None:
@@ -100,7 +100,7 @@ class RecordedDatesTest(unittest.TestCase):
         self.assertEqual(cited, {1, 2})
 
     def test_first_attach_cites_imported_answers(self) -> None:
-        result = parse_csv("id,text,label,annotator\n1,أ,positive,سارة\n", LABELS)
+        result = parse_csv("id,text,label,annotator\n1,a,positive,Sara\n", LABELS)
         batch_id, _ = self.store.create_batch_from_import(
             "Q-A", "classification", LABELS, "csv", result, recorded_date="2027-01-10"
         )
@@ -117,10 +117,10 @@ class RecordedDatesTest(unittest.TestCase):
         self.assertEqual(versions, {v1["id"]})
 
     def test_delivery_training_correction_dates(self) -> None:
-        sara, _ = self.store.add_labeler("سارة")
-        omar, _ = self.store.add_labeler("عمر")
+        sara, _ = self.store.add_labeler("Sara")
+        omar, _ = self.store.add_labeler("Omar")
         batch_id = make_batch(
-            self.store, "Q-A", recorded_date="2027-01-10", rows=("1,أ",)
+            self.store, "Q-A", recorded_date="2027-01-10", rows=("1,a",)
         )
         self.store.assign_batch(batch_id, [sara["id"], omar["id"]], 1)
         for labeler, label in ((sara, "positive"), (omar, "negative")):

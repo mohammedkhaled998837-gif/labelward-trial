@@ -6,7 +6,7 @@ from labelward.store import Store, StoreError
 
 FIXTURES = pathlib.Path(__file__).resolve().parent.parent / "fixtures"
 LABELS = ["positive", "negative", "neutral"]
-NAMES = {"11": "سارة", "12": "عمر"}
+NAMES = {"11": "Sara", "12": "Omar"}
 
 ADJUDICATIONS = {
     "5": ("negative", "A week with no reply is a complaint, not a neutral statement."),
@@ -60,11 +60,11 @@ class HandCalculationTest(unittest.TestCase):
                 items[external_id]["id"],
                 [{"label": label, "bbox": None, "coord": None}],
                 reason,
-                "ليلى",
+                "Layla",
             )
         quality = self.store.quality(self.batch_id)
         profiles = {p["name"]: p for p in quality["per_labeler"]}
-        sara, omar = profiles["سارة"], profiles["عمر"]
+        sara, omar = profiles["Sara"], profiles["Omar"]
         self.assertEqual((sara["matched_final"], sara["compared_with_final"]), (9, 10))
         self.assertEqual((omar["matched_final"], omar["compared_with_final"]), (7, 10))
         self.assertEqual(
@@ -107,12 +107,12 @@ class HandCalculationTest(unittest.TestCase):
                 items[4]["id"],
                 [{"label": "negative", "bbox": None, "coord": None}],
                 "  ",
-                "ليلى",
+                "Layla",
             )
 
     def test_accept_single_labeled_tasks_explicitly(self) -> None:
         accepted = self.store.accept_all_singles(
-            self.batch_id, "ليلى", "Single-labeled tail accepted for delivery."
+            self.batch_id, "Layla", "Single-labeled tail accepted for delivery."
         )
         self.assertEqual(accepted, ["11", "12"])
         quality = self.store.quality(self.batch_id)
@@ -141,8 +141,8 @@ class AssignmentAndReworkTest(unittest.TestCase):
         self.batch_id, _ = self.store.create_batch_from_import(
             "CSV batch", "classification", LABELS, "csv", result
         )
-        self.sara, _ = self.store.add_labeler("سارة")
-        self.omar, _ = self.store.add_labeler("عمر")
+        self.sara, _ = self.store.add_labeler("Sara")
+        self.omar, _ = self.store.add_labeler("Omar")
 
     def tearDown(self) -> None:
         self.store.close()
@@ -189,9 +189,9 @@ class AssignmentAndReworkTest(unittest.TestCase):
             assignment["id"], [{"label": "neutral", "bbox": None, "coord": None}]
         )
         with self.assertRaises(StoreError):
-            self.store.request_rework(assignment["id"], "", "ليلى")
+            self.store.request_rework(assignment["id"], "", "Layla")
         self.store.request_rework(
-            assignment["id"], "Complaints are negative, not neutral.", "ليلى"
+            assignment["id"], "Complaints are negative, not neutral.", "Layla"
         )
         detail = self.store.get_assignment(assignment["id"])
         self.assertEqual(detail["status"], "rework")
@@ -218,25 +218,25 @@ class QualityBarTest(unittest.TestCase):
         store = Store(":memory:")
         batch_id, _ = import_clean(store)
         with self.assertRaises(StoreError):
-            store.send_back_below_bar(batch_id, "fix it", "ليلى")
+            store.send_back_below_bar(batch_id, "fix it", "Layla")
         items = {i["external_id"]: i for i in store.list_items(batch_id)}
         for external_id, (label, reason) in ADJUDICATIONS.items():
             store.adjudicate(
                 items[external_id]["id"],
                 [{"label": label, "bbox": None, "coord": None}],
                 reason,
-                "ليلى",
+                "Layla",
             )
-        store.set_quality_bar(batch_id, 80, "ليلى")
+        store.set_quality_bar(batch_id, 80, "Layla")
         sent = store.send_back_below_bar(
             batch_id,
             "Neutral is not a complaint; re-read the guidelines.",
-            "ليلى",
+            "Layla",
         )
         # Omar matched 7/10 = 70% < 80%: his 3 wrong tasks go back.
         # Sara matched 9/10 = 90%: nothing of hers goes back.
         self.assertEqual(sorted(s["external_id"] for s in sent), ["5", "6", "7"])
-        self.assertTrue(all(s["labeler"] == "عمر" for s in sent))
+        self.assertTrue(all(s["labeler"] == "Omar" for s in sent))
         store.close()
 
 
@@ -244,7 +244,7 @@ class CocoStoreTest(unittest.TestCase):
     def test_coco_batch_is_detection_with_category_labels(self) -> None:
         store = Store(":memory:")
         content = (FIXTURES / "clean/coco.json").read_text(encoding="utf-8")
-        result = parse_coco(content, existing_annotator="سارة")
+        result = parse_coco(content, existing_annotator="Sara")
         batch_id, _ = store.create_batch_from_import(
             "Street scenes",
             "detection",

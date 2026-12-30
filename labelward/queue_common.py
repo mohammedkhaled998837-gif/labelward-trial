@@ -362,7 +362,9 @@ def queue_withdraw(
     actor: str,
     withdraw: bool,
 ) -> None:
-    """Reason/actor first; restoring re-checks the duplicate."""
+    """Reason/actor first; restoring re-checks the duplicate and,
+    for an open entry, that its person has not since left -- a
+    done entry is history and restores as before."""
     reason, actor = canonical_name(reason), canonical_name(actor)
     if not reason or not actor:
         raise StoreError("this needs a reason and who did it; nothing was changed")
@@ -375,6 +377,8 @@ def queue_withdraw(
             raise StoreError(
                 f"this {kind.entry_label} is not withdrawn; nothing was changed"
             )
+        if row["state"] == "open":
+            _refuse_left_person(db, kind, str(row[kind.person_column]))
         _duplicate(
             db,
             kind,

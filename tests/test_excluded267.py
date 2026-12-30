@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 FIXTURES = pathlib.Path(__file__).resolve().parent.parent / "fixtures"
 LABELS = ["positive", "negative", "neutral"]
-NAMES = {"11": "سارة", "12": "عمر"}
+NAMES = {"11": "Sara", "12": "Omar"}
 
 
 def ann(label: str) -> list[Annotation]:

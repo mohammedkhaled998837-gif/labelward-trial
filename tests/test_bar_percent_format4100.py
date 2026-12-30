@@ -25,10 +25,10 @@ class BarPercentFormat4100Test(unittest.TestCase):
 
     def setUp(self) -> None:
         self.store = Store(":memory:")
-        sara, _ = self.store.add_labeler("سارة")
-        omar, _ = self.store.add_labeler("عمر")
+        sara, _ = self.store.add_labeler("Sara")
+        omar, _ = self.store.add_labeler("Omar")
         self.omar_id = omar["id"]
-        result = parse_csv("id,text\n1,رسالة أولى\n2,رسالة ثانية\n", LABELS)
+        result = parse_csv("id,text\n1,first message\n2,second message\n", LABELS)
         assert not result["errors"]
         batch_id, _ = self.store.create_batch_from_import(
             "Training batch", "classification", LABELS, "csv", result
@@ -37,10 +37,10 @@ class BarPercentFormat4100Test(unittest.TestCase):
         self.batch_id = batch_id
         self.store.assign_batch(batch_id, [sara["id"], omar["id"]], 2)
         answers = {
-            ("1", "سارة"): "positive",
-            ("1", "عمر"): "negative",
-            ("2", "سارة"): "negative",
-            ("2", "عمر"): "positive",
+            ("1", "Sara"): "positive",
+            ("1", "Omar"): "negative",
+            ("2", "Sara"): "negative",
+            ("2", "Omar"): "positive",
         }
         for labeler in self.store.list_labelers():
             for assignment in self.store.assignments_for_labeler(labeler["id"]):
@@ -62,7 +62,7 @@ class BarPercentFormat4100Test(unittest.TestCase):
                 item["id"],
                 [{"label": "negative", "bbox": None, "coord": None}],
                 "closing sentence decides",
-                "ليلى",
+                "Layla",
             )
 
     def tearDown(self) -> None:
@@ -78,10 +78,10 @@ class BarPercentFormat4100Test(unittest.TestCase):
     def test_whole_number_bar_keeps_two_decimals_in_events(self) -> None:
         session = self.store.create_training_session(
             self.omar_id,
-            "تدريب عمر",
-            "حد العودة",
+            "Omar training",
+            "return bar",
             "75",
-            "ليلى",
+            "Layla",
             batch_id=self.batch_id,
         )
         created = self._detail("training-created")
@@ -89,7 +89,7 @@ class BarPercentFormat4100Test(unittest.TestCase):
         self.assertIsNone(re.search(r"(?<![\d.])75%", created), created)
 
         self.store.correct_training_bar(
-            session["id"], "حد العودة", "80", "سبب نظيف", "ليلى"
+            session["id"], "return bar", "80", "clean reason", "Layla"
         )
         corrected = self._detail("training-bar-corrected")
         self.assertIn("75.00%", corrected)
@@ -101,10 +101,10 @@ class BarPercentFormat4100Test(unittest.TestCase):
         assert current is not None
         for exercise in current["exercises"]:
             self.store.answer_training_exercise(
-                exercise["id"], exercise["expected_label"], "عمر"
+                exercise["id"], exercise["expected_label"], "Omar"
             )
-        self.store.mark_training_attendance(session["id"], "ليلى")
-        self.store.complete_training_session(session["id"], "ليلى")
+        self.store.mark_training_attendance(session["id"], "Layla")
+        self.store.complete_training_session(session["id"], "Layla")
         completed = self._detail("training-completed")
         self.assertIn("80.00%", completed)
         self.assertIsNone(re.search(r"(?<![\d.])80%", completed), completed)

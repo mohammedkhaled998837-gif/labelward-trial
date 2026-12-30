@@ -17,7 +17,7 @@ from labelward.store import Store, StoreError
 
 FIXTURES = pathlib.Path(__file__).resolve().parent.parent / "fixtures"
 LABELS = ["positive", "negative", "neutral"]
-NAMES = {"11": "سارة (Sara)", "12": "عمر (Omar)"}
+NAMES = {"11": "Sara", "12": "Omar"}
 
 
 def import_edge(
@@ -108,8 +108,8 @@ class EdgeFixturesTest(unittest.TestCase):
         quality = self.store.quality(batch_id)
         self.assertEqual(quality["raw_compared"], 0)
         self.assertEqual(quality["no_final_counts"], {"no labels yet": 3})
-        sara, _ = self.store.add_labeler("سارة (Sara)")
-        omar, _ = self.store.add_labeler("عمر (Omar)")
+        sara, _ = self.store.add_labeler("Sara")
+        omar, _ = self.store.add_labeler("Omar")
         outcome = self.store.assign_batch(batch_id, [sara["id"], omar["id"]], 1)
         self.assertEqual(outcome["created"], 4)  # 3 primary + 1 overlap
         for assignment in self.store.assignments_for_labeler(sara["id"]):
@@ -145,7 +145,7 @@ class UndoCorrectTest(unittest.TestCase):
                 "annotator": "labeler_id",
                 "date": "received_date",
             },
-            annotator_map={"11": "سارة", "12": "عمر"},
+            annotator_map={"11": "Sara", "12": "Omar"},
         )
         self.result = result
         batch_id, _ = self.store.create_batch_from_import(
@@ -159,8 +159,8 @@ class UndoCorrectTest(unittest.TestCase):
         if batch_id is None:
             raise AssertionError("CSV import created no batch")
         self.batch_id = batch_id
-        self.sara, _ = self.store.add_labeler("سارة")
-        self.omar, _ = self.store.add_labeler("عمر")
+        self.sara, _ = self.store.add_labeler("Sara")
+        self.omar, _ = self.store.add_labeler("Omar")
 
     def tearDown(self) -> None:
         self.store.close()
@@ -183,10 +183,10 @@ class UndoCorrectTest(unittest.TestCase):
     def test_names_corrected(self) -> None:
         self.store.rename_batch(self.batch_id, "December CSV")
         self.assertEqual(self.store.get_batch(self.batch_id)["name"], "December CSV")
-        self.store.rename_labeler(self.sara["id"], "سارة (Sara)")
-        self.assertEqual(self.store.get_labeler(self.sara["id"])["name"], "سارة (Sara)")
+        self.store.rename_labeler(self.sara["id"], "Sara Ali")
+        self.assertEqual(self.store.get_labeler(self.sara["id"])["name"], "Sara Ali")
         with self.assertRaises(StoreError):
-            self.store.rename_labeler(self.omar["id"], "سارة (Sara)")
+            self.store.rename_labeler(self.omar["id"], "Sara Ali")
 
     def test_assignment_changed_and_label_corrected(self) -> None:
         self.store.assign_batch(self.batch_id, [self.sara["id"], self.omar["id"]], 0)

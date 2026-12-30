@@ -13,10 +13,13 @@ shape).
 import sqlite3
 import unittest
 
+from labelward.importers import parse_csv
 from labelward.store import Store, StoreError
 from labelward.store_row_lookup import batch_row
 
-# (private wrapper name, label in its refusal) for the ten members.
+# (private wrapper name, label in its refusal) for the eight
+# members that keep a wrapper. The two queue members share
+# QueueStoreMixin._queue_checked_row instead (QUEUE_MEMBERS).
 MEMBERS = [
     ("_calibration_row", "calibration entry"),
     ("_feedback_row", "feedback item"),
@@ -26,8 +29,19 @@ MEMBERS = [
     ("_gate_row", "quality gate"),
     ("_target_row", "review target"),
     ("_entry_row", "review packet"),
-    ("_rework_row", "rework queue entry"),
-    ("_span_review_row", "span review entry"),
+]
+
+# (entry-lookup SQL verbatim from the queue module, label) for
+# the two queues, tried through the shared _queue_checked_row.
+QUEUE_MEMBERS = [
+    (
+        "SELECT * FROM rework_queue_items WHERE id = ? AND batch_id = ?",
+        "rework queue entry",
+    ),
+    (
+        "SELECT * FROM span_review_items WHERE id = ? AND batch_id = ?",
+        "span review entry",
+    ),
 ]
 
 
@@ -42,6 +56,21 @@ class BatchRowLookupTest(unittest.TestCase):
                 lookup = getattr(self.store, name)
                 with self.assertRaises(StoreError) as caught:
                     lookup(1, 999999)
+                self.assertEqual(
+                    str(caught.exception),
+                    f"{label} 999999 not found in this batch; nothing was changed",
+                )
+
+    def test_queue_members_shared_lookup_message_byte_exact(self) -> None:
+        result = parse_csv("id,text\n1,one\n", ["positive", "negative"])
+        assert not result["errors"], result["errors"]
+        batch_id, _ = self.store.create_batch_from_import(
+            "queues", "classification", ["positive", "negative"], "csv", result
+        )
+        for sql, label in QUEUE_MEMBERS:
+            with self.subTest(member=label):
+                with self.assertRaises(StoreError) as caught:
+                    self.store._queue_checked_row(sql, label, int(batch_id), 999999)
                 self.assertEqual(
                     str(caught.exception),
                     f"{label} 999999 not found in this batch; nothing was changed",

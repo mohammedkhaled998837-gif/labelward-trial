@@ -354,6 +354,46 @@ class StoreError(ValueError):
     pass
 
 
+def refuse_left_work(
+    db: sqlite3.Connection,
+    person: str,
+    state: str,
+    work_date: str | None,
+    new_work: str,
+    dated_work: str,
+) -> None:
+    """New work cannot wait on a registered labeler who left.
+
+    A pending item naming a labeler recorded as left would wait on
+    someone who no longer works here, and work dated after she left
+    cannot have happened. Work dated on or before the left date is
+    history and still records, and an unregistered person is not
+    refused. ``new_work`` and ``dated_work`` are the caller's own
+    words for the work, as in "new review work" and "a review".
+    """
+    for row in db.execute("SELECT name, status, left_date, left_reason FROM labelers"):
+        if identity_key(str(row["name"])) != identity_key(person):
+            continue
+        if row["status"] != "left":
+            return
+        left_date = str(row["left_date"] or "")
+        if state == "pending":
+            raise StoreError(
+                f"{row['name']} is recorded as left "
+                f"({left_date}: {row['left_reason']}) and takes no "
+                f"{new_work}; reactivate the labeler "
+                "first if that record is wrong; nothing was saved"
+            )
+        if work_date is not None and left_date and work_date > left_date:
+            raise StoreError(
+                f"{row['name']} is recorded as left on {left_date} "
+                f"({row['left_reason']}), so {dated_work} "
+                f"dated {work_date} cannot have happened; "
+                "nothing was saved"
+            )
+        return
+
+
 _P = ParamSpec("_P")
 _R = TypeVar("_R")
 

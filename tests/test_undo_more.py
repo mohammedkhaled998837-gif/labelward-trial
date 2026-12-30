@@ -9,7 +9,7 @@ from labelward.store import Store, StoreError
 
 FIXTURES = pathlib.Path(__file__).resolve().parent.parent / "fixtures"
 LABELS = ["positive", "negative", "neutral"]
-NAMES = {"11": "سارة (Sara)", "12": "عمر (Omar)"}
+NAMES = {"11": "Sara", "12": "Omar"}
 
 
 class UndoMoreTest(unittest.TestCase):
@@ -39,8 +39,8 @@ class UndoMoreTest(unittest.TestCase):
         self.batch_id = batch_id
         self.items = {i["external_id"]: i for i in self.store.list_items(self.batch_id)}
         labelers = {entry["name"]: entry for entry in self.store.list_labelers()}
-        self.sara = labelers["سارة (Sara)"]
-        self.omar = labelers["عمر (Omar)"]
+        self.sara = labelers["Sara"]
+        self.omar = labelers["Omar"]
 
     def tearDown(self) -> None:
         self.store.close()
@@ -70,13 +70,13 @@ class UndoMoreTest(unittest.TestCase):
     def test_swap_names_and_back_counts_unchanged(self) -> None:
         store = self.store
         store.swap_labeler_names(self.sara["id"], self.omar["id"], "QA lead")
-        self.assertEqual(store.get_labeler(self.sara["id"])["name"], "عمر (Omar)")
+        self.assertEqual(store.get_labeler(self.sara["id"])["name"], "Omar")
         store.swap_labeler_names(self.sara["id"], self.omar["id"], "QA lead")
-        self.assertEqual(store.get_labeler(self.sara["id"])["name"], "سارة (Sara)")
+        self.assertEqual(store.get_labeler(self.sara["id"])["name"], "Sara")
         quality = store.quality(self.batch_id)
         profiles = {p["name"]: p for p in quality["per_labeler"]}
-        self.assertEqual(profiles["سارة (Sara)"]["submitted"], 11)
-        self.assertEqual(profiles["سارة (Sara)"]["cancelled"], 1)
+        self.assertEqual(profiles["Sara"]["submitted"], 11)
+        self.assertEqual(profiles["Sara"]["cancelled"], 1)
 
     def test_remove_labeler_with_work_refused_without_work_ok(self) -> None:
         with self.assertRaises(StoreError):
@@ -100,8 +100,8 @@ class UndoMoreTest(unittest.TestCase):
             a["external_id"]: a for a in store.assignments_for_labeler(self.omar["id"])
         }
         assignment = omar_assignments["5"]
-        self.assertTrue(store.withdraw_label(assignment["id"], "عمر (Omar)"))
-        self.assertFalse(store.withdraw_label(assignment["id"], "عمر (Omar)"))
+        self.assertTrue(store.withdraw_label(assignment["id"], "Omar"))
+        self.assertFalse(store.withdraw_label(assignment["id"], "Omar"))
         quality = store.quality(self.batch_id)
         # Current agreement loses the withdrawn pair; original keeps it.
         self.assertEqual(quality["raw_compared"], 9)
@@ -133,7 +133,7 @@ class UndoMoreTest(unittest.TestCase):
         store = self.store
         # Task 11 is Sara-only; add Omar, then reassign his pending slot
         # to a third labeler, then remove it: back to 10 double-labeled.
-        third, _ = store.add_labeler("ليلى")
+        third, _ = store.add_labeler("Layla")
         store.assign_batch(self.batch_id, [self.sara["id"], self.omar["id"]], 11)
         omar_pending = [
             a

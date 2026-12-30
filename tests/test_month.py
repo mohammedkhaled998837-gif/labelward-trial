@@ -8,14 +8,29 @@ attempt, and the monthly report must reconcile with the batch sum.
 
 import json
 import unittest
+from datetime import date
 from typing import TypedDict
+from unittest import mock
 
-from labelward import exporters
+from labelward import exporters, store_common
 from labelward.importers import parse_csv
 from labelward.store import Store, StoreError
 from labelward.store_batches_assign import LabelerQueueRow
 from labelward.store_batches_labelers import LabelerRow
 from tests.http_helper import HttpDay
+
+# This file speaks about December 2026, so today is pinned inside
+# the file to 2026-12-29 (the suite pin is 2030-01-01); no
+# expected number changes.
+_pin = mock.patch.object(store_common, "today", lambda: date(2026, 12, 29))
+
+
+def setUpModule() -> None:
+    _pin.start()
+
+
+def tearDownModule() -> None:
+    _pin.stop()
 
 
 class MonthIds(TypedDict):
@@ -29,12 +44,14 @@ class MonthIds(TypedDict):
 
 
 LABELS = ["positive", "negative", "neutral"]
-SARA, OMAR, LAYLA = "سارة", "عمر", "ليلى"
+SARA, OMAR, LAYLA = "Sara", "Omar", "Layla"
 PERIOD = ("2026-12-01", "2026-12-31")
 
 
 def make_batch(store: Store, name: str, count: int) -> int:
-    lines = ["id,text"] + [f"{i},رسالة {name} رقم {i}" for i in range(1, count + 1)]
+    lines = ["id,text"] + [
+        f"{i},message {name} number {i}" for i in range(1, count + 1)
+    ]
     result = parse_csv("\n".join(lines) + "\n", LABELS)
     assert not result["errors"], result["errors"]
     batch_id, _ = store.create_batch_from_import(
@@ -65,7 +82,7 @@ def adjudicate(store: Store, batch_id: int, external_id: str, label: str) -> Non
         item["id"],
         [{"label": label, "bbox": None, "coord": None}],
         "Lead decision recorded for the month fixture.",
-        "ليلى",
+        "Layla",
     )
 
 
@@ -85,7 +102,7 @@ def build_month(store: Store) -> MonthIds:
     submit(store, a, answers)
     adjudicate(store, a, "9", "positive")
     adjudicate(store, a, "10", "positive")
-    exporters.make_delivery(store, a, "csv", created_by="ليلى")
+    exporters.make_delivery(store, a, "csv", created_by="Layla")
 
     b = make_batch(store, "Month B", 8)
     store.assign_batch(b, [sara["id"], omar["id"]], 4)
@@ -108,10 +125,10 @@ def build_month(store: Store) -> MonthIds:
         },
     )
     adjudicate(store, b, "5", "negative")
-    store.accept_all_singles(b, "ليلى", "Singles checked for delivery.")
-    exporters.make_delivery(store, b, "csv", created_by="ليلى")
+    store.accept_all_singles(b, "Layla", "Singles checked for delivery.")
+    exporters.make_delivery(store, b, "csv", created_by="Layla")
 
-    store.mark_labeler_left(omar["id"], "Left the team", "ليلى")
+    store.mark_labeler_left(omar["id"], "Left the team", "Layla")
     layla, _ = store.add_labeler(LAYLA)
 
     c = make_batch(store, "Month C", 6)
@@ -124,7 +141,7 @@ def build_month(store: Store) -> MonthIds:
     answers[("6", SARA)], answers[("6", LAYLA)] = "positive", "negative"
     submit(store, c, answers)
     adjudicate(store, c, "6", "positive")
-    exporters.make_delivery(store, c, "csv", created_by="ليلى")
+    exporters.make_delivery(store, c, "csv", created_by="Layla")
 
     d = make_batch(store, "Month D", 5)
     store.assign_batch(d, [sara["id"], layla["id"]], 2)
@@ -141,20 +158,20 @@ def build_month(store: Store) -> MonthIds:
         },
     )
     item5 = {i["external_id"]: i for i in store.list_items(d)}["5"]
-    store.exclude_item(item5["id"], "Duplicate message", "ليلى")
+    store.exclude_item(item5["id"], "Duplicate message", "Layla")
     # Delivery attempt is blocked; the batch goes back instead.
     try:
-        exporters.make_delivery(store, d, "csv", created_by="ليلى")
+        exporters.make_delivery(store, d, "csv", created_by="Layla")
         raise AssertionError("delivery should have been blocked")
     except StoreError:
         pass
     layla_task3 = assignments(store, d)[("3", LAYLA)]
-    store.request_rework(layla_task3["id"], "Re-read: the thanks is explicit.", "ليلى")
+    store.request_rework(layla_task3["id"], "Re-read: the thanks is explicit.", "Layla")
     store.submit(
         layla_task3["id"], [{"label": "positive", "bbox": None, "coord": None}]
     )
-    store.accept_all_singles(d, "ليلى", "Singles checked for delivery.")
-    exporters.make_delivery(store, d, "csv", created_by="ليلى")
+    store.accept_all_singles(d, "Layla", "Singles checked for delivery.")
+    exporters.make_delivery(store, d, "csv", created_by="Layla")
     return {"a": a, "b": b, "c": c, "d": d, "sara": sara, "omar": omar, "layla": layla}
 
 
@@ -282,9 +299,9 @@ class MonthTest(unittest.TestCase):
 
     def test_reactivate_is_the_undo_for_leaving(self) -> None:
         with self.assertRaises(StoreError):
-            self.store.mark_labeler_left(self.ids["omar"]["id"], "", "ليلى")
+            self.store.mark_labeler_left(self.ids["omar"]["id"], "", "Layla")
         self.store.reactivate_labeler(
-            self.ids["omar"]["id"], "Recorded against the wrong person", "ليلى"
+            self.ids["omar"]["id"], "Recorded against the wrong person", "Layla"
         )
         omar = self.store.get_labeler(self.ids["omar"]["id"])
         assert omar is not None

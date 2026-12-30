@@ -12,10 +12,10 @@ from .store_batches_types import ItemRow
 from .store_common import (
     Annotation,
     StoreError,
+    actual_date,
     annotations_text,
     entry_date,
     now_iso,
-    recorded_date,
 )
 from .store_contract import StoreContract
 from .store_delivery_types import (
@@ -155,7 +155,7 @@ class StoreDeliveryCorrectionsMixin(StoreContract):
                     reason,
                     corrected_by,
                     now_iso(),
-                    recorded_date(recorded_date_value, "correction recorded date")
+                    actual_date(recorded_date_value, "correction recorded date")
                     or entry_date(),
                     version_no,
                     json.dumps(previous_snapshot, ensure_ascii=False),
