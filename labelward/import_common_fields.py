@@ -191,7 +191,8 @@ def extra_fields_fault(
 # --------------------------------------------------------------------- dates
 
 _ISO_DATE = re.compile(
-    r"^(\d{4})-(\d{2})-(\d{2})(?:[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z?)?$"
+    r"^(\d{4})-(\d{2})-(\d{2})"
+    r"(?:[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?Z?)?$"
 )
 _SLASH_DATE = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$")
 
@@ -212,12 +213,24 @@ def read_date(value: object, date_order: str = "unambiguous") -> tuple[str, str]
     text = str(value).strip(" \t")
     match = _ISO_DATE.match(text)
     if match:
-        year, month, day = (int(g) for g in match.groups())
+        year, month, day = (int(g) for g in match.groups()[:3])
         try:
-            how = "YYYY-MM-DD HH:MM:SS" if len(text) > 10 else "YYYY-MM-DD"
-            return datetime.date(year, month, day).isoformat(), how
+            iso = datetime.date(year, month, day).isoformat()
         except ValueError:
             raise ValueError(f"date {value!r} is not a real calendar date") from None
+        hour, minute, second = match.groups()[3:]
+        if hour is not None:
+            # The written time is read as written too: 99:99:99
+            # beside a real date is not a moment that happened,
+            # so its date must not be stored as if it read cleanly.
+            try:
+                datetime.time(int(hour), int(minute), int(second or 0))
+            except ValueError:
+                raise ValueError(
+                    f"date {value!r} carries a time that is not a time of day"
+                ) from None
+        how = "YYYY-MM-DD HH:MM:SS" if len(text) > 10 else "YYYY-MM-DD"
+        return iso, how
     match = _SLASH_DATE.match(text)
     if match:
         first, second, year = (int(g) for g in match.groups())

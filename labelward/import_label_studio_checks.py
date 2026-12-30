@@ -58,7 +58,15 @@ def _prediction_rows(
                     continue
                 for key in ("choices", "rectanglelabels", "labels"):
                     choices = value.get(key)
-                    if isinstance(choices, list) and choices:
+                    if (
+                        isinstance(choices, list)
+                        and choices
+                        and isinstance(choices[0], str)
+                    ):
+                        # Only a written label reads as a label: a
+                        # number or boolean first choice is no
+                        # readable label, never str()-coerced into
+                        # '123'/'True' the file never chose.
                         label = canonical_name(choices[0])
                         break
                 if label:

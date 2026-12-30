@@ -5,9 +5,10 @@ people joining and leaving.
 
 On the **Month** page, choose the period — no period is assumed. A
 batch belongs to the period by its creation date (the lead's rule,
-printed on the report). The month view and its downloadable report
-(Markdown and JSON) list every batch in the period and then totals
-that are the plain sum of those rows: imported = delivered + excluded
+printed on the report). The month view and its downloadable
+report (Markdown and JSON) list every batch in the period
+and then totals that are the plain sum of those rows:
+imported = delivered + excluded
 + unlabeled, finals by provenance and label, delivery versions recorded, and
 send-backs sent/reworked/still open for those batches. Beside the
 finals total, the median finals per batch is the middle batch final
@@ -70,9 +71,10 @@ row, formula cells escaped. The month's corrections to delivered
 finals print as their own sheet (Printable month corrections beside
 the section) and CSV, with the then -> now delta per final label
 and withdrawn corrections named, from the same month figures.
-Beside its counts the sheet and every CSV row
-(`median_month_corrections_per_actor`) carry the median recorded
-corrections per named actor in the chosen period: the middle
+Beside its counts the sheet and every CSV
+row (`median_month_corrections_per_actor`) carry the median
+recorded corrections per named actor in the chosen period:
+the middle
 correction count over named actors (mean of the two middle counts
 for an even count), each such actor weighted equally, after the
 NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1 Measures
@@ -85,9 +87,10 @@ section) and CSV, with Unassigned and
 Total rows, from the same month figures. Beside its counts the
 sheet and every CSV row (`median_month_imported_per_project`)
 carry the median imported task count per named project in the
-chosen period: the middle imported count over named projects
-(mean of the two middle counts for an even count), each such
-project weighted equally, after the NIST/SEMATECH e-Handbook of
+chosen period: the middle imported count over named
+projects (mean of the two middle counts for an even count),
+each such project weighted equally, after the NIST/SEMATECH
+e-Handbook of
 Statistical Methods, 1.3.5.1 Measures of Location. The
 Unassigned and Total rows stay outside the median; a named
 project with no batch in the period is not invented as a zero,
@@ -96,12 +99,13 @@ imported count is set for you. The month's labeler rows
 print as their own sheet (Printable month labelers beside the
 Labelers section) and CSV, with standing and match-final original
 and current, from the same month figures. Beside the labeler
-count, the printable sheet and every CSV row
-(`median_month_assignments_per_labeler`) show the median month
-assignments per labeler: the middle assignment count per labeler
-named in the period rows, each such labeler weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1). A labeler with no row in the
-period is not invented as a zero, with no labeler row at all it
+count, the printable sheet and every CSV
+row (`median_month_assignments_per_labeler`) show the median
+month assignments per labeler: the middle assignment count
+per labeler named in the period rows, each such labeler
+weighted equally (NIST/SEMATECH e-Handbook 1.3.5.1). A
+labeler with no row in the period is not invented as a
+zero, with no labeler row at all it
 is undefined, never 0, and no typical assignment count is
 imposed. The month's batch rows
 print as their own sheet (Printable month batches beside the batch

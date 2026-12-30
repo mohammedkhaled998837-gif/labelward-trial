@@ -19,6 +19,7 @@ that sends individual work back.
 
 import io
 from decimal import ROUND_HALF_UP, Decimal
+from fractions import Fraction
 from typing import TypedDict
 
 from .csv_writer import csv_writer
@@ -58,7 +59,10 @@ def gate_verdict(
     observed = (Decimal(numerator) * 100 / Decimal(denominator)).quantize(
         Decimal("0.01"), rounding=ROUND_HALF_UP
     )
-    return observed, "pass" if observed >= threshold else "fail"
+    # The verdict compares the exact percent: 2/3 prints 66.67 but
+    # is below a 66.67 threshold and must fail, not pass on rounding.
+    exact = Fraction(numerator * 100, denominator)
+    return observed, "pass" if exact >= Fraction(threshold) else "fail"
 
 
 def gate_margin(observed: Decimal | None, threshold: Decimal) -> Decimal | None:

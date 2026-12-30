@@ -8,14 +8,15 @@ nothing is preselected and no winner is declared. Each side shows
 tasks, agreed over compared double-labeled tasks with the
 agreement percent, Cohen's kappa (Cohen 1960,
 https://doi.org/10.1177/001316446002000104) for the single labeler
-pair, Krippendorff's alpha, final tasks with the final share
-(final over all tasks), tasks with no final,
+pair, Krippendorff's alpha, final tasks with the final
+share (final over all tasks), tasks with no final,
 adjudications with the adjudication share (adjudications over
 all tasks), and open rework with the open rework share (open
 rework over all tasks), with a difference column of right
-minus left. Beside the pair count, each side and every CSV row
-(`median_compare_compared_per_pair`) show the **median compared
-tasks per labeler pair** in that batch: the middle per-pair
+minus left. Beside the pair count, each side and every CSV
+row (`median_compare_compared_per_pair`) show the **median
+compared tasks per labeler pair** in that batch: the middle
+per-pair
 compared count, or the mean of the two middle counts for an
 even pair count, each compared pair weighted equally, exact
 Fraction (median definition: [docs/sources.md](sources.md)).
@@ -109,14 +110,15 @@ count, so a majority label cannot hide never finding a rare one
 behind plain accuracy; it is **undefined**, never 0, when no label
 has support, and no pass/fail band is applied. G-mean beside
 balanced accuracy is the geometric mean of per-label recall over
-labels with support, the k-th root of the product of the k recalls
-(Kubat & Matwin 1997, [docs/sources.md](sources.md)), with the label count; a
-supported label never found gives a real 0, and it is
-**undefined**, never 0, when no label has support. Jaccard per label
-beside F1 is the plain overlap TP/(TP+FP+FN) between what the
-labeler predicted as the label and what finally carries it
-(scikit-learn jaccard_score, [docs/sources.md](sources.md)), and macro Jaccard
-beside macro F1 is the mean of the defined per-label values with
+labels with support, the k-th root of the product of the k
+recalls (Kubat & Matwin 1997, [docs/sources.md](sources.md)),
+with the label count; a supported label never found gives a
+real 0, and it is **undefined**, never 0, when no label has
+support. Jaccard per label beside F1 is the plain overlap
+TP/(TP+FP+FN) between what the labeler predicted as the label
+and what finally carries it (scikit-learn jaccard_score,
+[docs/sources.md](sources.md)), and macro Jaccard beside macro
+F1 is the mean of the defined per-label values with
 the label count; a one-sided label scores 0.0000 and stays in the
 mean, and Jaccard is **undefined**, never 0, only when the label
 was neither predicted nor in any final. Fowlkes-Mallows per
@@ -184,18 +186,20 @@ marginal is a real 0; it is **undefined**, never 0, only when
 nothing is compared. There is no macro value, since the shares
 sum to 1.
 Positive likelihood ratio per label beside Youden's J is
-recall/(1-specificity) and negative likelihood ratio is
-(1-recall)/specificity (Deeks & Altman, BMJ 2004,
-[doi:10.1136/bmj.329.7458.168](https://doi.org/10.1136/bmj.329.7458.168), [docs/sources.md](sources.md)), and macro
-values are the mean of the defined per-label values with the
+recall/(1-specificity) and negative likelihood ratio
+is (1-recall)/specificity (Deeks & Altman, BMJ 2004,
+[doi:10.1136/bmj.329.7458.168](https://doi.org/10.1136/bmj.329.7458.168),
+[docs/sources.md](sources.md)), and macro values are the mean
+of the defined per-label values with the
 label count; they are **undefined**, never an invented
 infinity or 0, when recall or specificity is undefined or
 the denominator is 0.
-Diagnostic odds ratio per label beside the likelihood ratios is
-(TP*TN)/(FP*FN), the ratio of the positive to the negative
+Diagnostic odds ratio per label beside the likelihood ratios
+is (TP*TN)/(FP*FN), the ratio of the positive to the negative
 likelihood ratio (Glas et al. 2003,
-[doi:10.1016/S0895-4356(03)00177-X](https://doi.org/10.1016/S0895-4356(03)00177-X), [docs/sources.md](sources.md)), and macro
-diagnostic odds ratio is the mean of the defined per-label
+[doi:10.1016/S0895-4356(03)00177-X](https://doi.org/10.1016/S0895-4356(03)00177-X),
+[docs/sources.md](sources.md)), and macro diagnostic odds ratio
+is the mean of the defined per-label
 values with the label count; it is **undefined**, never an
 invented infinity or continuity correction, when the label was
 neither predicted nor in any final or FP or FN is 0.

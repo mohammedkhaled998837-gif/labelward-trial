@@ -32,6 +32,7 @@ from ..adjudication_aging import (
     checked_max_wait,
 )
 from ..median_common import median_count_text, median_of_counts
+from ..number_text import exact_decimal_text
 from ..store_batches_types import BatchRow
 from ..store_common import StoreError, _csv_cell, csv_text
 from .common import esc
@@ -50,7 +51,11 @@ class AllAdjudicationAgingPrintStore4075(Protocol):
 
 
 def _age_text4075(value: float | int | Fraction | None) -> str:
-    return "undefined" if value is None else f"{value:.2f}"
+    if value is None:
+        return "undefined"
+    if isinstance(value, float):
+        return f"{value:.2f}"
+    return exact_decimal_text(value)
 
 
 def median_all_blocking_per_batch(

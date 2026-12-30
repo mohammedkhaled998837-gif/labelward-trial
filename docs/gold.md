@@ -27,9 +27,10 @@ same page. The **Gold item difficulty** page ranks the active gold
 tasks themselves, hardest first, by correct / answered over the same
 current answers, with the wrong answers given beside each task — so
 a task everyone misses the same way, which may be mis-keyed or badly
-worded, stands out. A gold task nobody answered yet has no rate
-(undefined, never 0) and lists after every answered task; withdrawn
-gold tasks stay out of the ranking and are counted beside it, and no
+worded, stands out. A gold task nobody answered yet has no
+rate (undefined, never 0) and lists after every answered
+task; withdrawn gold tasks stay out of the ranking and are
+counted beside it, and no
 difficulty band is applied. The median gold-task correct rate sits
 beside the overall correct rate: the median weights every answered
 active task equally, while the overall rate weights every answer
@@ -110,10 +111,11 @@ such gold task weighted equally (NIST/SEMATECH e-Handbook
 1.3.5.1); a gold task assigned to nobody counts its recorded
 zero, with no gold task at all it is undefined, never zero, and
 no typical assigned count is imposed.
-Beside it, a **Printable restored gold tasks** register
-(`/batch/<id>/restored-gold/print`, CSV at
-`/batch/<id>/restored-gold.csv`) lists every gold task restored
-after withdrawal newest first with its detail as recorded, from
+Beside it, a **Printable restored gold tasks**
+register (`/batch/<id>/restored-gold/print`, CSV at
+`/batch/<id>/restored-gold.csv`) lists every gold task
+restored after withdrawal newest first with its detail as
+recorded, from
 the same event log the batch screen shows; printing it restores
 nothing. Beside the register counts, the printable register and
 every CSV row (`median_restored_gold_per_actor`) show the median

@@ -16,6 +16,7 @@ from fractions import Fraction
 from typing import TYPE_CHECKING
 
 from .csv_writer import csv_writer
+from .number_text import exact_decimal_text
 from .store_common import _csv_cell
 
 if TYPE_CHECKING:
@@ -51,7 +52,7 @@ def median_labeler_score(scores: list[GoldScoreRow]) -> Fraction | None:
 
 def median_labeler_score_percent(scores: list[GoldScoreRow]) -> str:
     median = median_labeler_score(scores)
-    return "" if median is None else f"{float(median * 100):.1f}"
+    return "" if median is None else exact_decimal_text(median * 100, 1)
 
 
 def gold_print_csv(

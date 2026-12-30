@@ -27,8 +27,8 @@ in that name is refused by name and nothing changes. Batch identity ignores lett
 Unicode format characters, and whitespace spelling on import and
 rename, and batch names over 300 characters are refused with their length named, so look-alike
 spellings cannot split one batch into two. The batch page's
-Correct this batch section links a printable batch name history
-(`/batch/<id>/name-history/print`, CSV at
+Correct this batch section links a printable batch name
+history (`/batch/<id>/name-history/print`, CSV at
 `/batch/<id>/name-history.csv`): the current name and every
 recorded rename newest first with who renamed it and when, from
 the same event log the batch screen shows; printing it renames
@@ -57,8 +57,8 @@ joins to no name, so its recorded detail names it. A batch
 with no recorded batch-identity decision is not invented as
 a zero, with no decision at all the median is undefined,
 never zero, and no typical decision count is imposed.
-Beside it, the printable register and every CSV row
-(`median_all_batch_identity_decisions_per_actor`) show the
+Beside it, the printable register and every CSV
+row (`median_all_batch_identity_decisions_per_actor`) show the
 median recorded batch-identity decision count per named actor
 across batches — the middle count, or the mean of the two
 middle counts for an even actor count, each such actor

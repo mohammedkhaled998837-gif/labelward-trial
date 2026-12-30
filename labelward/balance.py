@@ -85,6 +85,7 @@ from typing import TypedDict
 from .csv_writer import csv_writer
 from .store_common import StoreError, _csv_cell
 from .store_quality_types import QualityReportRow
+from .store_wages_money import exact_decimal_text, exact_sum
 
 HUNDRED = Decimal(100)
 
@@ -166,7 +167,9 @@ def parse_targets(text: str | None) -> dict[str, Decimal] | None:
                 "0 to 100; nothing was compared or exported"
             )
         targets[label] = percent
-    total = sum(targets.values(), Decimal(0))
+    # Exact sum: the default Decimal context holds 28 digits, so a
+    # typed sum of 100.000...01 would round to 100 and be accepted.
+    total = exact_sum(targets.values())
     if total != HUNDRED:
         raise StoreError(
             f"target percents sum to {total}, not 100; nothing was compared or exported"
@@ -357,7 +360,7 @@ def balance_csv(report: BalanceReport) -> str:
                 report["final_total"],
                 row["final_count"],
                 _fmt(row["final_share_percent"]),
-                _fmt(row["target_percent"]).rstrip("0").rstrip(".")
+                exact_decimal_text(row["target_percent"])
                 if row["target_percent"] is not None
                 else "",
                 _fmt(row["expected_count"]),

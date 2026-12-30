@@ -4,10 +4,11 @@ This page explains how the batch completion date is forecast from the
 start date and daily rates you declare.
 
 On the batch's **Completion forecast** page, enter a start date and
-a daily rate (tasks per day) for every labeler with remaining work
-(pending plus rework assignments; gold and excluded tasks are not
-remaining work). The program assumes no rate and no start date: a
-labeler with remaining work and no declared positive rate refuses
+a daily rate (tasks per day) for every labeler with
+remaining work (pending plus rework assignments; gold and
+excluded tasks are not remaining work). The program assumes
+no rate and no start date: a labeler with remaining work and
+no declared positive rate refuses
 the forecast by name. Days are calendar days --
 ceil(remaining / rate) per labeler, finish = start + days - 1, and
 the batch finish is the latest labeler finish, and the forecast
@@ -37,16 +38,18 @@ counts, and finish dates with signature lines and no editing
 controls; printing without a declared start date or rate refuses
 by name like the CSV, an archived batch prints named archived,
 and no finish date is invented when no assigned work remains.
-The **Printable remaining work across batches** register
-(`/remaining-work/print`, CSV at `/remaining-work.csv`) lists the
-same pending, rework, and remaining counts for every batch and
+The **Printable remaining work across batches**
+register (`/remaining-work/print`, CSV at
+`/remaining-work.csv`) lists the same pending, rework, and
+remaining counts for every batch and
 labeler with work left, plus each batch's unassigned tasks and
 open disagreements, assuming no daily rate and no start date.
 Beside its counts, and beside the register links on the Completion
 forecast screen, the median remaining per batch is the middle
-assigned pending + rework count per batch across all batches
-(the mean of the two middle counts for an even batch count),
-each batch weighted equally and counted once, after
+assigned pending + rework count per batch across all
+batches (the mean of the two middle counts for an even
+batch count), each batch weighted equally and counted
+once, after
 NIST/SEMATECH e-Handbook 1.3.5.1; unassigned tasks and open
 disagreements stay separate, a batch with no assigned remaining
 work counts as a real zero, with no batch it is undefined, and

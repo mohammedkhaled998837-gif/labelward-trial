@@ -16,6 +16,7 @@ from fractions import Fraction
 from typing import TypedDict
 
 from .csv_writer import csv_writer
+from .number_text import exact_decimal
 from .store_common import _csv_cell
 
 
@@ -61,9 +62,7 @@ class CalibrationReport(TypedDict):
 
 
 def _percent(share: Fraction) -> Decimal:
-    return (Decimal(share.numerator) * 100 / Decimal(share.denominator)).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_UP
-    )
+    return exact_decimal(share * 100, rounding=ROUND_HALF_UP)
 
 
 def _quantile(shares: list[Fraction], p: Fraction) -> Fraction:
@@ -140,9 +139,7 @@ def calibration_report(
             if len(sizes) % 2
             else Fraction(sizes[middle - 1] + sizes[middle], 2)
         )
-        median_entries = (
-            Decimal(median_size.numerator) / Decimal(median_size.denominator)
-        ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        median_entries = exact_decimal(median_size, rounding=ROUND_HALF_UP)
     median_percent = None
     q1_percent = None
     q3_percent = None

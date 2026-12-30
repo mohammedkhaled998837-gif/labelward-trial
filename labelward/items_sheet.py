@@ -14,6 +14,7 @@ from fractions import Fraction
 from typing import TypedDict
 
 from .csv_writer import csv_writer
+from .number_text import exact_decimal_text
 from .store_common import _csv_cell
 from .store_quality_agreement import ItemStateRow
 from .store_work_submit import StoredAnnotation
@@ -91,7 +92,7 @@ def median_answers_per_task_text(states: list[ItemStateRow]) -> str:
     median = median_answers_per_task(states)
     if median is None:
         return "undefined"
-    return f"{median.numerator / median.denominator:.2f}"
+    return exact_decimal_text(median)
 
 
 def tasks_csv(states: list[ItemStateRow]) -> bytes:
@@ -108,11 +109,15 @@ def tasks_csv(states: list[ItemStateRow]) -> bytes:
         ]
     )
     median_text = median_answers_per_task_text(states)
-    for row in task_page_rows(states):
+    # The screen and print rows preview content at 90 characters;
+    # the CSV is the data copy, so it carries the full content
+    # instead of silently dropping everything past the preview.
+    for state, row in zip(states, task_page_rows(states), strict=True):
+        item = state["item"]
         writer.writerow(
             [
                 _csv_cell(row["task"]),
-                _csv_cell(row["content"]),
+                _csv_cell(item["text"] or item["image"] or ""),
                 _csv_cell(row["answers"]),
                 _csv_cell(row["final"]),
                 _csv_cell(row["provenance_or_why_no_final"]),

@@ -1,5 +1,6 @@
 """Training screens: session list and one session."""
 
+from ..number_text import exact_decimal_text
 from ..store_training_types import median_improvement_points
 from .common import esc
 from .guide_types import GuidePageContract, PageMessage
@@ -19,7 +20,9 @@ class GuideTrainingPagesMixin(GuidePageContract):
         )
         sessions = self.store.list_training_sessions()
         median = median_improvement_points(sessions)
-        median_text = "undefined" if median is None else f"{float(median):.2f} points"
+        median_text = (
+            "undefined" if median is None else exact_decimal_text(median) + " points"
+        )
         rows = ""
         for session in sessions:
             bar = (

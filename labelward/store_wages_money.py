@@ -83,14 +83,21 @@ def _decimal(value: str, what: str) -> Decimal:
     return Decimal(text)
 
 
-def _hours_text(hours: Decimal) -> str:
-    # Trim trailing zeros by hand: Decimal.normalize() rounds to
-    # the ambient context precision and would silently change
-    # long typed hours.
-    text = format(hours, "f")
+def exact_decimal_text(value: Decimal) -> str:
+    """A typed Decimal exactly as typed, trailing zeros trimmed.
+
+    Trim by hand: Decimal.normalize() rounds to the ambient
+    context precision and would silently change long typed
+    values, and a fixed-places format rounds them too.
+    """
+    text = format(value, "f")
     if "." in text:
         text = text.rstrip("0").rstrip(".")
     return text or "0"
+
+
+def _hours_text(hours: Decimal) -> str:
+    return exact_decimal_text(hours)
 
 
 @contextmanager

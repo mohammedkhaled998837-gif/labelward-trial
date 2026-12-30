@@ -1,6 +1,7 @@
 """Standing/open counts and the shared queue CSV tail."""
 
-from collections.abc import Sequence
+from collections import Counter
+from collections.abc import Callable, Sequence
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TypedDict, TypeVar
@@ -128,3 +129,22 @@ def queue_report_counts(
         "percent_done": queue_percent_done(len(standing), done),
         "median_days_to_finish": median_days_to_finish(standing),
     }
+
+
+def median_finish_phrase(median: Decimal | None) -> str:
+    if median is None:
+        return "median days to finish undefined (nothing done yet)"
+    return f"median {format(median, 'f')} days to finish"
+
+
+def queue_report_parts(
+    rows: Sequence[RowT],
+    person_of: Callable[[RowT], str],
+    external_id_of: Callable[[RowT], str],
+) -> tuple[QueueReportCounts, dict[str, int], list[str]]:
+    """Report counts, open entries by person in row order, and the
+    sorted open external ids, for either queue."""
+    standing, open_rows = queue_standing_open(rows)
+    by_person = dict(Counter(person_of(r) for r in open_rows))
+    counts = queue_report_counts(rows, standing, open_rows)
+    return counts, by_person, sorted(external_id_of(r) for r in open_rows)

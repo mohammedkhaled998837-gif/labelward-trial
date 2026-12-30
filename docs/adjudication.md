@@ -14,9 +14,10 @@ the same list. There is no default priority and no sourced ranking:
 nothing is ordered or exported before you choose, an unknown order
 word is refused by name, and the CSV download carries the same order
 with the criterion and blocking count on every row. Beside the
-blocking count stands its share of every task in the batch
-(blocking disagreements over all tasks, two decimals, undefined
-when the batch has no tasks; no target share is applied), and
+blocking count stands its share of every task in the
+batch (blocking disagreements over all tasks, two decimals,
+undefined when the batch has no tasks; no target share is
+applied), and
 beside it the median active answers per blocking task (the middle
 answer count, mean of the two middle counts for an even number of
 blocking tasks, each blocking task weighted equally, undefined
@@ -84,9 +85,10 @@ word sets (words in both / words in either; case and punctuation
 ignored, so exact copies score 1) — is at least a threshold **you**
 type in. There is no default and no sourced value, so the screen
 asks first and the CSV export refuses without one; a threshold
-outside (above 0, at most 1] is refused by name. Tasks with no words
-(image-only or punctuation-only) are named as not compared and never
-form a pair, and gold tasks never enter. Beside the pair count, the
+outside (above 0, at most 1] is refused by name. Tasks with no
+words (image-only or punctuation-only) are named as not compared
+and never form a pair, and gold tasks never enter. Beside the pair
+count, the
 screen and printed sheet show the median similarity of the listed
 pairs — the middle similarity, or the mean of the two middle
 similarities for an even pair count (NIST/SEMATECH e-Handbook of

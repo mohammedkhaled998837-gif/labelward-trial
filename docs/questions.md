@@ -28,9 +28,10 @@ the same standing note already exists, so nothing is counted twice.
 **Printable item-note decisions** prints every note written,
 answered, reopened, withdrawn, and restored, newest first, with a
 matching CSV, so an answer cleared by reopening stays on record.
-The register and every CSV row
-(`median_item_note_decisions_per_actor`) show the median recorded
-item-note decision count per actor named in the register — the
+The register and every CSV
+row (`median_item_note_decisions_per_actor`) show the median
+recorded item-note decision count per actor named in the
+register — the
 middle count, or the mean of the two middle counts for an even
 actor count, each such actor weighted equally (NIST/SEMATECH
 e-Handbook 1.3.5.1); a decision with no recorded actor stays

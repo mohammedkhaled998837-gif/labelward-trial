@@ -20,6 +20,7 @@ import io
 import re
 import unicodedata
 from collections.abc import Sequence
+from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from typing import TypedDict
 
@@ -44,6 +45,7 @@ class DuplicatePair(TypedDict):
 
 class DuplicateReport(TypedDict):
     threshold: float
+    threshold_text: str
     tasks_compared: int
     tasks_involved: int
     median_similarity: float | None
@@ -58,14 +60,43 @@ def word_set(text: str | None) -> frozenset[str]:
     return frozenset(_WORD.findall(normalized))
 
 
-def checked_threshold(value: float) -> float:
-    if not (0 < value <= 1):
+_THRESHOLD_TEXT = re.compile(
+    r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+)
+
+
+def checked_threshold(value: float | str) -> tuple[Fraction, str]:
+    """The chosen threshold exactly as written, never rounded.
+
+    A float round-trip or a ``:g`` link can move the threshold
+    across a pair's exact similarity, so screen, CSV, and
+    print all carry the same exact decimal text.
+    """
+    text = value.strip() if isinstance(value, str) else repr(value)
+    if len(text) > 100 or _THRESHOLD_TEXT.fullmatch(text) is None:
         raise StoreError(
-            f"similarity threshold {value:g} is outside (above 0, at "
+            f"similarity threshold {value!r} is not a number above 0 "
+            "and at most 1; choose a threshold in that range, "
+            "nothing was listed or exported"
+        )
+    try:
+        decimal = Decimal(text)
+    except InvalidOperation:
+        raise StoreError(
+            f"similarity threshold {value!r} is not a number above 0 "
+            "and at most 1; choose a threshold in that range, "
+            "nothing was listed or exported"
+        ) from None
+    if not (0 < decimal <= 1):
+        raise StoreError(
+            f"similarity threshold {text} is outside (above 0, at "
             "most 1); choose a threshold in that range, nothing was "
             "listed or exported"
         )
-    return value
+    plain = format(decimal, "f")
+    if "." in plain:
+        plain = plain.rstrip("0").rstrip(".")
+    return Fraction(decimal), plain
 
 
 def _median_similarity(pairs: Sequence[DuplicatePair]) -> float | None:
@@ -87,8 +118,10 @@ def median_similarity_text(report: DuplicateReport) -> str:
     return f"median similarity {median:.4f}"
 
 
-def duplicate_report(items: Sequence[ItemRow], threshold: float) -> DuplicateReport:
-    checked_threshold(threshold)
+def duplicate_report(
+    items: Sequence[ItemRow], threshold: float | str
+) -> DuplicateReport:
+    exact_threshold, threshold_text = checked_threshold(threshold)
     compared: list[tuple[ItemRow, frozenset[str]]] = []
     not_compared: list[str] = []
     for item in items:
@@ -106,7 +139,7 @@ def duplicate_report(items: Sequence[ItemRow], threshold: float) -> DuplicateRep
                 continue
             union = len(words_a | words_b)
             similarity = shared / union
-            if similarity < threshold:
+            if Fraction(shared, union) < exact_threshold:
                 continue
             pairs.append(
                 {
@@ -123,9 +156,16 @@ def duplicate_report(items: Sequence[ItemRow], threshold: float) -> DuplicateRep
             )
             involved.add(item_a["id"])
             involved.add(item_b["id"])
-    pairs.sort(key=lambda p: (-p["similarity"], p["external_id_a"], p["external_id_b"]))
+    pairs.sort(
+        key=lambda p: (
+            -Fraction(p["shared_words"], p["union_words"]),
+            p["external_id_a"],
+            p["external_id_b"],
+        )
+    )
     return {
-        "threshold": threshold,
+        "threshold": float(exact_threshold),
+        "threshold_text": threshold_text,
         "tasks_compared": len(compared),
         "tasks_involved": len(involved),
         "median_similarity": _median_similarity(pairs),
@@ -153,7 +193,7 @@ def duplicates_csv(report: DuplicateReport) -> str:
     for pair in report["pairs"]:
         writer.writerow(
             [
-                f"{report['threshold']:g}",
+                report["threshold_text"],
                 _csv_cell(pair["external_id_a"]),
                 _csv_cell(pair["external_id_b"]),
                 f"{pair['similarity']:.4f}",

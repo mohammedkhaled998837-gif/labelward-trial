@@ -73,7 +73,7 @@ def main():
                 "created_at": "2026-12-01T08:00:00.000000Z",
                 "updated_at": "2026-12-01T09:00:00.000000Z",
                 "project": 1,
-                "data": {"text": f"رسالة دعم رقم {i + 1} / support message {i + 1}"},
+                "data": {"text": f"support message {i + 1}"},
                 "annotations": anns,
                 "predictions": [],
             }

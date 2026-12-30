@@ -10,6 +10,7 @@ import io
 from typing import TYPE_CHECKING, Protocol
 
 from ..csv_writer import csv_writer
+from ..number_text import exact_decimal_text
 from ..store_common import _csv_cell
 from ..store_training_types import TrainingSessionRow, median_improvement_points
 from .common import esc
@@ -169,7 +170,9 @@ are not production answers.</p>
         }
         bar_met = sum(1 for s in sessions if s["bar_met"])
         median = median_improvement_points(sessions)
-        median_text = "undefined" if median is None else f"{float(median):.2f} points"
+        median_text = (
+            "undefined" if median is None else exact_decimal_text(median) + " points"
+        )
         rows = "".join(
             f"<tr><td>{esc(s['name'])}</td><td>{esc(s['labeler_name'])}</td>"
             f"<td>{esc(s['status'])}"
@@ -216,7 +219,7 @@ Training answers are not production answers.</p>
     def trainings_csv(self) -> str:
         sessions = self.store.list_training_sessions()
         median = median_improvement_points(sessions)
-        median_text = "undefined" if median is None else f"{float(median):.2f}"
+        median_text = "undefined" if median is None else exact_decimal_text(median)
         out = io.StringIO()
         writer = csv_writer(out)
         writer.writerow(

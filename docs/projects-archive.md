@@ -91,24 +91,27 @@ classification finals by provenance and label, compared/agreed
 original; a project with no compared answers says "not
 measurable"). Rows plus Unassigned sum to Total exactly, checked
 before issuing; a broken identity refuses issue naming both
-sides. Example: Project A 100 + Project B 50 + Unassigned 14 =
-164 imported, 161 delivered, 3 excluded
-([fixtures/annual/projects.csv](../fixtures/annual/projects.csv)).
+sides. Example: Project A 100 + Project B 50 + Unassigned
+14 = 164 imported, 161 delivered, 3
+excluded ([fixtures/annual/projects.csv](../fixtures/annual/projects.csv)).
 
 Only an **issued** fiscal year can be archived, from the
-**Periods** page: you choose the folder and the keep-until
-(retention) date, nothing preselected, and no purge is ever
-scheduled. The bundle holds a whole-database copy (SQLite backup
+**Periods** page: you choose the folder and the
+keep-until (retention) date, nothing preselected, and no
+purge is ever scheduled. The bundle holds a whole-database
+copy (SQLite backup
 API, https://sqlite.org/backup.html), the issued report files,
 delivery files, and `manifest.json` with file SHA-256 hashes,
 counts, fiscal settings, retention date, and totals reconciled
-to the issued year. It is verified immediately
-(`integrity_check`, https://sqlite.org/pragma.html#pragma_integrity_check);
+to the issued year. It is verified
+immediately (`integrity_check`,
+https://sqlite.org/pragma.html#pragma_integrity_check);
 a failed verification names the file/count and the year is not
 marked archived. Verify again any time from the Periods page;
-a **restore drill** restores the bundle to a separate copy
-(never over the live database), regenerates the year totals,
-and records date, who, and result — a failed drill is recorded
+a **restore drill** restores the bundle to a separate
+copy (never over the live database), regenerates the year
+totals, and records date, who, and result — a failed drill
+is recorded
 as failed. Retention can be changed with a reason, the old date
 kept in history; archiving again makes a new version beside the
 old. Archiving the same year twice at the same moment keeps
@@ -149,9 +152,9 @@ year-archive decision (archived, retention changed, restore
 drill, deleted) newest first with the same register as CSV,
 read from the same events the decisions recorded, so an earlier
 retention date and who changed it stay on paper. Beside the
-register counts, the printable register and every CSV row
-(`median_year_archive_decisions_per_actor`) show the median
-year-archive decisions per actor: the middle recorded
+register counts, the printable register and every CSV
+row (`median_year_archive_decisions_per_actor`) show the
+median year-archive decisions per actor: the middle recorded
 year-archive decision count per actor named in the register,
 each such actor weighted equally (NIST/SEMATECH e-Handbook
 1.3.5.1); a decision with no recorded actor stays outside

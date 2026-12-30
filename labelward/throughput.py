@@ -28,10 +28,12 @@ enter; the caller passes real, non-excluded current answers only.
 import io
 import math
 from collections.abc import Iterable
+from decimal import Decimal, localcontext
 from typing import TypedDict
 
 from .csv_writer import csv_writer
 from .store_common import _csv_cell
+from .store_wages_money import exact_difference, exact_sum
 
 
 class ThroughputLabelerRow(TypedDict):
@@ -40,33 +42,35 @@ class ThroughputLabelerRow(TypedDict):
     answered: int
     timed: int
     untimed: int
-    total_seconds: float
-    mean_seconds: float | None
-    median_seconds: float | None
-    trimean_seconds: float | None
-    median_absolute_deviation_seconds: float | None
-    first_quartile_seconds: float | None
-    third_quartile_seconds: float | None
-    interquartile_range_seconds: float | None
-    fastest_seconds: float | None
-    slowest_seconds: float | None
-    range_seconds: float | None
-    tasks_per_hour: float | None
+    total_seconds: Decimal
+    mean_seconds: Decimal | None
+    median_seconds: Decimal | None
+    trimean_seconds: Decimal | None
+    median_absolute_deviation_seconds: Decimal | None
+    first_quartile_seconds: Decimal | None
+    third_quartile_seconds: Decimal | None
+    interquartile_range_seconds: Decimal | None
+    fastest_seconds: Decimal | None
+    slowest_seconds: Decimal | None
+    range_seconds: Decimal | None
+    tasks_per_hour: Decimal | None
 
 
 class ThroughputReport(TypedDict):
     labelers: list[ThroughputLabelerRow]
 
 
-def _median(values: list[float]) -> float:
+def _median(values: list[Decimal]) -> Decimal:
     ordered = sorted(values)
     middle = len(ordered) // 2
     if len(ordered) % 2:
         return ordered[middle]
-    return (ordered[middle - 1] + ordered[middle]) / 2
+    with localcontext() as context:
+        context.prec = 50
+        return exact_sum([ordered[middle - 1], ordered[middle]]) / 2
 
 
-def _quartile(values: list[float], fraction: float) -> float:
+def _quartile(values: list[Decimal], fraction: Decimal) -> Decimal:
     """Inclusive linear interpolation (Hyndman and Fan type 7)."""
     ordered = sorted(values)
     position = (len(ordered) - 1) * fraction
@@ -74,7 +78,9 @@ def _quartile(values: list[float], fraction: float) -> float:
     upper = math.ceil(position)
     if lower == upper:
         return ordered[lower]
-    return ordered[lower] + (ordered[upper] - ordered[lower]) * (position - lower)
+    with localcontext() as context:
+        context.prec = 50
+        return ordered[lower] + (ordered[upper] - ordered[lower]) * (position - lower)
 
 
 def throughput_report(
@@ -84,7 +90,7 @@ def throughput_report(
     """answers: (labeler_id, labeler_name, recorded seconds or None)."""
     names: dict[int, str] = dict(roster)
     answered: dict[int, int] = {}
-    times: dict[int, list[float]] = {}
+    times: dict[int, list[Decimal]] = {}
     for labeler_id in names:
         answered[labeler_id] = 0
         times[labeler_id] = []
@@ -94,14 +100,35 @@ def throughput_report(
         times.setdefault(labeler_id, [])
         answered[labeler_id] += 1
         if seconds is not None and math.isfinite(seconds) and seconds >= 0:
-            times[labeler_id].append(seconds)
+            times[labeler_id].append(Decimal(str(seconds)))
     labelers: list[ThroughputLabelerRow] = []
     for labeler_id in sorted(names, key=lambda i: names[i].casefold()):
         recorded = times[labeler_id]
-        total = sum(recorded)
+        total = exact_sum(recorded)
         median = _median(recorded) if recorded else None
-        first_quartile = _quartile(recorded, 0.25) if recorded else None
-        third_quartile = _quartile(recorded, 0.75) if recorded else None
+        first_quartile = _quartile(recorded, Decimal("0.25")) if recorded else None
+        third_quartile = _quartile(recorded, Decimal("0.75")) if recorded else None
+        with localcontext() as context:
+            context.prec = 50
+            mean = total / len(recorded) if recorded else None
+            trimean = (
+                (first_quartile + 2 * median + third_quartile) / 4
+                if median is not None
+                and first_quartile is not None
+                and third_quartile is not None
+                else None
+            )
+            interquartile = (
+                third_quartile - first_quartile
+                if first_quartile is not None and third_quartile is not None
+                else None
+            )
+            spread = max(recorded) - min(recorded) if recorded else None
+            rate = (
+                Decimal(len(recorded) * 3600) / total
+                if recorded and total > 0
+                else None
+            )
         labelers.append(
             {
                 "labeler_id": labeler_id,
@@ -113,40 +140,34 @@ def throughput_report(
                 # sheet's total recorded seconds sums these lines:
                 # round the line itself so printed lines add to the
                 # printed total. Mean/median/rate keep the raw total.
-                "total_seconds": round(total, 4),
-                "mean_seconds": total / len(recorded) if recorded else None,
-                "median_seconds": median,
-                "trimean_seconds": (
-                    (first_quartile + 2 * median + third_quartile) / 4
-                    if median is not None
-                    and first_quartile is not None
-                    and third_quartile is not None
-                    else None
+                "total_seconds": (
+                    total.quantize(Decimal("0.0001"))
+                    if abs(total) < Decimal("1e20")
+                    else total
                 ),
+                "mean_seconds": mean,
+                "median_seconds": median,
+                "trimean_seconds": trimean,
                 "median_absolute_deviation_seconds": (
-                    _median([abs(value - median) for value in recorded])
+                    _median(
+                        [abs(exact_difference(value, median)) for value in recorded]
+                    )
                     if median is not None
                     else None
                 ),
                 "first_quartile_seconds": first_quartile,
                 "third_quartile_seconds": third_quartile,
-                "interquartile_range_seconds": (
-                    third_quartile - first_quartile
-                    if first_quartile is not None and third_quartile is not None
-                    else None
-                ),
+                "interquartile_range_seconds": interquartile,
                 "fastest_seconds": min(recorded) if recorded else None,
                 "slowest_seconds": max(recorded) if recorded else None,
-                "range_seconds": (max(recorded) - min(recorded) if recorded else None),
-                "tasks_per_hour": (
-                    len(recorded) * 3600 / total if recorded and total > 0 else None
-                ),
+                "range_seconds": spread,
+                "tasks_per_hour": rate,
             }
         )
     return {"labelers": labelers}
 
 
-def _seconds(value: float | None) -> str:
+def _seconds(value: Decimal | None) -> str:
     return "undefined" if value is None else f"{value:.4f}"
 
 

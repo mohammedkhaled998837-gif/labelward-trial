@@ -38,6 +38,20 @@ class GMeanTest(unittest.TestCase):
         self.assertIn("g_mean_labels", csv_text.splitlines()[0])
         self.assertIn("0.7303", csv_text)
 
+    def test_many_labels_do_not_underflow_to_zero(self) -> None:
+        # Worked example: 200 labels, each with support 100 and
+        # exactly 1 correct, so every recall is 1/100 = 0.01 and
+        # the geometric mean of 200 equal recalls is 0.01, not 0.
+        labels = [f"label-{index}" for index in range(200)]
+        pairs = []
+        for index, label in enumerate(labels):
+            pairs.append((label, label))
+            pairs.extend([(labels[(index + 1) % 200], label)] * 99)
+        report = confusion_report(labels, [(1, "Sara")], answers(pairs))
+        row = report["labelers"][0]
+        self.assertEqual(row["g_mean_labels"], 200)
+        self.assertAlmostEqual(row["g_mean"], 0.01, places=10)
+
     def test_perfect_zero_and_undefined(self) -> None:
         perfect = confusion_report(
             ["pos", "neg"],

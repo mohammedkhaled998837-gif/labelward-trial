@@ -45,8 +45,8 @@ Studio import file are stored apart from labeler work — they never
 enter agreement, finals, or delivery — with their recorded
 confidence (`score`), predicted label, and model version. The
 batch's **Prediction uncertainty queue** page lists the tasks
-whose confidence is strictly below a threshold **you** enter
-(above 0, at most 1), least confident first, so the model's most
+whose confidence is strictly below a threshold **you**
+enter (above 0, at most 1), least confident first, so the model's most
 uncertain tasks reach humans first; per task the lowest scored
 prediction decides. There is no default threshold and no sourced
 value, so nothing is listed or exported before you choose. A
@@ -59,8 +59,8 @@ count (NIST/SEMATECH e-Handbook of Statistical Methods 1.3.5.1,
 Measures of Location) — undefined when no task is scored, and no
 confidence band is applied. The CSV carries the threshold and
 `median_confidence` on every row. The **Printable prediction uncertainty
-queue** sheet prints the same queue at the threshold you entered
-(signature lines, no form); without a threshold it is refused by
+queue** sheet prints the same queue at the threshold you
+entered (signature lines, no form); without a threshold it is refused by
 name like the CSV.
 **Label drift.** The batch's **Label drift** page compares this
 batch's final label distribution (final boxes by label for a
@@ -83,12 +83,12 @@ McGill, M. J. (1983), Introduction to Modern Information
 Retrieval, McGraw-Hill), which stay finite when a label is
 absent from one batch, and the directed Kullback-Leibler
 divergence D(this batch || other batch) in bits,
-sum p_i log2(p_i / q_i) over labels present in this batch
-(Kullback, S. & Leibler, R. A. (1951), On information and
+sum p_i log2(p_i / q_i) over labels present in this
+batch (Kullback, S. & Leibler, R. A. (1951), On information and
 sufficiency, https://doi.org/10.1214/aoms/1177729694), so
 swapping the batches changes the value, and the Canberra
-distance over the shares, sum |p_i - q_i| / (p_i + q_i)
-(Lance, G. N. & Williams, W. T. (1967), Mixed-data
+distance over the shares, sum |p_i - q_i| / (p_i +
+q_i) (Lance, G. N. & Williams, W. T. (1967), Mixed-data
 classificatory programs. I. Agglomerative systems, Australian
 Computer Journal 1(1), 15-20), so each label's share change is
 weighed against how common the label is in the two batches
@@ -113,8 +113,8 @@ leaves it undefined, never an invented infinity or a smoothed
 value, and a batch with no finals leaves it undefined, never
 zero. Beside them the Morisita-Horn
 similarity of the two share distributions (range 0 to 1,
-2 * sum(p_i * q_i) / (sum p_i^2 + sum q_i^2); Morisita, M.
-(1959), Measuring of interspecific association and similarity
+2 * sum(p_i * q_i) / (sum p_i^2 + sum q_i^2); Morisita,
+M. (1959), Measuring of interspecific association and similarity
 between communities, Memoirs of the Faculty of Science, Kyushu
 University, Series E (Biology) 3, 65-80; Horn, H. S. (1966),
 Measurement of "overlap" in comparative ecological studies,
@@ -139,8 +139,8 @@ https://doi.org/10.1109/LSP.2013.2288355): identical
 distributions give 0, disjoint labels give 2, and a batch with
 no finals leaves it undefined, never zero. Beside them the
 Ruzicka similarity over the shares,
-sum min(p_i, q_i) / sum max(p_i, q_i), range 0 to 1 (Ruzicka, M.
-(1958), Anwendung mathematisch-statisticher Methoden in der
+sum min(p_i, q_i) / sum max(p_i, q_i), range 0 to 1 (Ruzicka,
+M. (1958), Anwendung mathematisch-statisticher Methoden in der
 Geobotanik (synthetische Bearbeitung von Aufnahmen), Biologia,
 Bratislava 13, 647-661): identical distributions give 1,
 disjoint labels give 0, and a batch with no finals leaves it
@@ -181,8 +181,8 @@ cumulative percent (Pareto chart, Juran & De Feo, *Juran's Quality
 Handbook*); the cumulative comes from exact counts, so the last
 cause reaches 100.00, and no 80/20 cutoff or vital-few verdict is
 applied. Beside the ranking, the concentration of the dated
-errors over causes is shown as the Herfindahl-Hirschman index
-(the sum of the squared cause shares as fractions, 0 to 1;
+errors over causes is shown as the Herfindahl-Hirschman
+index (the sum of the squared cause shares as fractions, 0 to 1;
 Herfindahl 1950, Hirschman 1945,
 https://www.justice.gov/atr/herfindahl-hirschman-index); one
 cause only is a real 1.0000, no dated errors is undefined, and

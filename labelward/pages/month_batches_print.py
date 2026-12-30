@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from ..csv_writer import csv_writer
 from ..median_common import median_count_text, median_of_counts
+from ..number_text import exact_decimal_text
 from ..store_common import _csv_cell
 from ..store_periods_month_types import MonthRow as Month
 from .common import esc
@@ -146,7 +147,7 @@ records and clears nothing.</p>
             [b["excluded"] for b in month["batches"]]
         )
         excluded_text = (
-            "" if excluded_median is None else f"{float(excluded_median):.2f}"
+            "" if excluded_median is None else exact_decimal_text(excluded_median)
         )
         out = io.StringIO()
         writer = csv_writer(out)

@@ -37,9 +37,10 @@ labeler count, each such labeler weighted equally (NIST/SEMATECH
 e-Handbook 1.3.5.1); a labeler holding no assignment in the batch is
 not invented as a zero, no assignment at all is undefined, never
 zero, and no typical assignment count is imposed. Beside it, the
-printable register and every CSV row
-(`median_batch_assignments_per_task`) show the median assignment
-count per task named in the batch — the middle count, or the mean
+printable register and every CSV
+row (`median_batch_assignments_per_task`) show the median
+assignment count per task named in the batch — the middle count,
+or the mean
 of the two middle counts for an even task count, each such task
 weighted equally (NIST/SEMATECH e-Handbook 1.3.5.1); a task
 holding no assignment in the batch is not invented as a zero, no
@@ -58,8 +59,8 @@ an even labeler count; NIST/SEMATECH e-Handbook 1.3.5.1). A
 labeler holding no assignment in the register is not invented
 as a zero; with no assignment at all it is undefined, never
 zero, and no typical assignment count is imposed. Beside it,
-the printable register and every CSV row
-(`median_all_assignments_per_batch`) show the median
+the printable register and every CSV
+row (`median_all_assignments_per_batch`) show the median
 assignments per batch across batches: the middle assignment
 count per batch named in the register, each such batch
 weighted equally (the mean of the two middle counts for an
@@ -91,9 +92,9 @@ at least one assignment for the labeler counts once; no assignments
 means undefined (blank in CSV), never 0, and no typical batch size
 is set. The queue
 page also links a **Printable labeler queue** sheet and its CSV:
-that labeler's own assignments task by task in queue order
-(rework first, then pending, then the rest) on one clean page
-with no form, blind like the queue screen — never another
+that labeler's own assignments task by task in queue
+order (rework first, then pending, then the rest) on one clean
+page with no form, blind like the queue screen — never another
 labeler's name or answer. The queue screen, printable queue sheet,
 and every queue CSV row also show the median open assignments per
 batch for that labeler beside the open total (CSV column
@@ -113,9 +114,10 @@ any open send-back on one clean page with no form, ready to print or
 save as PDF and sign by hand — and the same assignment downloads as
 CSV; both read the same assignment as the screen and stay blind, so
 no other labeler's answer and no final ever appear on them.
-A box coordinate typed in a spelling that is not a plain number
-(such as `1_0` or `1e2`), or one carrying a control character,
-refuses by name naming the typed coordinate and saves nothing;
+A box coordinate typed in a spelling that is not a plain
+number (such as `1_0` or `1e2`), or one carrying a control
+character, refuses by name naming the typed coordinate and
+saves nothing;
 Arabic-Indic digits and a plain decimal fraction parse as the same
 number.
 Submitting again corrects the label; the previous answer stays in the

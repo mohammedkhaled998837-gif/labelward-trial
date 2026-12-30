@@ -17,6 +17,8 @@ from collections.abc import Iterable
 from decimal import Decimal
 from fractions import Fraction
 
+from .number_text import exact_decimal_text
+
 
 def median_of_fractions(values: Iterable[Fraction]) -> Fraction | None:
     """Middle value, or mean of the two middle values."""
@@ -39,7 +41,11 @@ def median_decimal_counts(counts: Iterable[int]) -> Decimal | None:
     median = median_of_counts(counts)
     if median is None:
         return None
-    return Decimal(median.numerator) / Decimal(median.denominator)
+    # A count median has denominator 1 or 2, so this is exact
+    # integer arithmetic, never a rounded division.
+    if median.denominator == 1:
+        return Decimal(median.numerator)
+    return Decimal(median.numerator * 5).scaleb(-1)
 
 
 def median_per_name(
@@ -61,4 +67,4 @@ def median_per_name(
 
 def median_count_text(median: Fraction | None) -> str:
     """Two-decimal median count, or undefined when there is none."""
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return "undefined" if median is None else exact_decimal_text(median)

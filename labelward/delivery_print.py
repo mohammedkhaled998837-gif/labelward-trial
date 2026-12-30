@@ -25,6 +25,7 @@ from fractions import Fraction
 from typing import TypedDict
 
 from .csv_writer import csv_writer
+from .number_text import exact_decimal_text
 from .store_common import _csv_cell
 from .store_delivery_types import (
     DeliveryFileBase,
@@ -79,7 +80,7 @@ def median_delivered_tasks_text(report: DeliveryPrintReport) -> str:
         for row in report["rows"]
         for note_file in row["files"]
     )
-    return "undefined" if median is None else f"{float(median):.2f}"
+    return "undefined" if median is None else exact_decimal_text(median)
 
 
 def _note_file(row: DeliveryRow) -> NoteFile:
@@ -171,6 +172,27 @@ def delivery_print_csv(report: DeliveryPrintReport) -> str:
     )
     median_text = median_delivered_tasks_text(report)
     for row in report["rows"]:
+        if not row["files"]:
+            writer.writerow(
+                [
+                    "" if row["version_no"] is None else row["version_no"],
+                    _csv_cell(row["kind"]),
+                    _csv_cell(row["status"]),
+                    _csv_cell(row["created_by"] or ""),
+                    _csv_cell(row["created_at"]),
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    median_text,
+                ]
+            )
         for note_file in row["files"]:
             writer.writerow(
                 [

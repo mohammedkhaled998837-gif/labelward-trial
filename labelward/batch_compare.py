@@ -31,6 +31,7 @@ from fractions import Fraction
 from typing import TypedDict
 
 from .csv_writer import csv_writer
+from .number_text import exact_decimal_text
 from .store_common import _csv_cell
 
 
@@ -185,7 +186,7 @@ def _float_text(value: float | None) -> str:
 def _median_text(value: Fraction | None) -> str:
     if value is None:
         return "undefined"
-    return f"{value.numerator / value.denominator:.2f}"
+    return exact_decimal_text(value)
 
 
 def compare_csv(report: CompareReport) -> str:

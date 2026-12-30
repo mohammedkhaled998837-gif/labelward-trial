@@ -35,6 +35,12 @@ class Observability1285Test(unittest.TestCase):
         self.assertGreaterEqual(record["duration_ms"], 0)
         self.assertNotIn("secret1285", stream.getvalue())
 
+    def test_made_up_action_word_is_not_logged_or_labelled(self) -> None:
+        from labelward.observability import route_template
+
+        self.assertEqual(route_template("/batch/1/mona-sameh"), "/batch/{id}/{action}")
+        self.assertEqual(route_template("/item/2/karim"), "/item/{id}/{action}")
+
     def test_metrics_endpoint_counts_real_requests(self) -> None:
         day = HttpDay()
         try:

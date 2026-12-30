@@ -160,7 +160,7 @@ class StoreQualityQueuesMixin(StoreQualityBaseMixin):
         """The uncertainty queue as CSV; refuses without a threshold."""
         return uncertainty_csv(self.uncertainty_queue(batch_id, threshold_text))
 
-    def duplicate_tasks(self, batch_id: int, threshold: float) -> DuplicateReport:
+    def duplicate_tasks(self, batch_id: int, threshold: float | str) -> DuplicateReport:
         """Duplicate/near-duplicate pairs at the lead's threshold.
 
         Real tasks only (gold never enters list_items); the
@@ -170,5 +170,5 @@ class StoreQualityQueuesMixin(StoreQualityBaseMixin):
             raise StoreError(f"batch {batch_id} not found; nothing was changed")
         return duplicate_report(self.list_items(batch_id), threshold)
 
-    def duplicate_tasks_csv(self, batch_id: int, threshold: float) -> str:
+    def duplicate_tasks_csv(self, batch_id: int, threshold: float | str) -> str:
         return duplicates_csv(self.duplicate_tasks(batch_id, threshold))

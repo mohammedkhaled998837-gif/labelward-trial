@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from ..csv_writer import csv_writer
 from ..median_common import median_count_text, median_of_counts
+from ..number_text import exact_decimal_text
 from ..store_batches_assign import LabelerQueueRow
 from ..store_batches_labelers import LabelerRow
 from ..store_common import _csv_cell
@@ -125,7 +126,7 @@ answer. Printing it records and clears nothing.</p>
             return None
         queue = self.store.assignments_for_labeler(labeler_id)
         median = median_open_assignments_per_batch(queue)
-        median_text = "" if median is None else f"{float(median):.2f}"
+        median_text = "" if median is None else exact_decimal_text(median)
         out = io.StringIO()
         writer = csv_writer(out)
         writer.writerow(

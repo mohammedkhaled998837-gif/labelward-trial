@@ -5,10 +5,11 @@ the screen, printed sheet and CSV keep reading the same
 medians from the same recorded handovers.
 """
 
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP
 from fractions import Fraction
 
 from ..median_common import median_of_counts, median_of_fractions
+from ..number_text import exact_decimal_text
 from ..store_handover import HandoverRow
 
 
@@ -29,10 +30,7 @@ def median_done_percent(handovers: list[HandoverRow]) -> str | None:
     )
     if median is None:
         return None
-    value = (Decimal(median.numerator) / Decimal(median.denominator)).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_UP
-    )
-    return format(value, "f")
+    return exact_decimal_text(median, rounding=ROUND_HALF_UP)
 
 
 def median_items_per_handover(handovers: list[HandoverRow]) -> str | None:
@@ -50,10 +48,7 @@ def median_items_per_handover(handovers: list[HandoverRow]) -> str | None:
     )
     if median is None:
         return None
-    value = (Decimal(median.numerator) / Decimal(median.denominator)).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_UP
-    )
-    return format(value, "f")
+    return exact_decimal_text(median, rounding=ROUND_HALF_UP)
 
 
 def median_handovers_per_creator(handovers: list[HandoverRow]) -> str | None:
@@ -80,7 +75,4 @@ def median_handovers_per_creator(handovers: list[HandoverRow]) -> str | None:
     median = median_of_counts(per_creator.values())
     if median is None:
         return None
-    value = (Decimal(median.numerator) / Decimal(median.denominator)).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_UP
-    )
-    return format(value, "f")
+    return exact_decimal_text(median, rounding=ROUND_HALF_UP)

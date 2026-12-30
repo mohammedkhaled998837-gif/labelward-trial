@@ -1,5 +1,8 @@
 ## Formats and measures, with their sources
 
+This page explains the file formats and measures the program reads
+and writes, with a short source note beside each rule.
+
 Verified references are in [docs/sources.md](sources.md); the
 short version, next to each rule:
 
@@ -108,3 +111,6 @@ Anything with no source — the label set, the overlap size, the quality
 bar, the review sample size, seed, and confidence level, any pass/fail reading of kappa or alpha — is a choice the QA lead
 makes in the program, by name. The program never invents it and never
 hides behind a default.
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

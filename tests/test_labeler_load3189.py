@@ -177,6 +177,24 @@ class LabelerLoadTest(unittest.TestCase):
                     self.store.labeler_load(text)
                 self.assertIn(named, str(caught.exception))
 
+    def test_huge_written_capacity_refused_or_read_as_written(self) -> None:
+        # Hand-read: 5000 zeros before 5 is the capacity 5, in
+        # either digit set; 5000 nines is no task count and is
+        # refused by name; a superscript two is not a capacity.
+        for text in ("Sara=" + "0" * 5000 + "5", "Sara=" + "٠" * 5000 + "٥"):
+            report = self.store.labeler_load(text)
+            rows = {r["labeler"]: r for r in report["rows"]}
+            self.assertEqual(rows["Sara"]["capacity"], 5)
+            self.assertEqual(rows["Sara"]["headroom"], -1)
+        for text, named in (
+            ("Sara=" + "9" * 5000, "too large"),
+            ("Sara=²", "not a whole number"),
+        ):
+            with self.subTest(named=named):
+                with self.assertRaises(StoreError) as caught:
+                    self.store.labeler_load(text)
+                self.assertIn(named, str(caught.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

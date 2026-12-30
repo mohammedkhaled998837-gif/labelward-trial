@@ -68,7 +68,7 @@ def parse_coco(
         out["errors"].append("COCO file contains no images; nothing was imported")
         return out
 
-    categories: dict[object, str] = {}
+    categories: dict[str, str] = {}
     labels: list[str] = []
     supercategories_set_aside = 0
     for index, cat in enumerate(sections["categories"], start=1):
@@ -101,7 +101,8 @@ def parse_coco(
                 "is not text; category rejected"
             )
             continue
-        if cat["id"] in categories:
+        cat_id = required(_id_text(cat["id"]), "checked category id")
+        if cat_id in categories:
             out["errors"].append(
                 f"category {index}: duplicate category id {cat['id']!r}; rejected"
             )
@@ -177,7 +178,7 @@ def parse_coco(
                 "characters); rejected"
             )
             continue
-        categories[cat["id"]] = cat_name
+        categories[cat_id] = cat_name
         labels.append(cat_name)
         if isinstance(supercategory, str) and supercategory.strip(" \t"):
             supercategories_set_aside += 1
@@ -212,7 +213,7 @@ def parse_coco(
     # the item dict is the one appended to the result, the typed
     # companions are how this parser keeps reading it back.
     items_by_image: dict[
-        object,
+        str,
         tuple[dict[str, object], list[ImportedAnnotation], float | None, float | None],
     ] = {}
     seen_ids: dict[str, str] = {}
@@ -381,7 +382,7 @@ def parse_coco(
             "source": image,
             "annotations": item_annotations,
         }
-        items_by_image[image["id"]] = (item, item_annotations, width, height)
+        items_by_image[external_id] = (item, item_annotations, width, height)
         out["items"].append(item)
 
     out["annotations_read"] = len(coco_annotations)

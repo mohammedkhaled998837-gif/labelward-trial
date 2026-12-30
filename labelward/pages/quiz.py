@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from ..csv_writer import csv_writer
 from ..median_common import median_of_fractions
+from ..number_text import exact_decimal
 from ..store_batches_labelers import LabelerRow
 from ..store_common import _csv_cell
 from ..store_quiz import QuizRow
@@ -35,9 +36,7 @@ def _median_best_percent(quiz: QuizRow) -> Decimal | None:
     )
     if median is None:
         return None
-    return (Decimal(median.numerator) / Decimal(median.denominator)).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_UP
-    )
+    return exact_decimal(median, rounding=ROUND_HALF_UP)
 
 
 def _median_best_text(quiz: QuizRow) -> str:

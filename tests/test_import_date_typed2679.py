@@ -30,6 +30,22 @@ class ImportDateTypedTest(unittest.TestCase):
         self.assertEqual(read_date(" 2027-04-15\t"), ("2027-04-15", "YYYY-MM-DD"))
         self.assertEqual(read_date("٢٠٢٧-٠٤-١٥")[0], "2027-04-15")
 
+    def test_impossible_written_time_refused(self) -> None:
+        # The date part is real in each of these; the written time
+        # is not a time of day, so the value must be refused by
+        # name instead of storing its date as if it read cleanly.
+        for value in (
+            "2027-04-15 99:99:99",
+            "2027-04-15T24:00",
+            "2027-04-15 12:60",
+            "2027-04-15 12:30:60",
+        ):
+            with self.assertRaises(ValueError) as caught:
+                read_date(value)
+            self.assertIn(value, str(caught.exception))
+        self.assertEqual(read_date("2027-04-15 23:59:59")[0], "2027-04-15")
+        self.assertEqual(read_date("2027-04-15T00:00")[0], "2027-04-15")
+
     def test_label_studio_and_coco_records_rejected(self) -> None:
         content = json.dumps(
             [ls_record(1, "\x0b2027-04-15"), ls_record(2, "2027-04-15")]

@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from ..csv_writer import csv_writer
 from ..median_common import median_of_counts
+from ..number_text import exact_decimal_text
 from ..store_common import _csv_cell
 from ..store_instructions_causes import CauseCategoryRow
 from ..store_training import ErrorPatterns
@@ -66,7 +67,7 @@ def median_category_patterns(counts: list[int]) -> Fraction | None:
 
 def median_category_errors_text(counts: list[int]) -> str:
     median = median_category_errors(counts)
-    value = "undefined" if median is None else f"{float(median):.2f}"
+    value = "undefined" if median is None else exact_decimal_text(median)
     return (
         f"Median categorised errors per named category: {value} "
         "(the middle per-category count, the mean of the two middle "
@@ -81,7 +82,7 @@ def median_category_errors_text(counts: list[int]) -> str:
 
 def median_category_patterns_text(counts: list[int]) -> str:
     median = median_category_patterns(counts)
-    value = "undefined" if median is None else f"{float(median):.2f}"
+    value = "undefined" if median is None else exact_decimal_text(median)
     return (
         f"Median error patterns per named category: {value} "
         "(the middle per-category pattern count, the mean of the "
@@ -168,12 +169,12 @@ dropped. Printing it records and clears nothing.</p>
         """One row per category, same rows as the sheet."""
         rows = self._category_rows()
         median = median_category_errors([errors for _, _, errors, _ in rows])
-        median_text = "" if median is None else f"{float(median):.2f}"
+        median_text = "" if median is None else exact_decimal_text(median)
         patterns_median = median_category_patterns(
             [patterns for _, patterns, _, _ in rows]
         )
         patterns_median_text = (
-            "" if patterns_median is None else f"{float(patterns_median):.2f}"
+            "" if patterns_median is None else exact_decimal_text(patterns_median)
         )
         out = io.StringIO()
         writer = csv_writer(out)

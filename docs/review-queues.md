@@ -15,8 +15,8 @@ it, and a done note, and review cannot be done before it was
 assigned. The same standing task and reviewer twice is refused,
 open entries are counted by reviewer and named by task, the done
 share is **undefined**, never 0, when nothing is assigned, and
-beside it the median days to finish of the standing done entries
-(done date minus assigned date, the middle value after the
+beside it the median days to finish of the standing done
+entries (done date minus assigned date, the middle value after the
 NIST/SEMATECH e-Handbook 1.3.5.1; **undefined** when nothing is
 done, never 0, and no finish-time target is invented), entries
 can be corrected, withdrawn, and restored from the screen with a
@@ -29,21 +29,21 @@ report as a clean paper/PDF page — candidates, counts, done share,
 median days to finish,
 open by reviewer, and every entry with withdrawn named — with no
 forms, so the printed sheet cannot disagree with the screen. The
-**Printable span review decisions** register
-(`/span-review/decisions/print`, CSV at
+**Printable span review decisions**
+register (`/span-review/decisions/print`, CSV at
 `/span-review/decisions.csv`) lists every recorded correction,
 withdrawal, and restore across batches as recorded, newest first,
 so who changed each entry and why keeps its paper trace. Beside
-the register counts, the printable register and every CSV row
-(`median_span_review_decisions_per_batch`) show the median span
+the register counts, the printable register and every CSV
+row (`median_span_review_decisions_per_batch`) show the median span
 review decisions per batch: the middle recorded correction,
 withdrawal, and restore decision count per batch named in the
 register, each such batch weighted equally (NIST/SEMATECH
 e-Handbook 1.3.5.1). A batch with no recorded decision is not
 invented as a zero, with no decision at all it is undefined,
 never 0, and no typical decision count is imposed. Beside the
-register counts, the printable register and every CSV row
-(`median_all_span_review_decisions_per_actor`) also show the
+register counts, the printable register and every CSV
+row (`median_all_span_review_decisions_per_actor`) also show the
 median span review decisions per named actor across batches: the
 middle recorded correction, withdrawal, and restore decision
 count per named actor across batches, each such actor weighted
@@ -75,22 +75,22 @@ a clean paper/PDF page — counts, done share, median days to
 finish, open by assignee,
 open tasks named, and every entry with withdrawn named — with no
 forms, so the printed sheet cannot disagree with the screen. The
-**Printable rework queue decisions** register
-(`/rework-queue/decisions/print`, CSV at
+**Printable rework queue decisions**
+register (`/rework-queue/decisions/print`, CSV at
 `/rework-queue/decisions.csv`) lists every recorded correction,
 withdrawal, and restore across batches as recorded, newest first,
 so who changed each entry and why keeps its paper trace. The
-register and every CSV row
-(`median_rework_queue_decisions_per_batch`) show the median
+register and every CSV
+row (`median_rework_queue_decisions_per_batch`) show the median
 recorded rework queue decision count per batch named in the
 register — the middle count, or the mean of the two middle
-counts for an even batch count, each such batch weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1); a batch with no recorded
+counts for an even batch count, each such batch weighted
+equally (NIST/SEMATECH e-Handbook 1.3.5.1); a batch with no recorded
 rework queue decision is not invented as a zero, no decision at
 all is undefined, never zero, and no typical decision count is
 imposed.
-The register and every CSV row
-(`median_all_rework_queue_decisions_per_actor`) also show the
+The register and every CSV
+row (`median_all_rework_queue_decisions_per_actor`) also show the
 median recorded rework queue decision count per named actor
 across batches — the middle count, or the mean of the two
 middle counts for an even actor count, each such actor weighted
@@ -148,8 +148,8 @@ quality bar that sends individual work back. The **Printable
 quality gate sheet** linked from the gate page is the same report
 as a clean paper/PDF page — counts and every gate with withdrawn
 named — with no forms, so the printed verdict cannot disagree with
-the screen. The **Printable quality gate decisions** register
-(`/quality-gate/decisions/print`, CSV at
+the screen. The **Printable quality gate decisions**
+register (`/quality-gate/decisions/print`, CSV at
 `/quality-gate/decisions.csv`) lists every recorded correction,
 withdrawal, and restore across batches as recorded, newest first,
 so who changed each gate and why keeps its paper trace. Beside
@@ -163,12 +163,12 @@ Measures of Location), on every CSV row as
 recorded quality gate decision is not invented as a zero, with
 no decision at all the median is undefined, never zero, and no
 typical decision count is imposed.
-The register and every CSV row
-(`median_all_quality_gate_decisions_per_actor`) also show the
+The register and every CSV
+row (`median_all_quality_gate_decisions_per_actor`) also show the
 median recorded quality gate decision count per named actor
 across batches — the middle count, or the mean of the two middle
-counts for an even actor count, each such actor weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1); a decision with no recorded
+counts for an even actor count, each such actor weighted
+equally (NIST/SEMATECH e-Handbook 1.3.5.1); a decision with no recorded
 actor stays outside with no actor invented, an actor with no
 recorded decision is not invented as a zero, no named actor at
 all is undefined, never zero, and no typical decision count is

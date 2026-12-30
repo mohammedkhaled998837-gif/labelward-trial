@@ -35,11 +35,13 @@ pending until you mark it paid with the paid date, who paid it, and
 the payment reference; marking it pending again takes a reason. A
 paid date before the wage period ends is refused by name, so a
 future period cannot be paid today and hours later in the period
-are never missed.
-The batch page shows total, paid, remaining, and the paid percent
-(Decimal; a zero-total batch shows **undefined**), beside the
-**median line amount**: the middle line amount (the mean of the
-two middle amounts for an even count, exact Decimal), paid and
+are never missed. A paid date in the future is also refused by
+name: a payment cannot already have been made tomorrow.
+The batch page shows total, paid, remaining, and the paid
+percent (Decimal; a zero-total batch shows **undefined**),
+beside the **median line amount**: the middle line
+amount (the mean of the two middle amounts for an even
+count, exact Decimal), paid and
 pending lines both standing in it, after the NIST/SEMATECH
 e-Handbook of Statistical Methods, 1.3.5.1 Measures of Location.
 A batch with no lines has no median — undefined, never 0 — and no

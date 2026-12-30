@@ -127,9 +127,10 @@ control-only value, is refused naming the field and its `U+XXXX`
 code instead of reading as blank so the entry date silently
 replaces it.
 
-The import report lists **every** error at once with its line number
-(CSV) or record number (JSON), and counts records read, imported, and
-rejected, plus annotations read, imported, rejected, and cancelled —
+The import report lists **every** error at once with its line
+number (CSV) or record number (JSON), and counts records
+read, imported, and rejected, plus annotations read,
+imported, rejected, and cancelled —
 annotations read always equals imported + rejected + cancelled, so no
 annotation is read and then left unaccounted for. It
 shows the encoding and delimiter the file was read with, and it can be
@@ -189,9 +190,10 @@ nothing says **"0 imported — nothing was imported"**; it never says
 success. A file whose shape would silently drop part of itself is
 refused by name with 0 imported: a CSV header that repeats a column
 name (`id,id` — the second column would replace the first), a CSV
-header column with a blank name or a control character in its name
-(named by column position, with its U+XXXX code), and a
-CSV label cell carrying a control character is refused naming its
+header column with a blank name or a control character in
+its name (named by column position, with its U+XXXX code),
+and a CSV label cell carrying a control character is
+refused naming its
 line, the label column, and its U+XXXX code instead of being
 stripped to the clean label or read as empty, and a
 JSON object that repeats a key. A CSV task-id or labeler cell
@@ -231,9 +233,10 @@ file name, category name, label choices, and `completed_by_name`
 must be text, and a COCO annotation's `image_id`/`category_id`
 must be an id as written, so `true` never lands a box on image 1.
 An annotator name in the file (`completed_by_name`, or the name you
-give a `completed_by` id) is read as written: a control character
-(except tab) or a blank name rejects that annotation naming its
-record and the `U+XXXX` code, instead of creating a second,
+give a `completed_by` id) is read as written: a control
+character (except tab) or a blank name rejects that
+annotation naming its record and the `U+XXXX` code, instead
+of creating a second,
 invisible labeler beside the clean name and splitting agreement;
 space/tab padding around a name reads as the clean name. A label entry in the file (`choices`, `rectanglelabels`, `labels`) is read as written the same way: a control character (except tab) or a blank label rejects that annotation naming its record, the field, and the `U+XXXX` code, instead of importing as the clean label or being stored as an empty label; clean, look-alike, and space/tab-padded labels import under the set's spelling as before. A span's offsets in the file (`labels` start/end) are read as written the same way: a present offset that is not a whole JSON number, a negative offset, or an end before its start rejects that record naming the annotation, the field, and the value, instead of being stored as a span nobody wrote; absent offsets stay absent and clean offsets import as before. A span's text in the file (`labels` value.text) is read as written the same way: a present span text that is not text, or that carries a control character other than tab/CR/LF, rejects that record naming the annotation and the value or `U+XXXX` code, instead of being stored and delivered as a span nobody wrote; absent text stays absent and clean text imports exactly as written. A result's source in the file is read as written the same way: a present source that is not text, is blank, or carries a control character other than tab rejects that record naming the annotation and the value or `U+XXXX` code, instead of being stored and delivered as an origin nobody wrote; absent source stays absent and clean source imports exactly as written. An annotation's `lead_time` in the file (the seconds the labeler spent) is read as written the same way: a present value that is not a finite JSON number of seconds not below 0 rejects that record naming the annotation and the value, instead of the timing being dropped in silence or read as seconds nobody wrote; absent and null stay absent and a clean lead_time is carried exactly. An annotation's `created_at`/`updated_at` in the file are read as written the same way: a present value that is blank, carries a control character (except tab), or is not text rejects that record naming the annotation, the field, and the value or `U+XXXX` code, instead of the annotation's times being dropped in silence clean or poisoned alike; absent and null stay absent and clean times are carried exactly, cancelled annotations included. A result's `from_name`/`to_name` in the file are read as written the same way: a present name that is not text, is blank, or carries a control character other than tab rejects that record naming the annotation, the field, and the value or `U+XXXX` code, instead of never matching the chosen name and being set aside with an invisible character in the warning; absent names stay absent and clean names behave as before. A rectangle result's image dimensions and rotation in the file (`original_width`/`original_height`, `rotation`) are read as written the same way: present dimensions must come as a pair of finite JSON numbers above 0, and a present dimension that is not one, a one-sided dimension, or a present rotation that is not a finite JSON number rejects that record naming the field and the value (the missing field for a one-sided dimension), instead of becoming an image size or a rotation nobody wrote; absent values stay absent and clean values import as before. The same rotation reading applies to a `choices` or `labels` result, whose rotation is carried the same way: a present rotation that is not a finite JSON number rejects that record naming the annotation and the value, instead of being stored as degrees nobody wrote. A source annotation or result id in the file is read as written the same way: a present id that is blank, carries a control character (except tab), or is not text or a whole JSON number rejects that record naming the annotation, the field, and the value or `U+XXXX` code, instead of being stored as an identity nobody wrote; absent ids stay absent and clean ids import exact. A task's `created_at` in the file is read as written the same way: a present value that is blank, carries a control character (except tab), or is not text rejects that record naming the record and the value or `U+XXXX` code, instead of being stored in the task metadata as a time nobody wrote or silently dropped; absent stays absent and clean text imports exactly. A task's `updated_at` is read the same way and carried into the same metadata, instead of being dropped in silence clean or poisoned alike. A task's `project` in the file is read as written the same way: a present value that is blank, carries a control character (except tab), or is not text or a whole JSON number rejects that record naming the record and the value or `U+XXXX` code, instead of which project the task came from being dropped in silence; absent and null stay absent and a clean project is carried exactly into the same metadata. The other task `data` fields carried into metadata are read as written the same way: a control character other than tab/CR/LF in a metadata field name or string value, nested values included, rejects that record naming the field and the `U+XXXX` code, instead of being stored and delivered invisibly; clean metadata imports exactly as written. A task text field over 16,777,216 characters is rejectednaming the field, its length, and the limit (the same deliberate
 limit in CSV and Label Studio files), and a NUL character in the
@@ -264,9 +267,10 @@ date, the normalized date, and how it was read.
 
 **Worked example** — `fixtures/clean/label-studio-export.json`:
 batch name `support-messages-december`, format Label Studio JSON, task
-type Classification, label set `positive` / `negative` / `neutral`
-(one per line), encoding UTF-8, text field `text`, image field
-`image`, `from_name` `sentiment`, date field `received_date`, labeler
+type Classification, label set `positive` / `negative` /
+`neutral` (one per line), encoding UTF-8, text field
+`text`, image field `image`, `from_name` `sentiment`, date
+field `received_date`, labeler
 names `11=Sara` and `12=Omar`. Expected report: 12
 records read, 12 imported, 0 rejected; 23 annotations (22 labels, 1
 cancelled). The typed label set and labeler names are read as

@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from ..csv_writer import csv_writer
 from ..median_common import median_count_text, median_decimal_counts, median_of_counts
+from ..number_text import exact_decimal_text
 from ..store_common import _csv_cell
 from ..store_periods_split import SplitRow
 from ..store_projects_types import ProjectHistoryRow, ProjectRow
@@ -332,9 +333,13 @@ class ProjectsPagesMixin(PagesShellContract):
                     state,
                     project["batch_count"],
                     _csv_cell(detail),
-                    "" if median is None else f"{median:.2f}",
-                    "" if median_history is None else f"{median_history:.2f}",
-                    "" if median_creator is None else f"{float(median_creator):.2f}",
+                    "" if median is None else exact_decimal_text(median),
+                    ""
+                    if median_history is None
+                    else exact_decimal_text(median_history),
+                    ""
+                    if median_creator is None
+                    else exact_decimal_text(median_creator),
                 ]
             )
         return out.getvalue().encode()

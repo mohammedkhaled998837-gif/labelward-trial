@@ -9,7 +9,7 @@ import datetime
 import json
 import os
 import sqlite3
-from typing import TYPE_CHECKING
+import tempfile
 
 from .store_backup_types import (
     BackupManifest,
@@ -34,18 +34,9 @@ class StoreBackupRestoreMixin(StoreBackupVerifyMixin, StoreContract):
     # Provided by the host store class this mixin is combined into.
     path: str
 
-    if TYPE_CHECKING:
-
-        @staticmethod
-        def _file_sha256(path: str) -> str: ...
-
-        @staticmethod
-        def _ro_uri(path: str) -> str: ...
-
-        @classmethod
-        def _backup_facts(
-            cls, conn: sqlite3.Connection
-        ) -> tuple[dict[str, int | None], list[DeliveryFact]]: ...
+    # The host-provided _file_sha256, _ro_uri, and _backup_facts
+    # type stubs are declared once on StoreBackupVerifyMixin and
+    # inherited here.
 
     def restore_backup(
         self,
@@ -174,7 +165,15 @@ class StoreBackupRestoreMixin(StoreBackupVerifyMixin, StoreContract):
                 ) from None
         directory = os.path.dirname(target_abs)
         os.makedirs(directory, exist_ok=True)
-        temp_path = target_abs + ".restore-partial"
+        # Unique temp name beside the target: a leftover partial
+        # from an interrupted restore, or a second restore running
+        # at the same time, is never overwritten or read as ours.
+        temp_fd, temp_path = tempfile.mkstemp(
+            dir=directory,
+            prefix=os.path.basename(target_abs) + ".restore-partial-",
+            suffix=".sqlite3",
+        )
+        os.close(temp_fd)
         try:
             source = sqlite3.connect(self._ro_uri(backup_path), uri=True)
             try:

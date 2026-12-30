@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Protocol, TypedDict
 
 from .csv_writer import csv_writer
 from .dataset_split import SPLIT_NAMES, assign, parse_shares
+from .number_text import exact_decimal_text
 from .store_batches_types import BatchRow
 from .store_common import StoreError, _csv_cell
 from .store_contract import StoreContract
@@ -126,8 +127,7 @@ class StoreSplitMixin(StoreContract):
                 median = Fraction(ordered[middle])
             else:
                 median = Fraction(ordered[middle - 1] + ordered[middle], 2)
-            exact_median = Decimal(median.numerator) / Decimal(median.denominator)
-            median_final_tasks_per_label = str(exact_median.quantize(Decimal("0.01")))
+            median_final_tasks_per_label = exact_decimal_text(median)
         # Actual share of the population beside the declared share, and
         # the difference in percentage points (actual minus declared).
         # Stratified allocation runs per label, so the two can differ;

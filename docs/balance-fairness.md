@@ -78,9 +78,9 @@ count as a share of the labels present — undefined with
 no finals, and a real 1 with one label present. Heip
 evenness (Heip 1974, Journal of the Marine Biological
 Association of the United Kingdom 54, 555-557,
-https://doi.org/10.1017/S0025315400022736) is
-(effective labels - 1) / (S - 1) over the labels
-present, the Shannon effective count rescaled between
+https://doi.org/10.1017/S0025315400022736) is (effective
+labels - 1) / (S - 1) over the labels present, the Shannon
+effective count rescaled between
 one label and all S — undefined with no finals and with
 one label present, where the denominator is 0. Buzas-Gibson
 evenness (Buzas and Gibson 1969, Science 163, 72-75) is
@@ -113,9 +113,10 @@ out-of-range, unknown-labeler, or non-100-sum targets are refused
 by name, and the CSV download carries assigned count, actual
 share, target, expected count, and the count and
 percentage-point deltas per labeler, plus the total variation
-distance between the actual and entered target distributions
-(half the sum of absolute percentage-point differences over every
-row; **undefined**, never 0, without standing assignments or when
+distance between the actual and entered target
+distributions (half the sum of absolute percentage-point
+differences over every row; **undefined**, never 0, without
+standing assignments or when
 any row has no entered target, because an omitted target is not
 treated as 0, and no fair/unfair band is imposed), plus the
 Herfindahl concentration of the actual shares (sum of squared
@@ -150,15 +151,17 @@ divided by the mean, the relative spread of Pearson (1896),
 Philosophical Transactions of the Royal Society A 187,
 253-318, https://en.wikipedia.org/wiki/Coefficient_of_variation;
 0 is perfect equality), plus the Atkinson index of the standing
-counts over the rows shown at inequality aversion epsilon = 1
-(1 minus the geometric mean divided by the arithmetic mean,
-after Atkinson (1970), On the measurement of inequality,
+counts over the rows shown at inequality aversion epsilon
+= 1 (1 minus the geometric mean divided by the arithmetic
+mean, after Atkinson (1970), On the measurement of
+inequality,
 Journal of Economic Theory 2, 244-263,
 https://en.wikipedia.org/wiki/Atkinson_index; 0 is perfect
 equality and a zero-count row makes it exactly 1), plus Jain's
-fairness index of the standing counts over the rows shown
-((sum of counts) squared divided by rows times the sum of
-squared counts, after Jain, Chiu & Hawe (1984), A Quantitative
+fairness index of the standing counts over the rows
+shown ((sum of counts) squared divided by rows times the sum
+of squared counts, after Jain, Chiu & Hawe (1984), A
+Quantitative
 Measure of Fairness and Discrimination for Resource Allocation
 in Shared Computer Systems, DEC-TR-301,
 https://en.wikipedia.org/wiki/Fairness_measure; 1 is perfect

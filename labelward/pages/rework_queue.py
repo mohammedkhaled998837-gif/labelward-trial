@@ -2,10 +2,10 @@
 
 from typing import TYPE_CHECKING, Protocol
 
+from ..queue_counts import median_finish_phrase
 from ..rework_queue import (
     ReworkCandidate,
     ReworkReport,
-    median_finish_phrase,
 )
 from ..store_batches_types import BatchRow
 from .common import (
@@ -91,7 +91,7 @@ class ReworkQueuePagesMixin(PagesShellContract):
         Standing {report["standing"]}, open {report["open"]},
         done {report["done"]}, withdrawn {report["withdrawn"]}
         named beside the total; done share {percent_text},
-        {median_finish_phrase(report)} for the standing done
+        {median_finish_phrase(report["median_days_to_finish"])} for the standing done
         entries (done date minus assigned date; undefined, never
         0, when nothing is done, and no finish-time target is
         invented). Open by assignee: {esc(open_by)}. Open now:

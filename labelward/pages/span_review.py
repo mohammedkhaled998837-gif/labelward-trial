@@ -2,10 +2,10 @@
 
 from typing import TYPE_CHECKING, Protocol
 
+from ..queue_counts import median_finish_phrase
 from ..span_review import (
     SpanReviewCandidate,
     SpanReviewSummary,
-    median_finish_phrase,
 )
 from ..store_batches_types import BatchRow
 from .common import (
@@ -63,6 +63,7 @@ class SpanReviewPagesMixin(PagesShellContract):
             or "none"
         )
         open_items = ", ".join(report["open_items"]) or "none"
+        median_phrase = median_finish_phrase(report["median_days_to_finish"])
         candidates = (
             "; ".join(
                 f"{c['external_id']} ({c['answers']})" for c in report["candidates"]
@@ -98,7 +99,7 @@ class SpanReviewPagesMixin(PagesShellContract):
         Standing {report["standing"]}, open {report["open"]},
         done {report["done"]}, withdrawn {report["withdrawn"]}
         named beside the total; done share {percent_text},
-        {median_finish_phrase(report)} (done date minus assigned
+        {median_phrase} (done date minus assigned
         date over the standing done entries, the middle value;
         undefined when nothing is done, never 0, and no
         finish-time target is invented).

@@ -60,11 +60,16 @@ def _final_by_labeler_id(state: ItemStateRow) -> tuple[int, str]:
     final_by = final["by"] or ""
     if final["provenance"] == "adjudicated":
         return 0, final_by
-    for sub in state["all_submissions"]:
-        if sub["labeler_name"] in final_by:
+    # Only standing submissions can have made the final: a withdrawn
+    # namesake whose name is a substring of a standing labeler's
+    # ("Mona" inside "Mona Lisa, Sara") must not be credited.
+    standing = [sub for sub in state["all_submissions"] if sub["status"] != "withdrawn"]
+    names = final_by.split(", ")
+    for sub in standing:
+        if sub["labeler_name"] in names:
             return sub["labeler_id"], sub["labeler_name"]
-    if state["all_submissions"]:
-        sub = state["all_submissions"][0]
+    if standing:
+        sub = standing[0]
         return sub["labeler_id"], sub["labeler_name"]
     return 0, final_by
 

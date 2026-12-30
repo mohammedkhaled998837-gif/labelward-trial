@@ -1,5 +1,8 @@
 # Labelward — sources
 
+This page explains the source behind every format and measure the
+program uses, and what stays the QA lead's own choice.
+
 Every format and every measure the program uses, with the exact source it was
 verified from. Verified 2026-12-29. Items marked **unverified** must not be
 hard-coded as rules; where a rule has no source, the QA lead decides it in
@@ -3730,3 +3733,6 @@ note and on every delivery-note CSV row
   and never summed across formats. With no delivered file the
   median is undefined, never zero, and no typical file size is
   applied.
+
+Sources: the verified references are collected in
+[sources.md](sources.md) — this page.

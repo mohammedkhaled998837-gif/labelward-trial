@@ -11,7 +11,14 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, cast
 
 from .csv_writer import csv_writer
-from .store_common import StoreError, _csv_cell, atomic_press, now_iso, recorded_date
+from .store_common import (
+    StoreError,
+    _csv_cell,
+    actual_date,
+    atomic_press,
+    now_iso,
+    recorded_date,
+)
 from .store_common import required_name as _required
 from .store_contract import StoreContract
 from .store_wages import exact_quantize
@@ -136,6 +143,7 @@ class StorePayoutActionsMixin(StoreContract):
                 "ends, so hours later in the period would be missed; "
                 "pay on or after the period end; nothing was saved"
             )
+        actual_date(when, "the paid date")
         who = _required(paid_by, "who paid it")
         ref = _required(payment_reference, "the payment reference")
         with self.atomic("saving the payout change"):

@@ -1,5 +1,6 @@
 """Shared contract and print scaffolding for batch quality screens."""
 
+from decimal import Decimal
 from typing import TYPE_CHECKING, Protocol
 
 from ..balance import BalanceReport
@@ -43,7 +44,9 @@ class QualityStore(Protocol):
         self, batch_id: int, criterion: str | None = None
     ) -> TriageReport: ...
 
-    def duplicate_tasks(self, batch_id: int, threshold: float) -> DuplicateReport: ...
+    def duplicate_tasks(
+        self, batch_id: int, threshold: float | str
+    ) -> DuplicateReport: ...
 
     def label_balance(
         self, batch_id: int, targets_text: str | None = None
@@ -77,7 +80,7 @@ class QualityStore(Protocol):
     ) -> UncertaintyReport: ...
 
 
-def _batches_quality_rate_text(value: float | None) -> str:
+def _batches_quality_rate_text(value: Decimal | float | None) -> str:
     return "undefined" if value is None else f"{value:.4f}"
 
 

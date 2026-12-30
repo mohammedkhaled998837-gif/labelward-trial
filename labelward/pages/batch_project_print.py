@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from ..csv_writer import csv_writer
 from ..median_common import median_of_counts
+from ..number_text import exact_decimal_text
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
 from ..store_projects_types import ProjectHistoryRow
@@ -50,9 +51,7 @@ def _median_text(changes: Iterable[Mapping[str, object]]) -> str:
     median = median_batch_project_changes_per_actor(changes)
     if median is None:
         return "undefined"
-    if median.denominator == 1:
-        return f"{median.numerator}.00"
-    return f"{median.numerator // 2}.50"
+    return exact_decimal_text(median)
 
 
 class BatchProjectPrintStore(Protocol):

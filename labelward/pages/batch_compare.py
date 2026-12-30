@@ -4,6 +4,7 @@ from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
 from ..batch_compare import CompareReport
+from ..number_text import exact_decimal_text
 from ..store_batches_types import BatchRow
 from .common import PagesShellContract, esc
 from .print_style import PRINT_SIGN_FOOTER, print_head
@@ -26,8 +27,7 @@ def _measure(value: float | None) -> str:
 def _median(value: Fraction | None, signed: bool = False) -> str:
     if value is None:
         return "undefined"
-    number = value.numerator / value.denominator
-    return f"{number:+.2f}" if signed else f"{number:.2f}"
+    return exact_decimal_text(value, signed=signed)
 
 
 class BatchComparePagesMixin(PagesShellContract):

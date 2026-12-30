@@ -21,9 +21,8 @@ from .queue_common import (
     QUEUE_CSV_TAIL_HEADER,
     QueueRowBase,
     queue_csv_tail,
-    queue_report_counts,
-    queue_standing_open,
 )
+from .queue_counts import queue_report_parts
 from .store_common import _csv_cell, csv_text
 
 
@@ -54,26 +53,18 @@ class SpanReviewSummary(TypedDict):
     open_items: list[str]
 
 
-def median_finish_phrase(report: SpanReviewSummary) -> str:
-    median = report["median_days_to_finish"]
-    if median is None:
-        return "median days to finish undefined (nothing done yet)"
-    return f"median {format(median, 'f')} days to finish"
-
-
 def span_review_summary(
     candidates: list[SpanReviewCandidate], rows: list[SpanReviewRow]
 ) -> SpanReviewSummary:
-    standing, open_rows = queue_standing_open(rows)
-    by_person: dict[str, int] = {}
-    for row in open_rows:
-        by_person[row["reviewer"]] = by_person.get(row["reviewer"], 0) + 1
+    counts, by_person, open_items = queue_report_parts(
+        rows, lambda r: r["reviewer"], lambda r: r["external_id"]
+    )
     return {
         "candidates": candidates,
         "rows": rows,
-        **queue_report_counts(rows, standing, open_rows),
+        **counts,
         "open_by_reviewer": by_person,
-        "open_items": sorted(r["external_id"] for r in open_rows),
+        "open_items": open_items,
     }
 
 

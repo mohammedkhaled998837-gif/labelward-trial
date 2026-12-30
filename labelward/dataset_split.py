@@ -18,6 +18,7 @@ import hashlib
 from decimal import Decimal, InvalidOperation
 
 from .store_common import StoreError
+from .store_wages_money import exact_sum
 
 SPLIT_NAMES = ("train", "validation", "test")
 
@@ -39,7 +40,7 @@ def parse_shares(
         if not value.is_finite() or value < 0 or value > 100:
             raise StoreError(f"{name} share {text!r} is outside 0 to 100 percent")
         shares.append(value)
-    total = sum(shares, Decimal(0))
+    total = exact_sum(shares)
     if total != 100:
         raise StoreError(
             f"shares add up to {total} percent, not 100; "

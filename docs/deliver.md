@@ -50,9 +50,10 @@ deliverable + blocked + excluded, final counts, open rework, and
 one row per task with its state and reason — read from the same
 plan as the screen, with signature lines; the same plan downloads
 as CSV, one row per task, with formula cells escaped. Beside the
-counts, the Deliver screen, the sheet, and every plan CSV row
-(`deliverable_percent`) show the deliverable share: deliverable
-tasks over imported tasks, two decimals half-up. With nothing
+counts, the Deliver screen, the sheet, and every plan CSV
+row (`deliverable_percent`) show the deliverable share:
+deliverable tasks over imported tasks, two decimals half-up.
+With nothing
 imported the share is undefined, never 0, and no
 deliverable-share target is set for you. Beside it, the same
 screen, sheet, and every plan CSV row (`blocked_percent`) show
@@ -61,9 +62,10 @@ decimals half-up, with excluded tasks outside the numerator
 because they were set aside explicitly. With nothing imported
 the blocked share is undefined, never 0, and no blocked-share
 target is set for you. Beside it, the screen,
-the sheet, and every plan CSV row
-(`median_blocked_per_reason`) show the median blocked tasks
-per recorded reason: the middle blocked count per reason, or
+the sheet, and every plan CSV
+row (`median_blocked_per_reason`) show the median blocked
+tasks per recorded reason: the middle blocked count per
+reason, or
 the mean of the two middle counts for an even reason count,
 each recorded reason weighted equally (NIST/SEMATECH
 e-Handbook 1.3.5.1). Deliverable and excluded tasks stay
@@ -84,10 +86,11 @@ screen and on the printed note, and as the last column of every
 delivery-note CSV row (`median_delivered_tasks_per_file`), stands
 the median delivered tasks per delivered file: the middle recorded
 delivered count among the note's files, or the mean of the two
-middle counts for an even file count, each file weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1); with no delivered file it is
-undefined, never 0, and no typical file size is set. The same note
-downloads as CSV, one row per file, with formula cells escaped.
+middle counts for an even file count, each file weighted
+equally (NIST/SEMATECH e-Handbook 1.3.5.1); with no delivered
+file it is undefined, never 0, and no typical file size is
+set. The same note downloads as CSV, one row per file, with
+formula cells escaped.
 
 The batch's **Printable delivery history** sheet prints the whole
 frozen register from the Deliver screen — every delivery version
@@ -96,9 +99,10 @@ file with its counts and full SHA-256 — read from the same rows as
 the screen, with signature lines; the same register downloads as
 CSV, one row per file with its version's status, with formula
 cells escaped. Beside the versions, the Deliver screen, the
-sheet, and every delivery-history CSV row
-(`median_files_per_version`) show the **median files per delivery
-version**: the middle per-version file count, or the mean of the
+sheet, and every delivery-history CSV
+row (`median_files_per_version`) show the **median files per
+delivery version**: the middle per-version file count, or the
+mean of the
 two middle counts for an even number of versions (median
 definition: [docs/sources.md](sources.md)); every recorded
 version counts once, files with no version number stay out, with
@@ -109,17 +113,19 @@ deliveries across batches** register (`/all-deliveries/print`, CSV
 at `/all-deliveries.csv`) lists every frozen delivery version and
 file handed out across batches as recorded, newest first, so who
 delivered each version and why keeps its paper trace. Beside the
-register counts, the printable register and every CSV row
-(`median_delivery_versions_per_batch`) show the median delivery
-versions per batch: the middle frozen delivery-version count per
-batch named in the register, or the mean of the two middle counts
-for an even batch count, each such batch weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1); a batch never delivered is
-not invented as a zero, with no delivery version at all it is
-undefined, never zero, and no typical version count is imposed.
-Beside it, the printable register and every CSV row
-(`median_all_delivery_versions_per_creator`) show the median
-delivery versions per creator across batches: the middle frozen
+register counts, the printable register and every CSV
+row (`median_delivery_versions_per_batch`) show the median
+delivery versions per batch: the middle frozen
+delivery-version count per batch named in the register, or the
+mean of the two middle counts for an even batch count, each
+such batch weighted equally (NIST/SEMATECH e-Handbook
+1.3.5.1); a batch never delivered is not invented as a zero,
+with no delivery version at all it is undefined, never zero,
+and no typical version count is imposed. Beside it, the
+printable register and every CSV
+row (`median_all_delivery_versions_per_creator`) show the
+median delivery versions per creator across batches: the
+middle frozen
 delivery-version count per named creator, or the mean of the two
 middle counts for an even creator count, each such creator
 weighted equally (NIST/SEMATECH e-Handbook 1.3.5.1); a version
@@ -137,9 +143,10 @@ File names are the batch name (slugified) plus a suffix:
 | COCO JSON | `<batch>-coco.json` | Image work only: images, annotations with `bbox` `[x, y, width, height]` in pixels, categories. A classification batch produces no COCO file and says why |
 | Quality report | `<batch>-quality-report.md` (and `.json`) | Counts, overlap, original and current agreement with sources, disagreements and adjudication reasons, per-labeler profiles, work sent back and its outcome, exclusions |
 
-In Label Studio and COCO files, only a canonical ASCII decimal task id
-(no leading zeros, at most 18 digits) becomes the numeric `id` itself.
-Any other id — non-ASCII digits, leading zeros, very long digit strings,
+In Label Studio and COCO files, only a canonical ASCII decimal
+task id (no leading zeros, at most 18 digits) becomes the
+numeric `id` itself. Any other id — non-ASCII digits, leading
+zeros, very long digit strings,
 or text — is carried verbatim as `external_id` and the numeric id is a
 sequential number that cannot collide with a converted one, so no task
 identity is rewritten or lost in delivery.

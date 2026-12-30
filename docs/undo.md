@@ -11,15 +11,16 @@ batch and labeler renamed; swapped labeler names corrected; labeler
 records merged and the merge undone (who swaps, merges, or
 undoes is read as typed: a control character in that name is
 refused by name and code, and nothing changes);
-the **Printable labeler name swaps** register
-(`/labelers/name-swaps/print`, CSV at `/labelers/name-swaps.csv`)
-prints every recorded name swap newest first with who corrected
+the **Printable labeler name swaps**
+register (`/labelers/name-swaps/print`, CSV at
+`/labelers/name-swaps.csv`) prints every recorded name swap
+newest first with who corrected
 it (not recorded named), from the same recorded swaps, and
 printing swaps nothing back. The register and every CSV row (`median_name_swaps_per_actor`) show the median recorded name swap count per recorded actor named in the register — the middle count, or the mean of the two middle counts for an even actor count, each such actor weighted equally (NIST/SEMATECH e-Handbook 1.3.5.1); a swap with no actor recorded is not grouped under an invented actor, no recorded actor at all is undefined, never zero, and no typical swap count is imposed; the **Printable labeler merges** register prints every merge
 newest first with standing or undone named and who merged,
 with the same register as CSV, read from the same rows as the
-Labelers screen. The register and every CSV row
-(`median_standing_labeler_merges_per_kept_labeler`) show the
+Labelers screen. The register and every CSV
+row (`median_standing_labeler_merges_per_kept_labeler`) show the
 median standing merge count per kept labeler named by a standing
 merge in the register — the middle count, or the mean of the two
 middle counts for an even kept-labeler count, each such kept

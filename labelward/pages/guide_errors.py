@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 from ..csv_writer import csv_writer
 from ..median_common import median_of_counts
+from ..number_text import exact_decimal_text
 from ..store_common import _csv_cell
 from .cause_categories_print import (
     median_category_errors_text,
@@ -39,7 +40,7 @@ class GuideErrorsPagesMixin(GuidePageContract):
     @classmethod
     def _median_pattern_text(cls, patterns: list[ErrorPattern]) -> str:
         median = cls._median_pattern_errors(patterns)
-        value = "undefined" if median is None else f"{float(median):.2f}"
+        value = "undefined" if median is None else exact_decimal_text(median)
         return (
             f"Median pattern size: {value} errors per pattern "
             "(the middle pattern count, the mean of the two middle "
@@ -271,7 +272,7 @@ taxonomy. Uncategorised errors are counted, not hidden:
             ]
         )
         median = self._median_pattern_errors(result["patterns"])
-        median_text = "" if median is None else f"{float(median):.2f}"
+        median_text = "" if median is None else exact_decimal_text(median)
         for p in result["patterns"]:
             writer.writerow(
                 [

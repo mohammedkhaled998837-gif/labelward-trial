@@ -22,15 +22,15 @@ split exports to CSV, one row per final task with its final label
 and split and the declared shares, seed, and stratification on
 every row. Beside each count, the screen, the printable sheet, and
 the CSV show the actual share of the split and its signed
-difference from the declared share in percentage points
-(`actual_train_percent` and `train_difference_points`, and the
+difference from the declared share in percentage
+points (`actual_train_percent` and `train_difference_points`, and the
 same for validation and test), so a stratified total that lands
 off the declared share says by how much; on an empty population
 the actual shares are undefined, never zero, and no tolerance
 band is assumed. Beside them stands the median absolute
 difference from declared: the middle of the three splits'
-absolute actual-minus-declared differences in percentage points
-(NIST/SEMATECH e-Handbook 1.3.5.1), on the screen, the printable
+absolute actual-minus-declared differences in percentage
+points (NIST/SEMATECH e-Handbook 1.3.5.1), on the screen, the printable
 sheet, and every CSV row as
 `median_absolute_difference_points`; an empty population's
 median is undefined, never zero. Beside the counts, the screen, the printable

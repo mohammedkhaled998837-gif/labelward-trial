@@ -452,7 +452,12 @@ def confusion_report(
                 ),
                 "balanced_accuracy_labels": len(defined_recall),
                 "g_mean": (
-                    math.prod(defined_recall) ** (1 / len(defined_recall))
+                    0.0
+                    if 0.0 in defined_recall
+                    else math.exp(
+                        sum(math.log(recall) for recall in defined_recall)
+                        / len(defined_recall)
+                    )
                     if defined_recall
                     else None
                 ),

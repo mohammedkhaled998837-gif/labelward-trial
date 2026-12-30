@@ -238,6 +238,25 @@ def recorded_date(value: object, field: str = "recorded date") -> str | None:
         ) from None
 
 
+def actual_date(value: object, field: str = "recorded date") -> str | None:
+    """Lead-entered date for something that already happened.
+
+    Same strict reading as recorded_date, plus a written date after
+    the entry date is refused by name: a payment cannot already
+    have been made tomorrow. Business dates that may legitimately
+    be future-dated (a delivery recorded for its month, a due or
+    effective date, a wage period) keep using recorded_date.
+    """
+    written = recorded_date(value, field)
+    if written is not None and written > entry_date():
+        raise StoreError(
+            f"{field} {written} is in the future, so it cannot "
+            "already have happened; enter the date it happened, "
+            "today or earlier; nothing was saved"
+        )
+    return written
+
+
 MAX_REASON_CHARS = 50000
 
 

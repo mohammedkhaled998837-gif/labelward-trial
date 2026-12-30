@@ -1,5 +1,8 @@
 # Labelward — the QA lead's day, step by step
 
+This page explains the QA lead's working day in Labelward, step by
+step, with ordinary files.
+
 Labelward is for the person responsible for labeling quality in a team that
 labels data for AI: the QA lead. It is not for training models; that is
 outside the program. It records labelers' hours and computes pay from
@@ -302,3 +305,6 @@ losing data or lying about it:
   work to do.
 - An import file that is empty or entirely invalid: reported as such, with
   every error, and no "success".
+
+Sources: the verified references are collected in
+[sources.md](sources.md).

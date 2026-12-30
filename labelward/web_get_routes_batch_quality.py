@@ -108,7 +108,7 @@ class _WebGetRoutesBatchQualityMixin(_WebGetRouteMixin):
                     )
                 try:
                     csv_content = self.app.store.duplicate_tasks_csv(
-                        batch_id, float(threshold_text)
+                        batch_id, threshold_text
                     )
                 except (ValueError, StoreError) as exc:
                     return self._web_get_send_refused(f"Refused: {exc}")

@@ -21,6 +21,7 @@ from .store_common import (
 )
 from .store_contract import StoreContract
 from .store_row_lookup import batch_row
+from .store_withdraw import withdraw_or_restore
 
 Values = tuple[str, str, str, str, str, str | None, str | None, str | None]
 
@@ -236,47 +237,20 @@ class StoreClientFeedbackMixin(StoreContract):
         self._feedback_batch(batch_id)
         self._refuse_archived_batch(batch_id)
         row = self._feedback_row(batch_id, item_id)
-        reason = canonical_name(reason)
-        actor = canonical_name(actor)
-        if not reason or not actor:
-            raise StoreError("this needs a reason and who did it; nothing was changed")
-        if withdraw and row["withdrawn_at"] is not None:
-            raise StoreError(
-                "this feedback item is already withdrawn; nothing was changed"
-            )
-        if not withdraw:
-            if row["withdrawn_at"] is None:
-                raise StoreError(
-                    "this feedback item is not withdrawn; nothing was changed"
-                )
-            self._feedback_duplicate(
+        withdraw_or_restore(
+            self.db,
+            items_table="client_feedback_items",
+            history_table="client_feedback_history",
+            noun="feedback item",
+            withdrawn_at=row["withdrawn_at"],
+            item_id=item_id,
+            withdraw=withdraw,
+            reason=reason,
+            actor=actor,
+            check_duplicate=lambda: self._feedback_duplicate(
                 batch_id, str(row["reference"]), exclude_id=item_id
-            )
-        if withdraw:
-            self.db.execute(
-                "UPDATE client_feedback_items SET withdrawn_at = ?, "
-                "withdrawn_by = ?, withdraw_reason = ? WHERE id = ?",
-                (now_iso(), actor, reason, item_id),
-            )
-        else:
-            self.db.execute(
-                "UPDATE client_feedback_items SET withdrawn_at = NULL, "
-                "withdrawn_by = NULL, withdraw_reason = NULL WHERE id = ?",
-                (item_id,),
-            )
-        self.db.execute(
-            "INSERT INTO client_feedback_history (item_id, old_value, "
-            "new_value, reason, actor, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-            (
-                item_id,
-                "withdrawn" if not withdraw else "standing",
-                "withdrawn" if withdraw else "standing",
-                reason,
-                actor,
-                now_iso(),
             ),
         )
-        self.db.commit()
 
     def withdraw_client_feedback(
         self, batch_id: int, item_id: int, reason: str, actor: str

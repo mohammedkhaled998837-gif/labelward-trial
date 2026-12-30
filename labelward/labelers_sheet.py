@@ -16,6 +16,7 @@ from fractions import Fraction
 from typing import TypedDict
 
 from .csv_writer import csv_writer
+from .number_text import exact_decimal_text
 from .store_batches_assign import LabelerQueueRow
 from .store_batches_labelers import LabelerRow
 from .store_common import _csv_cell
@@ -119,8 +120,8 @@ def roster_csv(rows: Sequence[RosterRow]) -> bytes:
                 _csv_cell(row["joined"]),
                 row["assignments"],
                 row["open"],
-                "" if median is None else f"{median:.2f}",
-                "" if open_median is None else f"{float(open_median):.2f}",
+                "" if median is None else exact_decimal_text(median),
+                "" if open_median is None else exact_decimal_text(open_median),
             ]
         )
     return out.getvalue().encode()

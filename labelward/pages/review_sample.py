@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from ..csv_writer import csv_writer
 from ..median_common import median_of_counts, median_of_fractions
+from ..number_text import exact_decimal_text
 from ..store_batches_types import BatchRow
 from ..store_common import _csv_cell
 from ..store_review_sample import ReviewSampleDetailRow, ReviewSampleRow
@@ -53,7 +54,7 @@ class ReviewSamplePagesMixin(PagesShellContract):
     @classmethod
     def _median_error_text(cls, samples: list[ReviewSampleDetailRow]) -> str:
         median = cls._median_error_rate(samples)
-        value = "undefined" if median is None else f"{float(median):.4f}"
+        value = "undefined" if median is None else exact_decimal_text(median, 4)
         return (
             "Median error rate across active reviewed samples: "
             f"{value}. Each active sample with a reviewed task "
@@ -85,7 +86,7 @@ class ReviewSamplePagesMixin(PagesShellContract):
     @classmethod
     def _median_reviewed_text(cls, samples: list[ReviewSampleDetailRow]) -> str:
         median = cls._median_reviewed_tasks(samples)
-        value = "undefined" if median is None else f"{float(median):.2f}"
+        value = "undefined" if median is None else exact_decimal_text(median)
         return (
             "Median reviewed tasks per active reviewed sample: "
             f"{value}. Each active sample with a reviewed task "
@@ -482,8 +483,10 @@ rate yet, never 0%.</p>
                     _csv_cell(sample["drawn_at"]),
                     _csv_cell(sample["cancelled_by"] or ""),
                     _csv_cell(sample["cancel_reason"] or ""),
-                    "" if median is None else f"{float(median):.4f}",
-                    "" if median_reviewed is None else f"{float(median_reviewed):.2f}",
+                    "" if median is None else exact_decimal_text(median, 4),
+                    ""
+                    if median_reviewed is None
+                    else exact_decimal_text(median_reviewed),
                 ]
             )
         return out.getvalue()

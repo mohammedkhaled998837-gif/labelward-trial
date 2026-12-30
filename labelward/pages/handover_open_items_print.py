@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from ..csv_writer import csv_writer
 from ..median_common import median_count_text, median_of_counts
+from ..number_text import exact_decimal_text
 from ..store_common import _csv_cell
 from ..store_handover import HandoverItemRow, HandoverRow
 from .common import esc
@@ -133,7 +134,7 @@ outside it too, named here, so nothing withdrawn reads as open.</p>
         """The same register as CSV, one row per open item."""
         open_rows, _ = self._open_items()
         median = median_open_items_per_owner([item["owner"] for _, item in open_rows])
-        median_text = "" if median is None else f"{float(median):.2f}"
+        median_text = "" if median is None else exact_decimal_text(median)
         out = io.StringIO()
         writer = csv_writer(out)
         writer.writerow(

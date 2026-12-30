@@ -26,8 +26,8 @@ per attempt, and the **Printable guideline quiz sheet** prints the
 same record for paper or PDF without the expected answers, with
 withdrawn questions and attempts named outside the counts and the
 latest pass share undefined when nobody has a standing attempt.
-Beside it the quiz page, the printed sheet, and **Attempts CSV**
-(column `median_attempt_percent` on every row) show the median
+Beside it the quiz page, the printed sheet, and **Attempts
+CSV** (column `median_attempt_percent` on every row) show the median
 attempt percent: the middle percent of the standing attempts, or
 the mean of the two middle percents for an even count (median
 after the NIST/SEMATECH e-Handbook of Statistical Methods
@@ -41,12 +41,12 @@ attempt with a reason, all from the screen, and every creation,
 attempt, withdrawal, and restore stays on the **Printable quiz
 decisions** register (with the same rows as CSV) even after a
 restore clears the withdrawn fields. Beside the register
-counts, the printable register and every CSV row
-(`median_quiz_decisions_per_actor`) show the median quiz
+counts, the printable register and every CSV
+row (`median_quiz_decisions_per_actor`) show the median quiz
 decisions per actor: the middle recorded quiz
 created/attempt/withdrawn/restored decision count per actor
-named in the register, each such actor weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1). A decision with no
+named in the register, each such actor weighted
+equally (NIST/SEMATECH e-Handbook 1.3.5.1). A decision with no
 recorded actor stays outside the median, an actor with no
 recorded decision is not invented as a zero, with no named
 actor at all it is undefined, never 0, and no typical

@@ -104,13 +104,30 @@ def parse_capacities(text: str | None, roster: list[str]) -> dict[str, int] | No
                 "whole number of open tasks, nothing was compared "
                 "or exported"
             )
-        digits = value[1:] if value[:1] in ("+", "-") else value
-        if not digits.isdigit():
+        sign = value[:1] if value[:1] in ("+", "-") else ""
+        digits = value[len(sign) :]
+        # isdecimal, not isdigit: a superscript two is a digit
+        # character int() rejects, and it must be refused by
+        # name here, not crash the page. Arabic-Indic digits
+        # stay readable, as before.
+        if not digits.isdecimal():
             raise StoreError(
                 f"capacity for {canonical!r} is {value!r}, not a "
                 "whole number; nothing was compared or exported"
             )
-        capacity = int(value, 10)
+        # Leading zeros (either digit set) are padding, not
+        # size: 5000 zeros before 5 is the capacity 5. What
+        # remains is the size; more than 18 significant digits
+        # is no task count and is refused by name instead of
+        # crashing int conversion or the printed headroom.
+        significant = digits.lstrip("0\u0660")
+        if len(significant) > 18:
+            raise StoreError(
+                f"capacity for {canonical!r} has "
+                f"{len(significant)} digits, too large for a "
+                "task count; nothing was compared or exported"
+            )
+        capacity = int(sign + (significant or "0"), 10)
         if capacity < 0:
             raise StoreError(
                 f"capacity for {canonical!r} is {capacity}, "

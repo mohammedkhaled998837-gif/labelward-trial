@@ -8,12 +8,12 @@ deleted batch's own event log is gone with it.
 
 import io
 from collections import Counter
-from decimal import Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
 from ..csv_writer import csv_writer
 from ..median_common import median_of_counts
+from ..number_text import exact_decimal_text
 from ..store_admin_types import EventRow
 from ..store_common import _csv_cell
 from .common import esc
@@ -40,7 +40,7 @@ def median_deleted_batches_text(deleted: list[EventRow]) -> str:
     median = median_deleted_batches_per_recorded_detail(deleted)
     if median is None:
         return "undefined"
-    return format(Decimal(median.numerator) / Decimal(median.denominator), ".2f")
+    return exact_decimal_text(median)
 
 
 class DeletedBatchesPrintStore(Protocol):
@@ -97,14 +97,7 @@ deleted a batch is named not recorded when none was written.</p>
         """The same register as CSV, newest first."""
         deleted = self.store.list_deleted_batches()
         median = median_deleted_batches_per_recorded_detail(deleted)
-        median_cell = (
-            ""
-            if median is None
-            else format(
-                Decimal(median.numerator) / Decimal(median.denominator),
-                ".2f",
-            )
-        )
+        median_cell = "" if median is None else exact_decimal_text(median)
         out = io.StringIO()
         writer = csv_writer(out)
         writer.writerow(

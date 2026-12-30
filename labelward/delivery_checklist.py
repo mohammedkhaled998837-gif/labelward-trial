@@ -18,6 +18,7 @@ from fractions import Fraction
 from typing import TypedDict
 
 from .csv_writer import csv_writer
+from .number_text import exact_decimal
 from .store_common import _csv_cell
 
 
@@ -61,9 +62,7 @@ def checklist_report(rows: list[ChecklistRow]) -> ChecklistReport:
             if len(deltas) % 2
             else Fraction(deltas[mid - 1] + deltas[mid], 2)
         )
-        median = (Decimal(exact.numerator) / Decimal(exact.denominator)).quantize(
-            Decimal("0.01"), rounding=ROUND_HALF_UP
-        )
+        median = exact_decimal(exact, rounding=ROUND_HALF_UP)
     percent = None
     if standing:
         percent = (Decimal(done) * 100 / Decimal(len(standing))).quantize(

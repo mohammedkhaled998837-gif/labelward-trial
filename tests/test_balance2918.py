@@ -116,6 +116,13 @@ class BalanceTest(unittest.TestCase):
             ("positive=40\npositive=60", "twice"),
             ("positive=lots\nnegative=60", "positive"),
             ("positive=-10\nnegative=110", "positive"),
+            # Hand sum: 60.0000000000000000000000000001 + 40 + 0 is
+            # 100.0000000000000000000000000001, not 100, however many
+            # digits the leader typed; it must be refused by name.
+            (
+                "positive=60.0000000000000000000000000001\nnegative=40\nneutral=0",
+                "sum to 100.0000000000000000000000000001",
+            ),
         ):
             query = urllib.parse.urlencode({"targets": targets})
             status, page = self.day.get(f"/batch/{self.batch_id}/balance?{query}")

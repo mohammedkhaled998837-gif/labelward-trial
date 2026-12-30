@@ -20,28 +20,31 @@ with withdrawn items named outside the counts. The **Printable
 shift handovers sheet** and **Handovers CSV** carry the whole list
 as recorded, with totals over standing handovers only and
 withdrawn handovers named outside them. Beside the totals, the
-**median done percent** is the middle done share of the standing
-handovers with standing items, each handover weighing equally
-(mean of the two middle values for an even count; NIST/SEMATECH
-e-Handbook 1.3.5.1), on the screen, the sheet and every CSV row
-(`median_done_percent`); withdrawn handovers and handovers with
-no standing items stay outside it, and it is **undefined** when
+**median done percent** is the middle done share of the
+standing handovers with standing items, each handover
+weighing equally (mean of the two middle values for an
+even count; NIST/SEMATECH e-Handbook 1.3.5.1), on the
+screen, the sheet and every CSV row (`median_done_percent`);
+withdrawn handovers and handovers with no standing items
+stay outside it, and it is **undefined** when
 none remain. No done-share target is applied. Beside it, the
 **median items per standing handover** is the middle
 open-plus-done count of the standing handovers, each weighing
 equally including one with no items at a true 0 (mean of the two
 middle values for an even count; NIST/SEMATECH e-Handbook
-1.3.5.1), on the screen, the sheet and every CSV row
-(`median_items_per_handover`); withdrawn handovers stay outside
-it, and it is **undefined** when no standing handover remains.
+1.3.5.1), on the screen, the sheet and every CSV
+row (`median_items_per_handover`); withdrawn handovers
+stay outside it, and it is **undefined** when no standing
+handover remains.
 No typical item count is applied. Beside it, the **median
 handovers per creator** is the middle standing-handover count
 per named creator, each named creator weighing equally (mean of
 the two middle values for an even count; NIST/SEMATECH
-e-Handbook 1.3.5.1), on the screen, the sheet and every CSV row
-(`median_handovers_per_creator`); withdrawn handovers stay
-outside it, a creator with no standing handover is not invented
-as a zero, and it is **undefined** when no named creator
+e-Handbook 1.3.5.1), on the screen, the sheet and every CSV
+row (`median_handovers_per_creator`); withdrawn handovers
+stay outside it, a creator with no standing handover is
+not invented as a zero, and it is **undefined** when no
+named creator
 remains. No typical handover count per creator is applied. The
 **Printable open
 handover items** register (`/handover/open-items/print`, CSV at
@@ -60,9 +63,9 @@ handover decisions** register (`/handover/decisions/print`, CSV
 at `/handover/decisions.csv`) lists every handover creation and
 withdrawal as recorded, newest first, so a withdrawn-then-restored
 handover keeps its paper trace. Beside the register counts, the
-printable register and every CSV row
-(`median_handover_decisions_per_actor`) show the median handover
-decisions per actor: the middle recorded handover
+printable register and every CSV
+row (`median_handover_decisions_per_actor`) show the median
+handover decisions per actor: the middle recorded handover
 creation/withdrawal decision count per actor named in the
 register, each such actor weighted equally (NIST/SEMATECH
 e-Handbook 1.3.5.1). A decision with no recorded actor stays

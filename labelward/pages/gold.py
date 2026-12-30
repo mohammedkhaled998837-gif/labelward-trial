@@ -1,6 +1,7 @@
 """Gold known-answer screen: the lead's view, never the labeler's."""
 
 from ..gold_print import median_labeler_score
+from ..number_text import exact_decimal_text
 from ..store_gold_reports import GoldScoreRow
 from .common import PagesShellContract, esc
 from .gold_reports import GoldReportsPagesMixin
@@ -12,7 +13,9 @@ class GoldPagesMixin(GoldReportsPagesMixin, PagesShellContract):
     @staticmethod
     def _median_labeler_score_text(scores: list[GoldScoreRow]) -> str:
         median = median_labeler_score(scores)
-        return "undefined" if median is None else f"{float(median * 100):.1f}%"
+        return (
+            "undefined" if median is None else exact_decimal_text(median * 100, 1) + "%"
+        )
 
     def gold_page(
         self,

@@ -23,9 +23,10 @@ labeling instructions sheet** and **Instructions CSV** carry every
 set and version as recorded, with upcoming and withdrawn versions
 named as such so a printed copy never reads as the version batches
 cite. Beside the set and version counts, the Instructions screen,
-the printable sheet and every CSV row
-(`median_versions_per_instruction_set`) show the median version
-count per instruction set: the middle version count per set, or
+the printable sheet and every CSV
+row (`median_versions_per_instruction_set`) show the median
+version count per instruction set: the middle version count
+per set, or
 the mean of the two middle counts for an even set count, each set
 weighted equally and every recorded version counted whatever its
 status (NIST/SEMATECH e-Handbook 1.3.5.1); with no instruction set
@@ -35,15 +36,17 @@ version with its text and every version its assignments cite, or
 none recorded named as such — as the **Printable batch
 instructions** sheet and **Batch instructions (CSV)**, reading the
 same citation the batch screen shows. Beside it, a **Printable
-instructions history** register
-(`/batch/<id>/instructions-history/print`, CSV at
-`/batch/<id>/instructions-history.csv`) lists every recorded
-attach, citation correction, and detach newest first with who
+instructions history**
+register (`/batch/<id>/instructions-history/print`, CSV at
+`/batch/<id>/instructions-history.csv`) lists every
+recorded attach, citation correction, and detach newest
+first with who
 and why as recorded, from the same event log the batch screen
 shows; printing it changes no citation. Beside the register
-counts, the printable register and every CSV row
-(`median_instruction_history_events_per_actor`) show the median
-instruction-history events per actor in that batch: the middle
+counts, the printable register and every CSV
+row (`median_instruction_history_events_per_actor`) show
+the median instruction-history events per actor in that
+batch: the middle
 recorded attach or detach event count per actor named in the
 register, or the mean of the two middle counts for an even actor
 count, each such actor weighted equally (NIST/SEMATECH e-Handbook
@@ -52,28 +55,31 @@ median, an actor with no recorded instruction-history event is
 not invented as a zero, with no named actor at all it is
 undefined, never zero, and no typical event count is imposed.
 The **Printable
-instruction-attachment decisions across batches** register
-(`/instruction-attachment-decisions/print`, CSV at
-`/instruction-attachment-decisions.csv`) lists every recorded
-instruction attach and detach across batches as recorded, newest
+instruction-attachment decisions across batches**
+register (`/instruction-attachment-decisions/print`, CSV at
+`/instruction-attachment-decisions.csv`) lists every
+recorded instruction attach and detach across batches as
+recorded, newest
 first, so who attached or detached each batch's instruction
 version keeps its paper trace. Beside the register counts, the
-printable register and every CSV row
-(`median_instruction_attachment_decisions_per_batch`) show the
-median instruction-attachment decisions per batch: the middle
+printable register and every CSV
+row (`median_instruction_attachment_decisions_per_batch`)
+show the median instruction-attachment decisions per batch:
+the middle
 recorded attach/detach decision count per batch named in the
 register, each such batch weighted equally (NIST/SEMATECH
 e-Handbook 1.3.5.1); a batch with no recorded
 instruction-attachment decision is not invented as a zero, with
 no decision at all it is undefined, never 0, and no typical
 decision count is imposed. Beside it, the printable register and
-every CSV row
-(`median_all_instruction_attachment_decisions_per_actor`) show
-the median instruction-attachment decisions per actor across
-batches: the middle recorded attach/detach decision count per
-actor named in the register, each such actor weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1); a decision with no recorded
-actor stays outside the median, an actor with no recorded
+every CSV
+row (`median_all_instruction_attachment_decisions_per_actor`)
+show the median instruction-attachment decisions per actor
+across batches: the middle recorded attach/detach decision
+count per actor named in the register, each such actor
+weighted equally (NIST/SEMATECH e-Handbook 1.3.5.1); a
+decision with no recorded actor stays outside the median,
+an actor with no recorded
 decision is not invented as a zero, with no named actor at all
 it is undefined, never 0, and no typical decision count is
 imposed. The **Printable
@@ -82,9 +88,9 @@ CSV at `/instructions/decisions.csv`) lists every recorded set
 creation and version addition, activation, and withdrawal as
 recorded, newest first, so who put each version in force or
 withdrew it keeps its paper trace. Beside the register counts,
-the printable register and every CSV row
-(`median_instruction_decisions_per_actor`) show the median
-instruction decisions per actor: the middle recorded
+the printable register and every CSV
+row (`median_instruction_decisions_per_actor`) show the
+median instruction decisions per actor: the middle recorded
 set-creation/version-addition/activation/withdrawal decision
 count per actor named in the register, each such actor weighted
 equally (NIST/SEMATECH e-Handbook 1.3.5.1). A decision with no
@@ -131,10 +137,11 @@ each pattern weighing equally, after the NIST/SEMATECH
 e-Handbook of Statistical Methods, 1.3.5.1 Measures of Location.
 No pattern means undefined, never 0, and no typical pattern
 size is imposed. Beside your cause categories, the screen, the
-printable cause-category sheet, and every cause-category CSV row
-(`median_category_errors`) show the **median categorised errors
-per named category**: the middle per-category count (the mean of
-the two middle counts for an even number of named categories),
+printable cause-category sheet, and every cause-category CSV
+row (`median_category_errors`) show the **median categorised
+errors per named category**: the middle per-category
+count (the mean of the two middle counts for an even
+number of named categories),
 each named category weighing equally including a not-used-yet
 category at a real 0, after the NIST/SEMATECH e-Handbook of
 Statistical Methods, 1.3.5.1 Measures of Location. Uncategorised
@@ -157,13 +164,14 @@ named each category, when, and whether it is in use or not used yet —
 prints as its own clean sheet (Printable cause categories) and
 downloads as CSV with the same rows. Every pattern-cause decision
 — recorded or cleared, by whom, newest first — prints as the
-Printable pattern-cause decisions register
-(`/errors/cause-decisions/print`, CSV at
-`/errors/cause-decisions.csv`), reading the same recorded/cleared
-events as the Repeated errors screen. Beside the register counts,
-the printable register and every CSV row
-(`median_cause_decisions_per_actor`) show the median pattern-cause
-decisions per actor: the middle recorded pattern-cause
+Printable pattern-cause decisions
+register (`/errors/cause-decisions/print`, CSV at
+`/errors/cause-decisions.csv`), reading the same
+recorded/cleared events as the Repeated errors screen.
+Beside the register counts, the printable register and
+every CSV row (`median_cause_decisions_per_actor`) show
+the median pattern-cause decisions per actor: the middle
+recorded pattern-cause
 recording/clearing decision count per actor named in the register,
 each such actor weighted equally (NIST/SEMATECH e-Handbook
 1.3.5.1); a decision with no recorded actor stays outside the
@@ -171,17 +179,18 @@ median, an actor with no recorded decision is not invented as a
 zero, with no named actor the median is undefined, never 0, and no
 typical decision count is imposed. Every cause-category
 change — renamed or removed, by whom, newest first — prints as
-the Printable cause-category changes register
-(`/errors/category-changes/print`, CSV at
+the Printable cause-category changes
+register (`/errors/category-changes/print`, CSV at
 `/errors/category-changes.csv`), reading the same
-renamed/removed events as the Repeated errors screen. Beside the
-register counts, the printable register and every CSV row
-(`median_cause_category_changes_per_actor`) show the median
-cause-category changes per actor: the middle recorded
-cause-category renamed/removed change count per actor named in
-the register, each such actor weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1). A change with no recorded
-actor stays outside the median rather than being invented as a
+renamed/removed events as the Repeated errors screen.
+Beside the register counts, the printable register and
+every CSV row (`median_cause_category_changes_per_actor`)
+show the median cause-category changes per actor: the
+middle recorded cause-category renamed/removed change
+count per actor named in the register, each such actor
+weighted equally (NIST/SEMATECH e-Handbook 1.3.5.1). A
+change with no recorded actor stays outside the median
+rather than being invented as a
 named actor, and an actor with no recorded change is not invented
 as a zero; with no named actor at all the median is undefined,
 never zero, and no typical change count is imposed.
@@ -192,9 +201,10 @@ choose). They re-label those tasks blind — the final and the
 adjudication reason are not shown on the exercise screen. Before
 is their original match on exactly those tasks; after is the blind
 re-label match on the same tasks, both with denominators, so the
-measurement is comparable. The bar is named and set by you
-(nothing preselected) and is judged only when the whole set is
-answered. Attendance is marked by name before completion.
+measurement is comparable. The bar is named and set by
+you (nothing preselected) and is judged only when the
+whole set is answered. Attendance is marked by name
+before completion.
 Answers can be withdrawn and re-answered, unanswered exercises
 removed with a reason, the bar corrected with a reason (the old
 bar stays in events), and a session cancelled and reopened.
@@ -223,10 +233,11 @@ before/after counts, and bars, cancelled sessions named with their
 reason and still blind. The training list, its printed sheet, and
 its CSV (column `median_improvement_points` in every row) also show
 the median improvement: the median after-minus-before change in
-percentage points over completed sessions only, the middle value
-after sorting or the mean of the two middle values
-(NIST/SEMATECH e-Handbook 1.3.5.1; [docs/sources.md](sources.md)),
-undefined when no session is completed, with no improvement target
+percentage points over completed sessions only, the middle
+value after sorting or the mean of the two middle
+values (NIST/SEMATECH e-Handbook 1.3.5.1;
+[docs/sources.md](sources.md)), undefined when no session
+is completed, with no improvement target
 set. The **Printable training decisions**
 register (`/training/decisions/print`, CSV at
 `/training/decisions.csv`) lists every recorded training creation,
@@ -236,9 +247,10 @@ Beside the register counts, the printable register and every CSV
 row (`median_training_decisions_per_actor`) show the median
 training decisions per actor: the middle recorded training
 creation/cancellation/reopening/completion decision count per
-actor named in the register, each such actor weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1). A decision with no recorded
-actor stays outside the median, an actor with no recorded
+actor named in the register, each such actor weighted
+equally (NIST/SEMATECH e-Handbook 1.3.5.1). A decision
+with no recorded actor stays outside the median, an actor
+with no recorded
 decision is not invented as a zero, with no named actor at all it
 is undefined, never 0, and no typical decision count is imposed.
 

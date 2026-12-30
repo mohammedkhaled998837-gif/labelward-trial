@@ -11,6 +11,7 @@ from ..labelers_sheet import (
     roster_csv,
     roster_rows,
 )
+from ..number_text import exact_decimal_text
 from ..store_admin_labelers import LabelerMergeRow
 from ..store_batches_assign import LabelerQueueRow
 from ..store_batches_labelers import LabelerRow
@@ -121,10 +122,10 @@ class LabelersPagesMixin(PagesShellContract):
         )
         roster = self._roster()
         median = median_assignments_per_active_labeler(roster)
-        median_text = "undefined" if median is None else f"{median:.2f}"
+        median_text = "undefined" if median is None else exact_decimal_text(median)
         open_median = median_open_assignments_per_active_labeler(roster)
         open_median_text = (
-            "undefined" if open_median is None else f"{float(open_median):.2f}"
+            "undefined" if open_median is None else exact_decimal_text(open_median)
         )
         body = f"""
         <p><a href="/labelers/print">Printable labelers roster</a>
@@ -219,10 +220,10 @@ class LabelersPagesMixin(PagesShellContract):
         rows = self._roster()
         active = sum(1 for r in rows if r["standing"] == "active")
         median = median_assignments_per_active_labeler(rows)
-        median_text = "undefined" if median is None else f"{median:.2f}"
+        median_text = "undefined" if median is None else exact_decimal_text(median)
         open_median = median_open_assignments_per_active_labeler(rows)
         open_median_text = (
-            "undefined" if open_median is None else f"{float(open_median):.2f}"
+            "undefined" if open_median is None else exact_decimal_text(open_median)
         )
         body_rows = (
             "".join(

@@ -95,11 +95,12 @@ def route_template(path: str) -> str:
     for pattern, template in _ID_ROUTES:
         if pattern.fullmatch(path):
             return template
-    # POST actions under a batch/item keep their action name, which is
-    # one of the program's own words; anything else is not echoed.
-    match = re.fullmatch(r"/(batch|item)/\d+/([a-z][a-z-]*)", path)
+    # An action-shaped word under a batch/item is still typed by the
+    # caller, so it is never echoed: a made-up action could carry a
+    # person's name into the log and create a new metrics label.
+    match = re.fullmatch(r"/(batch|item)/\d+/[a-z][a-z-]*", path)
     if match:
-        return f"/{match.group(1)}/{{id}}/{match.group(2)}"
+        return f"/{match.group(1)}/{{id}}/{{action}}"
     return "/other"
 
 

@@ -28,6 +28,7 @@ from fractions import Fraction
 from typing import TypedDict
 
 from .csv_writer import csv_writer
+from .number_text import exact_decimal_text
 from .store_admin_types import EventRow, event_row
 from .store_common import (
     StoreError,
@@ -93,12 +94,7 @@ def _median_answer_hours(standing: list[ItemNoteRow]) -> str | None:
         if len(durations) % 2
         else (durations[middle - 1] + durations[middle]) / 2
     )
-    return format(
-        (Decimal(median.numerator) / Decimal(median.denominator)).quantize(
-            Decimal("0.01"), rounding=ROUND_HALF_UP
-        ),
-        "f",
-    )
+    return exact_decimal_text(median, rounding=ROUND_HALF_UP)
 
 
 def _required_text(value: str, what: str) -> str:

@@ -58,9 +58,10 @@ count open at period end, carried across months. Deliveries
 count delivery versions, not files: a corrected delivery adds
 one version. Excluded tasks and detection box-set finals never
 enter classification final or label counts. Issuing is atomic: concurrent attempts mint one
-version, the rest are refused by name, and an identical re-issue
-(same issuer, date, note and reason) is refused so a double
-submission cannot mint versions. A frozen report whose files no
+version, the rest are refused by name, and an identical
+re-issue (same issuer, date, note and reason) is refused so
+a double submission cannot mint versions. A frozen report
+whose files no
 longer match its recorded SHA-256 is not served; the Periods
 list names the hash mismatch. Quarter and year totals are the sum of
 the issued child versions named on the report; agreement is

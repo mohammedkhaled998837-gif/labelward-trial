@@ -9,11 +9,11 @@ event log.
 """
 
 from collections.abc import Iterable, Mapping
-from decimal import Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
 from ..median_common import median_of_counts
+from ..number_text import exact_decimal_text
 from ..store_admin_types import EventRow
 from ..store_batches_types import BatchRow
 from .register_common import (
@@ -51,8 +51,7 @@ def median_removed_assignments_per_task_text(
     median = median_removed_assignments_per_task(events)
     if median is None:
         return "undefined"
-    exact = Decimal(median.numerator) / Decimal(median.denominator)
-    return format(exact, ".2f")
+    return exact_decimal_text(median)
 
 
 class RemovedAssignmentsPrintPagesMixin:

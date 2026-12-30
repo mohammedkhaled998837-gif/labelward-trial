@@ -3,9 +3,10 @@
 This page explains backing up the database and restoring it without losing the current one.
 
 The backups in the folder entered on the Backup screen also print as
-a clean sheet (`/backup/print?folder=...`) and download as CSV
-(`/backup.csv?folder=...`) with the same rows; no folder is assumed,
-and a backup without a readable manifest is named as such.
+a clean sheet (`/backup/print?folder=...`) and download as
+CSV (`/backup.csv?folder=...`) with the same rows; no folder is
+assumed, and a backup without a readable manifest is named as
+such.
 Beside the backup count and total bytes the screen, sheet, and
 every CSV row (`median_backup_size_bytes`) carry the median
 backup size: the middle backup size in bytes over the backups
@@ -15,9 +16,10 @@ manifest, after the NIST/SEMATECH e-Handbook of Statistical
 Methods, 1.3.5.1 Measures of Location. With no backup listed it
 is undefined, never 0, and no typical backup size is set for you.
 Every backup decision — created or restored, by whom, newest
-first — prints as the Printable backup decisions register
-(`/backup/decisions/print`, CSV at `/backup/decisions.csv`),
-reading the same created/restored events as the Backup screen.
+first — prints as the Printable backup decisions
+register (`/backup/decisions/print`, CSV at
+`/backup/decisions.csv`), reading the same created/restored
+events as the Backup screen.
 Beside the register counts, the printable register and every CSV
 row (`median_backup_decisions_per_actor`) show the median backup
 decisions per actor: the middle recorded backup created/restored
@@ -33,11 +35,9 @@ backup API (<https://www.sqlite.org/backup.html>, retrieved
 2026-12-29) plus a manifest beside it: table counts, every delivery's
 SHA-256, schema version, file size and SHA-256, who/when, and what is
 not included (image files and files already handed out). Verify
-re-reads the copy read-only and checks the manifest hash/size,
-`PRAGMA integrity_check`
-(<https://www.sqlite.org/pragma.html#pragma_integrity_check>) and
-`PRAGMA foreign_key_check`
-(<https://www.sqlite.org/pragma.html#pragma_foreign_key_check>),
+re-reads the copy read-only and checks the manifest
+hash/size, `PRAGMA integrity_check` (<https://www.sqlite.org/pragma.html#pragma_integrity_check>)
+and `PRAGMA foreign_key_check` (<https://www.sqlite.org/pragma.html#pragma_foreign_key_check>),
 counts, and delivery content hashes; a truncated file, a hash
 mismatch, or a schema newer than this program is refused by name.
 An empty, null, or non-object manifest is refused by name too —
@@ -58,9 +58,10 @@ naming the field and its code, and nothing is verified, written,
 or recorded.
 Restore writes a **separate copy** and never overwrites the running
 database: point `LABELWARD_DB` at the copy to use it, point back to
-undo. Restoring over an existing file requires explicit confirmation
-(a confirmation box typed as anything but ticked — ``0``, ``no`` —
-is refused naming the field and the typed value on the delivery,
+undo. Restoring over an existing file requires explicit
+confirmation (a confirmation box typed as anything but ticked —
+``0``, ``no`` — is refused naming the field and the typed value
+on the delivery,
 issue, training, and restore doors, and nothing is saved)
 and first snapshots that file, so the restore itself can be undone
 from its pre-restore snapshot. A stale `-wal`, `-shm`, or `-journal`

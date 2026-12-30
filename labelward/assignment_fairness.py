@@ -18,6 +18,7 @@ from typing import TypedDict
 
 from .csv_writer import csv_writer
 from .store_common import StoreError, _csv_cell
+from .store_wages_money import exact_decimal_text, exact_sum
 
 HUNDRED = Decimal(100)
 
@@ -105,7 +106,7 @@ def parse_fairness_targets(
                 "outside 0 to 100; nothing was compared or exported"
             )
         targets[canonical] = percent
-    total = sum(targets.values(), Decimal(0))
+    total = exact_sum(targets.values())
     if total != HUNDRED:
         raise StoreError(
             f"target percents sum to {total}, not 100; nothing was compared or exported"
@@ -398,7 +399,7 @@ def fairness_csv(report: FairnessReport) -> str:
                 _fmt(row["actual_share_percent"])
                 if row["actual_share_percent"] is not None
                 else "undefined",
-                _fmt(row["target_percent"]).rstrip("0").rstrip(".")
+                exact_decimal_text(row["target_percent"])
                 if row["target_percent"] is not None
                 else "",
                 _fmt(row["expected_count"]),

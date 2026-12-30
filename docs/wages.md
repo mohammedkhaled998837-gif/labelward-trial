@@ -23,42 +23,43 @@ correction history for one statement — old and new hours, rate
 and pay at the statement's declared rounding, the exact change,
 reason and who corrected it, cancelled entries named — as a clean
 sheet with prepared-by / reviewed-by signature lines. Beside
-the register counts, the printable register and every CSV row
-(`median_wage_corrections_per_entry`) show the median
+the register counts, the printable register and every CSV
+row (`median_wage_corrections_per_entry`) show the median
 corrections per corrected entry in that statement: the middle
 correction count per corrected entry named in the register,
 or the mean of the two middle counts for an even entry count,
 each such entry weighted equally (NIST/SEMATECH e-Handbook
 1.3.5.1); an entry nobody corrected is not invented as a
 zero, with no correction at all it is undefined, never zero,
-and no typical correction count is imposed. **Printable wage statement decisions**
-(`/wages/decisions/print`, CSV at `/wages/decisions.csv`) reads the
-same created/cancelled/restored events the Hours and pay screen
+and no typical correction count is imposed. **Printable wage
+statement decisions** (`/wages/decisions/print`, CSV at
+`/wages/decisions.csv`) reads the same
+created/cancelled/restored events the Hours and pay screen
 records, newest first, so a cancelled-then-restored statement
 keeps its decisions on paper even though restoring clears the
 cancelled fields on the list. Beside the register counts, the
-printable register and every CSV row
-(`median_wage_statement_decisions_per_actor`) show the median
+printable register and every CSV
+row (`median_wage_statement_decisions_per_actor`) show the median
 wage statement decisions per actor: the middle recorded wage
 statement created/cancelled/restored decision count per actor
-named in the register, each such actor weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1). A decision with no
+named in the register, each such actor weighted
+equally (NIST/SEMATECH e-Handbook 1.3.5.1). A decision with no
 recorded actor stays outside the median, an actor with no
 recorded decision is not invented as a zero, with no named
 actor at all it is undefined, never 0, and no typical
-decision count is imposed. **Printable wage entry decisions**
-(`/wages/entry-decisions/print`, CSV at
+decision count is imposed. **Printable wage entry
+decisions** (`/wages/entry-decisions/print`, CSV at
 `/wages/entry-decisions.csv`) reads the same
 added/corrected/cancelled/restored entry events across every
 statement, newest first, so a cancelled-then-restored entry keeps
 its decisions on paper even though restoring clears the cancelled
 fields on the statement. Beside the register counts, the
-printable register and every CSV row
-(`median_wage_entry_decisions_per_actor`) show the median wage
+printable register and every CSV
+row (`median_wage_entry_decisions_per_actor`) show the median wage
 entry decisions per actor: the middle recorded wage entry
 added/corrected/cancelled/restored decision count per actor
-named in the register, each such actor weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1). A decision with no recorded
+named in the register, each such actor weighted
+equally (NIST/SEMATECH e-Handbook 1.3.5.1). A decision with no recorded
 actor stays outside the median, an actor with no recorded
 decision is not invented as a zero, with no named actor at all
 it is undefined, never 0, and no typical decision count is
@@ -124,8 +125,8 @@ different currencies are refused by name rather than added at an
 invented rate. Each selected statement also shows its share of
 the selected pay (half-up to 2 places; a zero selected total is
 undefined, never an invented 0% or 100%). The CSV carries one row
-per selected statement with its share
-(`share_of_selected_pay_percent`), the selected total, final
+per selected statement with its
+share (`share_of_selected_pay_percent`), the selected total, final
 count, and cost on every row. Beside the shares stands their
 median share (the middle share, or the mean of the two middle
 shares for an even count, after the NIST/SEMATECH e-Handbook of

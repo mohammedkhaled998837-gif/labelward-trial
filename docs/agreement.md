@@ -70,12 +70,13 @@ computed for boxes; the report instead gives the true number of
 final box sets decided and the final boxes counted by category, and
 no quality bar applies to a box batch.
 
-**Box agreement (IoU).** From the agreement page, **Box agreement
-(IoU)** compares the two labelers' boxes on every double-labeled task:
-IoU (intersection area over union area) for each candidate pair,
-one-to-one matching within the same label, and the matched, missing
-(first labeler only), and extra (second labeler only) boxes with the
-mean IoU of the matched pairs. Beside the mean, the median IoU is the
+**Box agreement (IoU).** From the agreement page, **Box
+agreement (IoU)** compares the two labelers' boxes on every
+double-labeled task: IoU (intersection area over union area) for
+each candidate pair, one-to-one matching within the same label,
+and the matched, missing (first labeler only), and extra (second
+labeler only) boxes with the mean IoU of the matched pairs.
+Beside the mean, the median IoU is the
 middle matched-pair IoU (the mean of the two middle values for an
 even pair count; NIST/SEMATECH e-Handbook of Statistical Methods,
 1.3.5.1 Measures of Location) on the screen, the printable page, and
@@ -101,9 +102,9 @@ refuses without a threshold, like the CSV.
 
 **IoU disagreement review.** From the agreement page or the box
 agreement page, **IoU disagreement review** lists only the
-comparisons whose box sets disagree at the threshold you type in
-(missing or extra boxes, or a named problem), worst first by
-disagreement share — (missing + extra) / (matched + missing +
+comparisons whose box sets disagree at the threshold you type
+in (missing or extra boxes, or a named problem), worst first
+by disagreement share — (missing + extra) / (matched + missing +
 extra) — with the clean comparisons counted beside the queue and
 the review share shown with its denominator. A comparison with
 only problems has an undefined share, and the batch review share

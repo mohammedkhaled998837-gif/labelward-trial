@@ -40,7 +40,7 @@ class BatchesQualityDuplicatesPagesMixin(BatchesQualityBaseMixin):
         if threshold_text is None or not threshold_text.strip():
             return self.page(f"Duplicate tasks — {batch['name']}", form, message, error)
         try:
-            report = self.store.duplicate_tasks(batch_id, float(threshold_text))
+            report = self.store.duplicate_tasks(batch_id, threshold_text)
         except (ValueError, StoreError) as exc:
             return self.page(
                 f"Duplicate tasks — {batch['name']}",
@@ -67,16 +67,17 @@ class BatchesQualityDuplicatesPagesMixin(BatchesQualityBaseMixin):
             if report["not_compared"]
             else ""
         )
+        chosen = report["threshold_text"]
         body = (
             form
             + f"""
         <p>{len(report["pairs"])} pair(s) at or above
-        {report["threshold"]:g}, involving {report["tasks_involved"]}
+        {chosen}, involving {report["tasks_involved"]}
         of {report["tasks_compared"]} compared tasks;
         {median_similarity_text(report)}.
-        <a href="/batch/{batch_id}/duplicates.csv?similarity={report["threshold"]:g}">
+        <a href="/batch/{batch_id}/duplicates.csv?similarity={chosen}">
         Download CSV</a> (threshold on every row).
-        <a href="/batch/{batch_id}/duplicates/print?similarity={report["threshold"]:g}">
+        <a href="/batch/{batch_id}/duplicates/print?similarity={chosen}">
         Printable sheet</a>.</p>
         {not_compared}
         <table><tr><th>Similarity</th><th>Task A</th><th>Text A</th>
@@ -101,15 +102,7 @@ class BatchesQualityDuplicatesPagesMixin(BatchesQualityBaseMixin):
                 "first; there is no default and no sourced value, "
                 "nothing was listed or printed"
             )
-        try:
-            threshold = float(threshold_text)
-        except ValueError:
-            raise StoreError(
-                f"similarity threshold {threshold_text!r} is not a "
-                "number; choose one above 0 and at most 1, nothing "
-                "was listed or printed"
-            ) from None
-        report = self.store.duplicate_tasks(batch_id, threshold)
+        report = self.store.duplicate_tasks(batch_id, threshold_text)
         rows = (
             "".join(
                 f"<tr><td>{pair['similarity']:.4f}</td>"
@@ -129,7 +122,7 @@ class BatchesQualityDuplicatesPagesMixin(BatchesQualityBaseMixin):
             else ""
         )
         archived = archived_print_note(batch["archived_at"])
-        chosen = f"{report['threshold']:g}"
+        chosen = report["threshold_text"]
         body = (
             print_head(f"""Duplicate tasks: {esc(batch["name"])}""")
             + """<p class="no-print">"""

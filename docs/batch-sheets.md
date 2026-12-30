@@ -4,9 +4,10 @@ This page explains the delivery checklist, client feedback, guideline versions, 
 
 **Delivery checklist.** The batch's **Delivery checklist** page
 lets the leader declare the items this delivery needs — item,
-owner, and due date written by the leader, each plainly **done**
-(with the done date and who did it) or **missing**. No checklist
-is imposed and no state is preselected. The batch is ready to
+owner, and due date written by the leader, each plainly
+**done** (with the done date and who did it) or **missing**.
+No checklist is imposed and no state is preselected. The batch
+is ready to
 deliver only when at least one standing item is declared and
 every standing item is done; the done share is **undefined**,
 never 0, when nothing is declared, and missing items are named.
@@ -26,13 +27,14 @@ decided what and why stays on paper. The register and every CSV
 row (`median_delivery_checklist_decisions_per_batch`) show the
 median recorded delivery checklist decision count per batch named
 in the register — the middle count, or the mean of the two middle
-counts for an even batch count, each such batch weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1); a batch with no recorded
-delivery checklist decision is not invented as a zero, no decision
-at all is undefined, never zero, and no typical decision count is
-imposed. The register and every CSV row
-(`median_all_delivery_checklist_decisions_per_actor`) also show
-the median recorded delivery checklist decision count per named
+counts for an even batch count, each such batch weighted
+equally (NIST/SEMATECH e-Handbook 1.3.5.1); a batch with no
+recorded delivery checklist decision is not invented as a zero,
+no decision at all is undefined, never zero, and no typical
+decision count is imposed. The register and every CSV
+row (`median_all_delivery_checklist_decisions_per_actor`) also
+show the median recorded delivery checklist decision count per
+named
 actor across batches, each such actor weighted equally; a decision
 with no recorded actor stays outside the median, an actor with no
 recorded decision is not invented as a zero, and no named actor at
@@ -63,17 +65,18 @@ so who changed each item and why keeps its paper trace. The register
 and every CSV row (`median_client_feedback_decisions_per_batch`) show
 the median recorded client feedback decision count per batch named in
 the register — the middle count, or the mean of the two middle counts
-for an even batch count, each such batch weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1); a batch with no recorded client
-feedback decision is not invented as a zero, no decision at all is
-undefined, never zero, and no typical decision count is imposed.
-The register and every CSV row
-(`median_all_client_feedback_decisions_per_actor`) also show the
-median recorded client feedback decision count per named actor
-across batches — the middle count, or the mean of the two middle
-counts for an even actor count, each such actor weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1); a decision with no recorded
-actor stays outside with no actor invented, an actor with no
+for an even batch count, each such batch weighted
+equally (NIST/SEMATECH e-Handbook 1.3.5.1); a batch with no
+recorded client feedback decision is not invented as a zero,
+no decision at all is undefined, never zero, and no typical
+decision count is imposed. The register and every CSV
+row (`median_all_client_feedback_decisions_per_actor`) also
+show the median recorded client feedback decision count per
+named actor across batches — the middle count, or the mean of
+the two middle counts for an even actor count, each such actor
+weighted equally (NIST/SEMATECH e-Handbook 1.3.5.1); a
+decision with no recorded actor stays outside with no actor
+invented, an actor with no
 recorded decision is not invented as a zero, no named actor at
 all is undefined, never zero, and no typical decision count is
 imposed.
@@ -107,17 +110,18 @@ prepared/reviewed signature lines and no form. The **Printable
 guideline decisions** register beside it lists every version and
 acknowledgement corrected, withdrawn, and restored across all
 batches, newest first, with the same rows as CSV. Beside the
-register counts, the printable register and every CSV row
-(`median_guideline_decisions_per_batch`) show the median
+register counts, the printable register and every CSV
+row (`median_guideline_decisions_per_batch`) show the median
 guideline decisions per batch: the middle recorded guideline
 version/acknowledgement decision count per batch named in the
 register, each such batch weighted equally (NIST/SEMATECH
 e-Handbook 1.3.5.1); a batch with no recorded guideline decision
 is not invented as a zero, with no decision at all it is
 undefined, never 0, and no typical decision count is imposed.
-Beside it, the printable register and every CSV row
-(`median_all_guideline_decisions_per_actor`) show the median
-guideline decisions per actor across batches: the middle recorded
+Beside it, the printable register and every CSV
+row (`median_all_guideline_decisions_per_actor`) show the
+median guideline decisions per actor across batches: the middle
+recorded
 guideline version/acknowledgement decision count per named actor
 across batches, each such actor weighted equally (NIST/SEMATECH
 e-Handbook 1.3.5.1); a decision with no recorded actor stays
@@ -152,19 +156,20 @@ with who made it and why, newest first. The register and every
 CSV row (`median_review_sla_decisions_per_batch`) show the median
 recorded review turnaround decision count per batch named in the
 register — the middle count, or the mean of the two middle counts
-for an even batch count, each such batch weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1); a batch with no recorded
-review turnaround decision is not invented as a zero, a decision
-whose batch is no longer named stays outside rather than being
-gathered under an invented batch, no named batch at all is
-undefined, never zero, and no typical decision count is imposed.
-The register and every CSV row
-(`median_all_review_sla_decisions_per_actor`) also show the median
-recorded review turnaround decision count per named actor across
-batches — the middle count, or the mean of the two middle counts
-for an even actor count, each such actor weighted equally
-(NIST/SEMATECH e-Handbook 1.3.5.1); a decision with no recorded
-actor stays outside rather than being invented as a named actor,
+for an even batch count, each such batch weighted
+equally (NIST/SEMATECH e-Handbook 1.3.5.1); a batch with no
+recorded review turnaround decision is not invented as a zero,
+a decision whose batch is no longer named stays outside rather
+than being gathered under an invented batch, no named batch at
+all is undefined, never zero, and no typical decision count is
+imposed. The register and every CSV
+row (`median_all_review_sla_decisions_per_actor`) also show
+the median recorded review turnaround decision count per named
+actor across batches — the middle count, or the mean of the
+two middle counts for an even actor count, each such actor
+weighted equally (NIST/SEMATECH e-Handbook 1.3.5.1); a
+decision with no recorded actor stays outside rather than
+being invented as a named actor,
 an actor with no recorded decision is not invented as a zero, no
 named actor at all is undefined, never zero, and no typical
 decision count is imposed.
@@ -189,8 +194,8 @@ page needs a name and a reason and is recorded the same way. The
 CSV download carries the counts and the archive state. A printable
 sheet of the same state (signature lines, no form; an archived
 batch prints named archived with who and why) is linked from the
-page. The **Printable archive decisions** register
-(`/batch/<id>/archive-history/print`, CSV at
+page. The **Printable archive decisions**
+register (`/batch/<id>/archive-history/print`, CSV at
 `/batch/<id>/archive-history.csv`) lists every recorded archive
 and restore decision newest first with who decided it, reading
 the same batch-archived / batch-restored events as the batch
@@ -218,8 +223,8 @@ each such batch weighted equally (NIST/SEMATECH e-Handbook
 1.3.5.1); a batch with no recorded decision is not invented as
 a zero, with no decision at all it is undefined, never 0, and
 no typical decision count is imposed. Beside it, the printable
-register and every CSV row
-(`median_all_archive_decisions_per_actor`) show the median
+register and every CSV
+row (`median_all_archive_decisions_per_actor`) show the median
 archive decisions per actor across batches: the middle recorded
 archive/restore decision count per named actor across batches,
 or the mean of the two middle counts for an even actor count,
@@ -228,16 +233,17 @@ each such actor weighted equally (NIST/SEMATECH e-Handbook
 median, an actor with no recorded decision is not invented as a
 zero, with no named actor at all it is undefined, never zero,
 and no typical decision count is imposed.
-The **Printable previous answers** register
-(`/batch/<id>/previous-answers/print`, CSV at
+The **Printable previous answers**
+register (`/batch/<id>/previous-answers/print`, CSV at
 `/batch/<id>/previous-answers.csv`) lists every answer replaced
 by a later submission newest first with its task, labeler, and
 note as recorded, reading the same archived previous answers
 submit() recorded, so a replaced answer stays on record while
 the batch screen shows current answers only. Beside its count,
-the printable register and every CSV row
-(`median_previous_answers_per_labeler`) show the median previous
-answers per labeler in this batch: the middle recorded
+the printable register and every CSV
+row (`median_previous_answers_per_labeler`) show the median
+previous answers per labeler in this batch: the middle
+recorded
 previous-answer count per labeler named in the register, each
 such labeler weighted equally (NIST/SEMATECH e-Handbook
 1.3.5.1); a previous answer with no recorded labeler name stays

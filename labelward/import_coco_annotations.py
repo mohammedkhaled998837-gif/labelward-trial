@@ -19,15 +19,15 @@ def _coco_annotations_into_items(
     out: ImportResult,
     coco_annotations: list[object],
     items_by_image: dict[
-        object,
+        str,
         tuple[dict[str, object], list[ImportedAnnotation], float | None, float | None],
     ],
-    categories: dict[object, str],
+    categories: dict[str, str],
     labels: list[str],
     existing_annotator: str | None,
 ) -> None:
     """Convert COCO annotations into their image items, in place."""
-    seen_ann_ids: set[object] = set()
+    seen_ann_ids: set[str] = set()
     keypoints_set_aside = 0
     extra_set_aside = 0
     for index, ann in enumerate(coco_annotations, start=1):
@@ -65,14 +65,15 @@ def _coco_annotations_into_items(
             out["annotations_rejected"] += 1
             continue
         if ann.get("id") is not None:
-            if ann["id"] in seen_ann_ids:
+            ann_id = required(_id_text(ann["id"]), "checked annotation id")
+            if ann_id in seen_ann_ids:
                 out["errors"].append(
                     f"{where}: duplicate annotation id {ann['id']!r}; rejected"
                 )
                 out["annotations_rejected"] += 1
                 continue
-            seen_ann_ids.add(ann["id"])
-        found = items_by_image.get(ann.get("image_id"))
+            seen_ann_ids.add(ann_id)
+        found = items_by_image.get(_id_text(ann.get("image_id")) or "")
         if found is None:
             out["errors"].append(
                 f"{where}: image_id {ann.get('image_id')!r} matches no "
@@ -81,7 +82,7 @@ def _coco_annotations_into_items(
             out["annotations_rejected"] += 1
             continue
         item, item_annotations, image_width, image_height = found
-        label = categories.get(ann.get("category_id"))
+        label = categories.get(_id_text(ann.get("category_id")) or "")
         if label is None:
             out["errors"].append(
                 f"{where}: category_id {ann.get('category_id')!r} matches no "

@@ -96,10 +96,14 @@ class StoreWagesMixin(StoreContract):
                 "decimal places is required: declare how many places "
                 "pay is rounded to; nothing was saved"
             )
+        # Leading zeros are the same number typed plainly; strip
+        # them before int() so a long run of zeros cannot crash
+        # the press on Python's integer string conversion limit.
+        places_digits = places_text.lstrip("0")
         if (
             not re.fullmatch(r"[0-9]+", places_text)
-            or len(places_text.lstrip("0")) > 2
-            or int(places_text) > 10
+            or len(places_digits) > 2
+            or int(places_digits or "0") > 10
         ):
             raise StoreError(
                 "decimal places must be a whole number from 0 to 10, "
@@ -111,7 +115,7 @@ class StoreWagesMixin(StoreContract):
                 "INSERT INTO wage_statements (period_start, period_end, "
                 "currency, decimal_places, created_by, created_at) "
                 "VALUES (?, ?, ?, ?, ?, ?)",
-                (start, end, currency, int(places_text), actor, now_iso()),
+                (start, end, currency, int(places_digits or "0"), actor, now_iso()),
             )
             statement_id = int(cursor.lastrowid or 0)
             self._event(
