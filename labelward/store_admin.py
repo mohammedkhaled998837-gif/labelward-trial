@@ -89,6 +89,7 @@ class StoreAdminMixin(
         correction = self.get_final_correction(correction_id)
         if not correction:
             raise StoreError("correction not found")
+        self._refuse_archived_batch(correction["batch_id"])
         if correction["status"] != "current":
             later = self.db.execute(
                 "SELECT id FROM final_corrections WHERE item_id = ? "
@@ -229,6 +230,7 @@ class StoreAdminMixin(
 
     # ---------------------------------------------- withdraw / reassign
 
+    @atomic_press("withdrawing the label")
     def withdraw_label(self, assignment_id: int, actor: str | None = None) -> bool:
         check_no_control_chars(actor or "", "who withdraws this label")
         assignment = self.get_assignment(assignment_id)
@@ -241,7 +243,7 @@ class StoreAdminMixin(
             raise StoreError("task not found; nothing was changed")
         self._refuse_archived_batch(item["batch_id"])
         self._refuse_quiet_final_change(item)
-        with self.db:
+        with self.atomic("withdrawing the label"):
             self.db.execute(
                 "UPDATE submissions SET status = 'withdrawn' WHERE id = ?",
                 (assignment["submission"]["id"],),
@@ -261,6 +263,7 @@ class StoreAdminMixin(
             )
         return True
 
+    @atomic_press("reassigning the assignment")
     def reassign_assignment(
         self, assignment_id: int, new_labeler_id: int, actor: str | None = None
     ) -> None:
@@ -309,7 +312,7 @@ class StoreAdminMixin(
                 ).fetchone()
                 if in_force:
                     version_id = in_force["id"]
-        with self.db:
+        with self.atomic("reassigning the assignment"):
             self.db.execute(
                 "UPDATE assignments SET labeler_id = ?, "
                 "status = 'pending', instruction_version_id = ? "
@@ -361,6 +364,7 @@ class StoreAdminMixin(
 
     # --------------------------------------------------------- exclusions
 
+    @atomic_press("excluding the task")
     def exclude_item(
         self, item_id: int, reason: str | None, excluded_by: str | None
     ) -> None:
@@ -383,7 +387,7 @@ class StoreAdminMixin(
                 "on the task page, with a new fact and a written "
                 "reason, beside the frozen old delivery"
             )
-        with self.db:
+        with self.atomic("excluding the task"):
             self.db.execute(
                 "INSERT OR REPLACE INTO exclusions (item_id, reason, "
                 "excluded_by, created_at) VALUES (?, ?, ?, ?)",
@@ -397,6 +401,7 @@ class StoreAdminMixin(
                 f"task {item['external_id']} — {reason}",
             )
 
+    @atomic_press("undoing the exclusion")
     def unexclude_item(self, item_id: int, actor: str | None = None) -> bool:
         check_no_control_chars(actor or "", "who un-excludes this task")
         item = self.get_item(item_id)
@@ -416,7 +421,7 @@ class StoreAdminMixin(
                 "would leave the task neither delivered nor excluded, "
                 "with no way back from the screen; nothing was changed"
             )
-        with self.db:
+        with self.atomic("undoing the exclusion"):
             cur = self.db.execute(
                 "DELETE FROM exclusions WHERE item_id = ?", (item_id,)
             )

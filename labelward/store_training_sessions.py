@@ -43,6 +43,20 @@ class StoreTrainingSessionsMixin(StoreContract):
     # live in their own tables and never enter production finals,
     # agreement, or profiles.
 
+    def _refuse_left_training(self, labeler_id: int, action: str) -> None:
+        """New training work for a labeler recorded as left is
+        refused by name, whether the session is being created,
+        answered, or attended after they left."""
+        labeler = self.get_labeler(labeler_id)
+        if labeler and labeler.get("status") == "left":
+            raise StoreError(
+                f"{labeler['name']} left the team "
+                f"({labeler.get('left_date') or labeler['left_at']}: "
+                f"{labeler['left_reason']}) and {action}; nothing was "
+                "saved. Reactivate them on the Labelers screen if "
+                "that record is wrong"
+            )
+
     def create_training_session(
         self,
         labeler_id: int,
@@ -89,14 +103,7 @@ class StoreTrainingSessionsMixin(StoreContract):
         labeler = self.get_labeler(labeler_id)
         if not labeler:
             raise StoreError("labeler not found")
-        if labeler.get("status") == "left":
-            raise StoreError(
-                f"{labeler['name']} left the team "
-                f"({labeler.get('left_date') or labeler['left_at']}: "
-                f"{labeler['left_reason']}) and takes no new training "
-                "session; nothing was saved. Reactivate them on the "
-                "Labelers screen if that record is wrong"
-            )
+        self._refuse_left_training(labeler_id, "takes no new training session")
         batches: Sequence[BatchRow | None] = (
             [self.get_batch(batch_id)] if batch_id is not None else self.list_batches()
         )
@@ -220,6 +227,7 @@ class StoreTrainingSessionsMixin(StoreContract):
             raise StoreError("choose a label before submitting")
         row = self.db.execute(
             "SELECT e.*, s.status AS session_status, "
+            "s.labeler_id AS session_labeler_id, "
             "s.labeler_name AS session_labeler, b.label_set_json "
             "FROM training_exercises e "
             "JOIN training_sessions s ON s.id = e.session_id "
@@ -241,6 +249,9 @@ class StoreTrainingSessionsMixin(StoreContract):
                 f"{(actor or '').strip() or 'an unnamed actor'} cannot "
                 "answer it. Nothing was saved"
             )
+        self._refuse_left_training(
+            int(row["session_labeler_id"]), "answers no training exercise"
+        )
         with self.db:
             self.db.execute(
                 "UPDATE training_exercises SET answer_label = ?, "
@@ -338,6 +349,7 @@ class StoreTrainingSessionsMixin(StoreContract):
         if not recorder:
             raise StoreError("record who marked attendance")
         session = self._training_session_open(session_id)
+        self._refuse_left_training(session["labeler_id"], "attends no training session")
         with self.db:
             self.db.execute(
                 "UPDATE training_sessions SET attended_at = ?, "

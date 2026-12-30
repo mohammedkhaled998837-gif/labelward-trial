@@ -14,6 +14,7 @@ from .store_common import (
     batch_kind_decision_events,
     check_name_length,
     check_text_length,
+    identity_key,
     kind_decision_events,
     now_iso,
 )
@@ -113,6 +114,29 @@ class StoreReviewSampleVerdictsMixin(StoreContract):
 
         def _active_sample(self, batch_id: int, sample_id: int) -> ReviewSampleRow: ...
 
+    def _refuse_left_reviewer(self, who: str) -> None:
+        """A verdict stamped today cannot be a left labeler's work.
+
+        A registered labeler recorded as left before today no
+        longer works here, so recording or clearing a verdict in
+        her name is refused naming the left date. An unregistered
+        reviewer is not refused.
+        """
+        today = now_iso()[:10]
+        for row in self.db.execute(
+            "SELECT name, status, left_date, left_reason FROM labelers"
+        ):
+            if identity_key(str(row["name"])) != identity_key(who):
+                continue
+            left_date = str(row["left_date"] or "")
+            if row["status"] == "left" and left_date and left_date < today:
+                raise StoreError(
+                    f"{row['name']} is recorded as left on {left_date} "
+                    f"({row['left_reason']}), so a review verdict "
+                    "recorded today cannot be theirs; nothing was saved"
+                )
+            return
+
     def record_review_verdict(
         self,
         batch_id: int,
@@ -131,6 +155,7 @@ class StoreReviewSampleVerdictsMixin(StoreContract):
         if not who:
             raise StoreError("who reviewed is required; nothing was saved")
         check_name_length(who, "who reviewed")
+        self._refuse_left_reviewer(who)
         check_text_length(note, "review note")
         with self.db:
             cursor = self.db.execute(
@@ -160,6 +185,7 @@ class StoreReviewSampleVerdictsMixin(StoreContract):
         if not who:
             raise StoreError("who clears the verdict is required; nothing changed")
         check_name_length(who, "who clears the verdict")
+        self._refuse_left_reviewer(who)
         with self.db:
             cursor = self.db.execute(
                 "UPDATE review_sample_items SET verdict = NULL, "

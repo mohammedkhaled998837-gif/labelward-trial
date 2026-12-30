@@ -12,7 +12,7 @@ from .store_common import (
     entry_date,
     now_iso,
 )
-from .store_common import recorded_date as _recorded_date_value
+from .store_common import actual_date as _recorded_date_value
 
 if TYPE_CHECKING:
     pass

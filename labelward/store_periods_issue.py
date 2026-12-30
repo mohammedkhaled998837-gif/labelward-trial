@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from .store_common import (
     StoreError,
+    actual_date,
     check_name_length,
     check_no_control_chars,
     check_text_length,
@@ -120,12 +121,13 @@ class StorePeriodsIssueMixin(StoreContract):
             raise StoreError("name who issues this report; nothing was issued")
         check_name_length(issuer, "who issues this report")
         check_text_length((reason or "").strip(), "issued-period reason")
-        try:
-            issued_on = datetime.date.fromisoformat(issued_date)
-        except ValueError:
-            raise StoreError(
-                "enter the issue date (YYYY-MM-DD); nothing was issued"
-            ) from None
+        # Issuing already happened, so a tomorrow issue date (the
+        # one-day typo at month closing) is refused by name.
+        checked_issue_date = actual_date(issued_date, "issue date")
+        if checked_issue_date is None:
+            raise StoreError("enter the issue date (YYYY-MM-DD); nothing was issued")
+        issued_date = checked_issue_date
+        issued_on = datetime.date.fromisoformat(issued_date)
         if not note and not no_note:
             raise StoreError(
                 "write a note, or explicitly confirm no note; nothing was issued"

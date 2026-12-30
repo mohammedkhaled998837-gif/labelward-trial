@@ -5,12 +5,12 @@ from typing import TYPE_CHECKING
 
 from .store_common import (
     StoreError,
+    actual_date,
     canonical_name,
     check_no_control_chars,
     check_text_length,
     identity_key,
     now_iso,
-    recorded_date,
     set_withdrawn,
 )
 from .store_contract import StoreContract
@@ -40,6 +40,41 @@ class StoreGuidelineAckMixin(StoreContract):
             reason: str,
             actor: str,
         ) -> None: ...
+
+    def _refuse_left_ack(
+        self, labeler_name: str, state: str, ack_date: str | None
+    ) -> None:
+        """New acknowledgement work cannot wait on a labeler who left.
+
+        A pending acknowledgement for a registered labeler recorded
+        as left would wait on someone who no longer works here, and
+        an acknowledgement dated after she left cannot have
+        happened. One dated on or before the left date is history
+        and still records.
+        """
+        for row in self.db.execute(
+            "SELECT name, status, left_date, left_reason FROM labelers"
+        ):
+            if identity_key(str(row["name"])) != identity_key(labeler_name):
+                continue
+            if row["status"] != "left":
+                return
+            left_date = str(row["left_date"] or "")
+            if state == "pending":
+                raise StoreError(
+                    f"{row['name']} is recorded as left "
+                    f"({left_date}: {row['left_reason']}) and takes no "
+                    "new acknowledgement work; reactivate the labeler "
+                    "first if that record is wrong; nothing was saved"
+                )
+            if ack_date is not None and left_date and ack_date > left_date:
+                raise StoreError(
+                    f"{row['name']} is recorded as left on {left_date} "
+                    f"({row['left_reason']}), so an acknowledgement "
+                    f"dated {ack_date} cannot have happened; "
+                    "nothing was saved"
+                )
+            return
 
     def _ack_fields(
         self,
@@ -74,7 +109,7 @@ class StoreGuidelineAckMixin(StoreContract):
                 f"acknowledgement state {state!r} is not pending or "
                 "acknowledged; choose one, nothing was saved"
             )
-        acked_on = recorded_date(ack_date, "acknowledged date") if ack_date else None
+        acked_on = actual_date(ack_date, "acknowledged date") if ack_date else None
         if state == "acknowledged" and acked_on is None:
             raise StoreError(
                 "an acknowledged guideline version needs the date it "
@@ -90,6 +125,7 @@ class StoreGuidelineAckMixin(StoreContract):
                 "a guideline version cannot be acknowledged before "
                 "its effective date; nothing was saved"
             )
+        self._refuse_left_ack(match, state, acked_on)
         return (match, state, acked_on, canonical_name(note or "") or None)
 
     def _ack_duplicate(
@@ -223,6 +259,11 @@ class StoreGuidelineAckMixin(StoreContract):
                     "before restoring its acknowledgements; "
                     "nothing was changed"
                 )
+            self._refuse_left_ack(
+                str(row["labeler_name"]),
+                str(row["state"]),
+                str(row["ack_date"]) if row["ack_date"] else None,
+            )
             self._ack_duplicate(
                 int(row["version_id"]), str(row["labeler_name"]), exclude_id=ack_id
             )

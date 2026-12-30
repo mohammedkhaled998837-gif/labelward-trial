@@ -147,19 +147,49 @@ class StorePayoutActionsMixin(StoreContract):
         actual_date(when, "the paid date")
         who = _required(paid_by, "who paid it")
         ref = _required(payment_reference, "the payment reference")
-        used = self.db.execute(
-            "SELECT labeler_name, amount, status FROM payout_lines "
-            "WHERE payment_reference = ? "
-            "OR returned_payment_reference = ? ORDER BY id LIMIT 1",
+        # A returned reference is dead for every line, always: the
+        # money came back, so that transfer settles nothing again.
+        returned = self.db.execute(
+            "SELECT labeler_name, amount FROM payout_lines "
+            "WHERE returned_payment_reference = ? "
+            "OR first_returned_payment_reference = ? ORDER BY id LIMIT 1",
             (ref, ref),
         ).fetchone()
-        if used is not None:
+        if returned is not None:
+            raise StoreError(
+                f"payment reference {ref!r} was returned on "
+                f"{returned['labeler_name']}'s {returned['amount']} line; "
+                "a returned reference cannot settle any line again; "
+                "use the new payment's own reference; nothing was saved"
+            )
+        # One bank transfer pays many people in one batch on one day:
+        # the same reference on the same paid date in this batch is
+        # that one transfer. In another batch, or on a different
+        # paid date, it is a different payment reusing the reference.
+        used = self.db.execute(
+            "SELECT labeler_name, amount, status, batch_id, paid_on "
+            "FROM payout_lines WHERE payment_reference = ? AND id != ? "
+            "ORDER BY id",
+            (ref, line_id),
+        ).fetchall()
+        conflict = next(
+            (
+                row
+                for row in used
+                if int(row["batch_id"]) != batch_id
+                or row["paid_on"] != when
+                or row["status"] != "paid"
+            ),
+            None,
+        )
+        if conflict is not None:
             raise StoreError(
                 f"payment reference {ref!r} was already used for "
-                f"{used['labeler_name']}'s {used['amount']} line "
-                f"({used['status']}); a returned or paid reference "
-                "cannot settle another line; use the new payment's "
-                "own reference; nothing was saved"
+                f"{conflict['labeler_name']}'s {conflict['amount']} line "
+                f"({conflict['status']}, paid {conflict['paid_on']}); "
+                "one reference settles lines of one batch on one paid "
+                "date only; use the new payment's own reference; "
+                "nothing was saved"
             )
         with self.atomic("saving the payout change"):
             self.db.execute(
@@ -194,12 +224,26 @@ class StorePayoutActionsMixin(StoreContract):
             )
         with self.atomic("saving the payout change"):
             self.db.execute(
+                # The first return is kept beside the latest one, so
+                # a second return never erases when and why the money
+                # first came back, or which reference it came back on.
                 "UPDATE payout_lines SET status = 'pending', "
                 "pending_reason = ?, "
                 "returned_on = ?, returned_payment_reference = ?, "
-                "returned_paid_on = ?, return_reason = ? "
+                "returned_paid_on = ?, return_reason = ?, "
+                "first_returned_on = COALESCE(first_returned_on, returned_on, ?), "
+                "first_returned_payment_reference = "
+                "COALESCE(first_returned_payment_reference, "
+                "returned_payment_reference, ?), "
+                "first_returned_paid_on = "
+                "COALESCE(first_returned_paid_on, returned_paid_on, ?), "
+                "first_return_reason = COALESCE(first_return_reason, return_reason, ?) "
                 "WHERE id = ?",
                 (
+                    why,
+                    returned,
+                    line["payment_reference"],
+                    line["paid_on"],
                     why,
                     returned,
                     line["payment_reference"],
@@ -328,6 +372,21 @@ class StorePayoutActionsMixin(StoreContract):
                 ]
             )
         for line in batch["lines"]:
+            if line["first_returned_on"] and (
+                line["first_returned_on"] != line["returned_on"]
+                or line["first_returned_payment_reference"]
+                != line["returned_payment_reference"]
+            ):
+                writer.writerow(
+                    [
+                        "First return",
+                        _csv_cell(line["labeler_name"]),
+                        line["first_returned_on"],
+                        _csv_cell(line["first_returned_payment_reference"] or ""),
+                        line["first_returned_paid_on"] or "",
+                        _csv_cell(line["first_return_reason"] or ""),
+                    ]
+                )
             if line["entry_cancel_reason"] is not None:
                 writer.writerow(
                     [

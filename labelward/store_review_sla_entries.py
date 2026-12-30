@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from .store_common import (
     StoreError,
+    actual_date,
     canonical_name,
     check_no_control_chars,
     check_text_length,
@@ -70,8 +71,10 @@ class StoreReviewSlaEntriesMixin(StoreContract):
         ready = recorded_date(ready_date, "ready date")
         if ready is None:
             raise StoreError("ready date is blank; nothing was saved")
+        # A review already happened, so its date cannot be tomorrow;
+        # the ready date of a pending packet is the plan and stays free.
         reviewed = (
-            recorded_date(reviewed_date, "reviewed date") if reviewed_date else None
+            actual_date(reviewed_date, "reviewed date") if reviewed_date else None
         )
         if state == "reviewed" and reviewed is None:
             raise StoreError(

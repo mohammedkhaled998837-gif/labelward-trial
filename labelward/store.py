@@ -251,6 +251,10 @@ class Store(
             ("payout_lines", "returned_payment_reference", "TEXT"),
             ("payout_lines", "returned_paid_on", "TEXT"),
             ("payout_lines", "return_reason", "TEXT"),
+            ("payout_lines", "first_returned_on", "TEXT"),
+            ("payout_lines", "first_returned_payment_reference", "TEXT"),
+            ("payout_lines", "first_returned_paid_on", "TEXT"),
+            ("payout_lines", "first_return_reason", "TEXT"),
         ):
             existing = {
                 row["name"] for row in self.db.execute(f"PRAGMA table_info({table})")

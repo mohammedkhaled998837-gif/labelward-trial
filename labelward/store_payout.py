@@ -76,6 +76,10 @@ class PayoutLineRow(TypedDict):
     returned_payment_reference: str | None
     returned_paid_on: str | None
     return_reason: str | None
+    first_returned_on: str | None
+    first_returned_payment_reference: str | None
+    first_returned_paid_on: str | None
+    first_return_reason: str | None
     entry_cancel_reason: str | None
 
 
@@ -294,6 +298,12 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
                     "returned_payment_reference": line["returned_payment_reference"],
                     "returned_paid_on": line["returned_paid_on"],
                     "return_reason": line["return_reason"],
+                    "first_returned_on": line["first_returned_on"],
+                    "first_returned_payment_reference": line[
+                        "first_returned_payment_reference"
+                    ],
+                    "first_returned_paid_on": line["first_returned_paid_on"],
+                    "first_return_reason": line["first_return_reason"],
                     "entry_cancel_reason": self._entry_cancel_reason(
                         int(row["statement_id"]),
                         None if line["entry_id"] is None else int(line["entry_id"]),

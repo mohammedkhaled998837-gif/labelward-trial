@@ -9,10 +9,37 @@ corrected amount still owed.
 
 from typing import TYPE_CHECKING, Protocol
 
-from ..store_payout import PayoutBatchRow
+from ..store_payout import PayoutBatchRow, PayoutLineRow
 from .common import PagesShellContract, esc
 from .print_style import PRINT_SIGN_FOOTER, print_head
 from .register_common import register_reason_form
+
+
+def _returned_text(line: PayoutLineRow) -> str:
+    """Latest return beside the first, so a second return never
+    erases when and why the money first came back."""
+    if not line["returned_on"]:
+        return ""
+    text = (
+        f"; returned {esc(line['returned_on'])} "
+        f"({esc(line['returned_payment_reference'])}, "
+        f"originally paid {esc(line['returned_paid_on'])})"
+    )
+    if line["return_reason"]:
+        text += f": {esc(line['return_reason'])}"
+    if line["first_returned_on"] and (
+        line["first_returned_on"] != line["returned_on"]
+        or line["first_returned_payment_reference"]
+        != line["returned_payment_reference"]
+    ):
+        text += (
+            f"; first returned {esc(line['first_returned_on'])} "
+            f"({esc(line['first_returned_payment_reference'])}, "
+            f"originally paid {esc(line['first_returned_paid_on'])})"
+        )
+        if line["first_return_reason"]:
+            text += f": {esc(line['first_return_reason'])}"
+    return text
 
 
 class PayoutStore(Protocol):
@@ -56,14 +83,7 @@ class PayoutPagesMixin(PagesShellContract):
                 standing = "pending"
                 if line["pending_reason"]:
                     standing += f": {esc(line['pending_reason'])}"
-            if line["returned_on"]:
-                standing += (
-                    f"; returned {esc(line['returned_on'])} "
-                    f"({esc(line['returned_payment_reference'])}, "
-                    f"originally paid {esc(line['returned_paid_on'])})"
-                )
-                if line["return_reason"]:
-                    standing += f": {esc(line['return_reason'])}"
+            standing += _returned_text(line)
             if line["status"] != "paid":
                 actions = self.form(
                     f"/payout/{batch_id}/lines/{line['id']}/paid",
@@ -171,14 +191,7 @@ class PayoutPagesMixin(PagesShellContract):
                 standing = "pending"
                 if line["pending_reason"]:
                     standing += f": {esc(line['pending_reason'])}"
-            if line["returned_on"]:
-                standing += (
-                    f"; returned {esc(line['returned_on'])} "
-                    f"({esc(line['returned_payment_reference'])}, "
-                    f"originally paid {esc(line['returned_paid_on'])})"
-                )
-                if line["return_reason"]:
-                    standing += f": {esc(line['return_reason'])}"
+            standing += _returned_text(line)
             if line["entry_cancel_reason"]:
                 standing += (
                     f"; statement entry cancelled: {esc(line['entry_cancel_reason'])}"

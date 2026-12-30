@@ -4,7 +4,12 @@ import json
 import sqlite3
 from typing import TYPE_CHECKING, Literal, TypedDict
 
-from .store_common import StoreError, check_no_control_chars, now_iso
+from .store_common import (
+    StoreError,
+    atomic_press,
+    check_no_control_chars,
+    now_iso,
+)
 from .store_contract import StoreContract
 
 if TYPE_CHECKING:
@@ -142,6 +147,7 @@ class StoreAdminLabelersMixin(StoreContract):
             self.db.execute("DELETE FROM labelers WHERE id = ?", (labeler_id,))
         return True
 
+    @atomic_press("swapping the labeler names")
     def swap_labeler_names(
         self, first_id: int, second_id: int, actor: str | None = None
     ) -> None:
@@ -158,7 +164,7 @@ class StoreAdminLabelersMixin(StoreContract):
             missing = first_id if not first else second_id
             raise StoreError(f"labeler {missing} not found; nothing was saved")
         self._refuse_labeler_delivered([first_id, second_id], "the labeler names")
-        with self.db:
+        with self.atomic("swapping the labeler names"):
             self.db.execute(
                 "UPDATE labelers SET name = ? WHERE id = ?",
                 (f"__swap__{first_id}", first_id),
@@ -195,6 +201,7 @@ class StoreAdminLabelersMixin(StoreContract):
             )
         ]
 
+    @atomic_press("merging the labeler records")
     def merge_labelers(
         self, keep_id: int, merged_id: int, actor: str | None = None
     ) -> int:
@@ -243,7 +250,7 @@ class StoreAdminLabelersMixin(StoreContract):
             ],
             "merged_name": merged["name"],
         }
-        with self.db:
+        with self.atomic("merging the labeler records"):
             for table in ("assignments", "submissions", "cancelled_annotations"):
                 self.db.execute(
                     f"UPDATE {table} SET labeler_id = ? WHERE labeler_id = ?",
@@ -274,6 +281,7 @@ class StoreAdminLabelersMixin(StoreContract):
             )
         return merge_id
 
+    @atomic_press("undoing the labeler merge")
     def undo_merge_labelers(self, merge_id: int, actor: str | None = None) -> bool:
         if actor is not None:
             check_no_control_chars(actor, "who undoes this labeler merge")
@@ -289,7 +297,7 @@ class StoreAdminLabelersMixin(StoreContract):
             [row["keep_id"], row["merged_id"]], "the labeler records"
         )
         snapshot = _snapshot(row["snapshot_json"])
-        with self.db:
+        with self.atomic("undoing the labeler merge"):
             pairs: tuple[
                 tuple[str, Literal["assignments", "submissions", "cancelled"]], ...
             ] = (

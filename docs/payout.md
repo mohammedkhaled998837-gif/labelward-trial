@@ -36,8 +36,14 @@ the payment reference; marking it pending again takes the return
 reason and the returned date; the original paid date and payment
 reference are not erased, and the return date and reason stay on
 the screen, printable sheet, and CSV even after the line is paid
-again under a new reference. A returned reference cannot settle
-another line, or its own line again. A
+again under a new reference. One bank transfer pays many people:
+the same payment reference on the same paid date settles several
+lines of one batch, but the same reference in another batch, or on
+a different paid date, is refused by name. A returned reference
+cannot settle any line again, its own included. When a line returns
+a second time, the first return date, reference, original paid
+date, and reason stay readable beside the latest return on the
+screen, printable sheet, and CSV. A
 paid date before the wage period ends is refused by name, so a
 future period cannot be paid today and hours later in the period
 are never missed. A paid date in the future is also refused by

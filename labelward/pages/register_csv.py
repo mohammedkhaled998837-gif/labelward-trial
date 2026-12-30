@@ -74,22 +74,33 @@ def detail_actor_csv(
     return csv_text(header, rows)
 
 
+class DecisionEventRow(TypedDict):
+    """The fields a decision-event CSV row reads."""
+
+    kind: str
+    detail: str | None
+    actor: str | None
+    created_at: str
+
+
 def decision_event_csv(
-    events: Iterable[EventRow],
+    events: Iterable[DecisionEventRow],
     header: Sequence[str],
     decision_label: Callable[[str], str],
     *,
     extra_column: tuple[str, str] | None = None,
+    actor_fallback: str = "not recorded",
 ) -> str:
     """One row per recorded decision event: the decision as the
     register names it, detail, who decided, and when.
 
     An unrecorded detail prints empty, while an unrecorded actor
-    prints "not recorded". ``decision_label`` is the register's own
-    kind lookup, so a register that prints an unknown kind as-is and
-    one that refuses it both keep their choice. A register may add
-    one extra column carrying the same value on every row;
-    registers that pass none are unchanged.
+    prints ``actor_fallback`` ("not recorded" unless the register
+    has always printed it empty). ``decision_label`` is the
+    register's own kind lookup, so a register that prints an
+    unknown kind as-is and one that refuses it both keep their
+    choice. A register may add one extra column carrying the same
+    value on every row; registers that pass none are unchanged.
     """
     full_header = list(header)
     if extra_column is not None:
@@ -99,7 +110,7 @@ def decision_event_csv(
         row: list[object] = [
             decision_label(event["kind"]),
             _csv_cell(event["detail"] or ""),
-            _csv_cell(event["actor"] or "not recorded"),
+            _csv_cell(event["actor"] or actor_fallback),
             event["created_at"],
         ]
         if extra_column is not None:

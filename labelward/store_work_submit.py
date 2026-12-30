@@ -8,12 +8,13 @@ from typing import TYPE_CHECKING
 from .store_common import (
     Annotation,
     StoreError,
+    atomic_press,
     canonical_name,
     entry_date,
     identity_key,
     now_iso,
 )
-from .store_common import recorded_date as _recorded_date_value
+from .store_common import actual_date as _recorded_date_value
 from .store_contract import StoreContract
 
 if TYPE_CHECKING:
@@ -207,6 +208,7 @@ class StoreWorkSubmitMixin(StoreContract):
             )
         ]
 
+    @atomic_press("saving the submission")
     def submit(
         self,
         assignment_id: int,
@@ -242,7 +244,7 @@ class StoreWorkSubmitMixin(StoreContract):
             if (batch["task_type"] == "classification")
             else None
         )
-        with self.db:
+        with self.atomic("saving the submission"):
             existing = self.db.execute(
                 "SELECT * FROM submissions WHERE assignment_id = ?",
                 (assignment_id,),

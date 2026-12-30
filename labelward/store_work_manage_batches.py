@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from .store_admin_types import EventRow, event_row
 from .store_common import (
     StoreError,
+    atomic_press,
     batch_kind_decision_events,
     canonical_name,
     check_name_length,
@@ -64,6 +65,7 @@ class StoreWorkManageBatchesMixin(StoreWorkManageContract):
                 f"{old['name']!r} -> {new_name!r}",
             )
 
+    @atomic_press("deleting the batch")
     def delete_batch(self, batch_id: int, confirm_name: str | None) -> None:
         """Reverse an import entirely (the file may then be re-imported)."""
         check_no_control_chars(confirm_name or "", "batch name confirmation")
@@ -77,7 +79,7 @@ class StoreWorkManageBatchesMixin(StoreWorkManageContract):
         self._refuse_delivered_batch(batch_id, "the batch itself, by deleting it")
         if (confirm_name or "").strip() != batch["name"]:
             raise StoreError("type the batch name exactly to reverse this import")
-        with self.db:
+        with self.atomic("deleting the batch"):
             item_ids = [
                 int(r["id"])
                 for r in self.db.execute(

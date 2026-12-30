@@ -257,7 +257,11 @@ CREATE TABLE IF NOT EXISTS payout_lines (
     returned_on TEXT,
     returned_payment_reference TEXT,
     returned_paid_on TEXT,
-    return_reason TEXT
+    return_reason TEXT,
+    first_returned_on TEXT,
+    first_returned_payment_reference TEXT,
+    first_returned_paid_on TEXT,
+    first_return_reason TEXT
 );
 CREATE TABLE IF NOT EXISTS guideline_versions (
     id INTEGER PRIMARY KEY,

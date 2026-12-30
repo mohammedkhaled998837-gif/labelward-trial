@@ -9,7 +9,7 @@ counting from 1 in file order), import the valid records, and never say
 Label set for the text fixtures: `positive`, `negative`, `neutral`.
 Labeler IDs in the Label Studio files are `completed_by` user IDs, as in a
 real export (names are not in the file — see `docs/sources.md`):
-**11 = سارة (Sara)**, **12 = عمر (Omar)**. On import, the QA lead names
+**11 = Sara**, **12 = Omar**. On import, the QA lead names
 these IDs.
 
 Dates appear in two formats on purpose: `2026-12-20` and `20/12/2026`
@@ -39,8 +39,9 @@ Dates appear in two formats on purpose: `2026-12-20` and `20/12/2026`
 
 3 images, 3 categories (`person`, `car`, `bicycle`), 5 annotations.
 `bbox` is `[x, y, width, height]` in pixels from the top-left corner;
-`area` equals width × height for every box. One image file name is Arabic
-(`شارع-002.jpg`) and `date_captured` uses both date formats.
+`area` equals width × height for every box. One image file name is
+written in Arabic script (the Arabic word for "street" followed by
+`-002.jpg`) and `date_captured` uses both date formats.
 `segmentation` is an empty list, as in Label Studio's COCO export example
 (see the flag in `docs/sources.md`).
 

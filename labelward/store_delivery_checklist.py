@@ -11,6 +11,7 @@ from .delivery_checklist import (
 )
 from .store_common import (
     StoreError,
+    actual_date,
     canonical_name,
     check_no_control_chars,
     check_text_length,
@@ -68,7 +69,9 @@ class StoreDeliveryChecklistMixin(StoreContract):
                 f"checklist state {state!r} is not done or missing; "
                 "choose one, nothing was saved"
             )
-        done_on = recorded_date(done_date, "done date") if done_date else None
+        # Done already happened, so tomorrow is refused by name;
+        # the due date above is planned and stays free.
+        done_on = actual_date(done_date, "done date") if done_date else None
         by = canonical_name(done_by or "") or None
         if state == "done" and (done_on is None or by is None):
             raise StoreError(
@@ -81,6 +84,27 @@ class StoreDeliveryChecklistMixin(StoreContract):
                 "or done-by; nothing was saved"
             )
         return item, owner, due, state, done_on, by
+
+    def _refuse_left_missing_owner(self, owner: str, state: str) -> None:
+        """A missing item is new work: its owner cannot be a labeler
+        recorded as left, mirroring new assignments. A done item is
+        history and keeps its owner; an unregistered owner (the QA
+        lead, a client contact) is not refused."""
+        if state != "missing":
+            return
+        for row in self.db.execute(
+            "SELECT name, status, left_date, left_at, left_reason FROM labelers"
+        ):
+            if identity_key(str(row["name"])) == identity_key(owner) and (
+                row["status"] == "left"
+            ):
+                raise StoreError(
+                    f"{row['name']} left the team "
+                    f"({row['left_date'] or row['left_at']}: "
+                    f"{row['left_reason']}) and takes no new checklist "
+                    "work; reactivate the labeler first if that record "
+                    "is wrong; nothing was saved"
+                )
 
     def _checklist_duplicate(
         self, batch_id: int, item: str, exclude_id: int | None = None
@@ -117,6 +141,7 @@ class StoreDeliveryChecklistMixin(StoreContract):
         actor = canonical_name(actor)
         if not actor:
             raise StoreError("recorded by is blank; nothing was saved")
+        self._refuse_left_missing_owner(values[1], values[3])
         self._checklist_duplicate(batch_id, values[0])
         cur = self.db.execute(
             "INSERT INTO delivery_checklist_items (batch_id, item, "
@@ -166,6 +191,8 @@ class StoreDeliveryChecklistMixin(StoreContract):
             raise StoreError(
                 "a correction needs a reason and who made it; nothing was changed"
             )
+        if identity_key(values[1]) != identity_key(str(row["owner"])):
+            self._refuse_left_missing_owner(values[1], values[3])
         self._checklist_duplicate(batch_id, values[0], exclude_id=item_id)
         old = " / ".join(
             str(row[k] or "") for k in ("item", "owner", "due_date", "state")

@@ -245,14 +245,56 @@ def correction_decision_print_page(
     so the printed text is exactly what each sheet wrote inline.
     Printing it changes nothing.
     """
+    return decision_register_print_page(
+        entries,
+        title=title,
+        csv_slug=csv_slug,
+        csv_label=csv_label,
+        empty_text=empty_text,
+        intro=intro,
+        subject_header=subject_header,
+        subject=subject,
+        action=action,
+    )
+
+
+def decision_register_print_page(
+    entries: Sequence[CorrectionDecisionRowT],
+    *,
+    title: str,
+    csv_slug: str,
+    csv_label: str,
+    empty_text: str,
+    intro: str,
+    subject_header: str,
+    subject: Callable[[CorrectionDecisionRowT], object],
+    action: Callable[[CorrectionDecisionRowT], str],
+    person_header: str | None = None,
+    person: Callable[[CorrectionDecisionRowT], object] | None = None,
+) -> bytes:
+    """The one decision-register sheet both decision print pages
+    share: counts split by ``action`` (corrected, withdrawn,
+    restored), then action, batch, subject, the person column
+    when the sheet names one (``person_header`` read by
+    ``person``), old and new values, reason, who decided, and
+    when, or ``empty_text`` when nothing is recorded. Labels and
+    intro keep the sheet's own line breaks, so each printed
+    sheet is exactly what it wrote inline."""
     corrected = sum(1 for e in entries if action(e) == "corrected")
     withdrawn = sum(1 for e in entries if action(e) == "withdrawn")
     restored = sum(1 for e in entries if action(e) == "restored")
+
+    def person_cell(entry: CorrectionDecisionRowT) -> str:
+        if person is None:
+            return ""
+        return f'<td dir="auto">{esc(person(entry))}</td>'
+
     rows = (
         "".join(
             f"<tr><td>{esc(action(e))}</td>"
             f'<td dir="auto">{esc(e["batch_name"])}</td>'
             f'<td dir="auto">{esc(subject(e))}</td>'
+            f"{person_cell(e)}"
             f'<td dir="auto">{esc(e["old_value"])} -&gt; '
             f"{esc(e['new_value'])}</td>"
             f'<td dir="auto">{esc(e["reason"])}</td>'
@@ -260,8 +302,15 @@ def correction_decision_print_page(
             f"<td>{esc(e['created_at'])}</td></tr>"
             for e in entries
         )
-        or f'<tr><td colspan="7">{empty_text}</td></tr>'
+        or f'<tr><td colspan="{8 if person is not None else 7}">{empty_text}</td></tr>'
     )
+    if person is None:
+        head_tail = "<th>Change (as recorded)</th><th>Reason</th><th>By</th>\n"
+    else:
+        head_tail = (
+            f"<th>{person_header}</th><th>Change (as recorded)</th>"
+            "<th>Reason</th>\n<th>By</th>"
+        )
     return register_print_shell(
         title=title,
         csv_href=f"/{csv_slug}.csv",
@@ -269,7 +318,7 @@ def correction_decision_print_page(
         counts=corrected_counts(len(entries), corrected, withdrawn, restored, intro),
         table=(
             f"<table><tr><th>Action</th><th>Batch</th><th>{subject_header}</th>\n"
-            "<th>Change (as recorded)</th><th>Reason</th><th>By</th>\n"
+            f"{head_tail}"
             f"<th>When</th></tr>{rows}</table>"
         ),
     )

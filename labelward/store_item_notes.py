@@ -133,12 +133,22 @@ class StoreItemNotesMixin(StoreContract):
             )
         who = _required(labeler_name, "who wrote the note")
         labeler = None
-        for row in self.db.execute("SELECT id, name FROM labelers"):
+        for row in self.db.execute(
+            "SELECT id, name, status, left_date, left_at, left_reason FROM labelers"
+        ):
             if identity_key(row["name"]) == identity_key(who):
                 labeler = row
                 break
         if labeler is None:
             raise StoreError(f"labeler {who!r} not found; nothing was saved")
+        if labeler["status"] == "left":
+            raise StoreError(
+                f"{labeler['name']} left the team "
+                f"({labeler['left_date'] or labeler['left_at']}: "
+                f"{labeler['left_reason']}) and writes no new item "
+                "note; nothing was saved. Reactivate them on the "
+                "Labelers screen if that record is wrong"
+            )
         assigned = self.db.execute(
             "SELECT 1 FROM assignments WHERE item_id = ? AND labeler_id = ?",
             (item["id"], labeler["id"]),

@@ -7,17 +7,15 @@ merge's current standing, but who undid a merge lives only in the
 event, so the decision trace otherwise has no paper form.
 """
 
-import io
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
-from ..csv_writer import csv_writer
 from ..median_common import median_count_text, median_per_name
 from ..store_admin_labelers import LabelerMergeDecisionRow3995
-from ..store_common import _csv_cell
 from .common import esc
 from .print_style import PRINT_SIGN_FOOTER, print_head
+from .register_csv import decision_event_csv
 
 _ACTIONS3995 = {
     "labelers_merged": "merged",
@@ -109,26 +107,13 @@ nothing.</p>
     def labeler_merge_decisions_csv(self) -> str:
         """One row per recorded entry, same rows as the sheet."""
         entries = self._labeler_merge_decisions_register3995()
-        out = io.StringIO()
-        writer = csv_writer(out)
-        writer.writerow(
-            [
-                "action",
-                "detail",
-                "by",
-                "when",
+        return decision_event_csv(
+            entries,
+            ["action", "detail", "by", "when"],
+            lambda kind: _ACTIONS3995[kind],
+            extra_column=(
                 "median_labeler_merge_decisions_per_actor",
-            ]
+                median_labeler_merge_decisions_per_actor_text(entries),
+            ),
+            actor_fallback="",
         )
-        median_text = median_labeler_merge_decisions_per_actor_text(entries)
-        for entry in entries:
-            writer.writerow(
-                [
-                    _ACTIONS3995[entry["kind"]],
-                    _csv_cell(entry["detail"] or ""),
-                    _csv_cell(entry["actor"] or ""),
-                    entry["created_at"],
-                    median_text,
-                ]
-            )
-        return out.getvalue()

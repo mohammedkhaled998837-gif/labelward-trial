@@ -11,7 +11,11 @@ from typing import TYPE_CHECKING, TypeVar
 
 from .common import esc
 from .print_style import PRINT_SIGN_FOOTER, print_head
-from .register_print import corrected_counts, register_print_shell
+from .register_print import (
+    corrected_counts,
+    decision_register_print_page,
+    register_print_shell,
+)
 
 if TYPE_CHECKING:
     from ..store_admin_types import EventRow
@@ -50,34 +54,18 @@ def queue_decision_print_page(
     own line breaks, so the printed text is exactly what each
     sheet wrote inline. Printing it changes nothing.
     """
-    corrected = sum(1 for e in entries if action(e) == "corrected")
-    withdrawn = sum(1 for e in entries if action(e) == "withdrawn")
-    restored = sum(1 for e in entries if action(e) == "restored")
-    rows = (
-        "".join(
-            f"<tr><td>{esc(action(e))}</td>"
-            f'<td dir="auto">{esc(e["batch_name"])}</td>'
-            f'<td dir="auto">{esc(e[subject_key])}</td>'
-            f'<td dir="auto">{esc(e[person_key])}</td>'
-            f'<td dir="auto">{esc(e["old_value"])} -&gt; '
-            f"{esc(e['new_value'])}</td>"
-            f'<td dir="auto">{esc(e["reason"])}</td>'
-            f'<td dir="auto">{esc(e["actor"])}</td>'
-            f"<td>{esc(e['created_at'])}</td></tr>"
-            for e in entries
-        )
-        or f'<tr><td colspan="8">{empty_text}</td></tr>'
-    )
-    return register_print_shell(
+    return decision_register_print_page(
+        entries,
         title=title,
-        csv_href=f"/{csv_slug}.csv",
+        csv_slug=csv_slug,
         csv_label=csv_label,
-        counts=corrected_counts(len(entries), corrected, withdrawn, restored, intro),
-        table=(
-            f"<table><tr><th>Action</th><th>Batch</th><th>{subject_header}</th>\n"
-            f"<th>{person_header}</th><th>Change (as recorded)</th><th>Reason</th>\n"
-            f"<th>By</th><th>When</th></tr>{rows}</table>"
-        ),
+        empty_text=empty_text,
+        intro=intro,
+        subject_header=subject_header,
+        subject=lambda e: e[subject_key],
+        action=action,
+        person_header=person_header,
+        person=lambda e: e[person_key],
     )
 
 

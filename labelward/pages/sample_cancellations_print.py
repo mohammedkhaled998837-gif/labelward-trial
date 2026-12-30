@@ -9,16 +9,13 @@ its restoration otherwise sit inside the whole event log, and the
 sample sheets show only the standing status.
 """
 
-import io
 from collections.abc import Sequence
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
-from ..csv_writer import csv_writer
 from ..median_common import median_count_text, median_per_name
 from ..store_admin_types import EventRow
 from ..store_batches_types import BatchRow
-from ..store_common import _csv_cell
 from .common import esc
 from .print_style import PRINT_SIGN_FOOTER, print_head
 from .register_common import (
@@ -26,12 +23,13 @@ from .register_common import (
     archived_banner,
     batch_event_register,
 )
+from .register_csv import decision_event_csv
 
 _SAMPLE_CANCELLATION_KINDS = ("review_sample_cancelled", "review_sample_restored")
 
 
-def _sample_cancellation_action(event: EventRow) -> str:
-    return "cancelled" if event["kind"] == "review_sample_cancelled" else "restored"
+def _sample_cancellation_action(kind: str) -> str:
+    return "cancelled" if kind == "review_sample_cancelled" else "restored"
 
 
 def median_sample_cancellation_decisions_per_actor(
@@ -80,7 +78,7 @@ class SampleCancellationsPrintPagesMixin:
         median_text = median_sample_cancellation_decisions_per_actor_text(entries)
         rows = (
             "".join(
-                f"<tr><td>{_sample_cancellation_action(e)}</td>"
+                f"<tr><td>{_sample_cancellation_action(e['kind'])}</td>"
                 f'<td dir="auto">{esc(e["detail"] or "not recorded")}</td>'
                 f'<td dir="auto">{esc(e["actor"] or "not recorded")}</td>'
                 f"<td>{esc(e['created_at'])}</td></tr>"
@@ -131,26 +129,12 @@ first, read now; printing it changes nothing.</p>
         if register is None:
             return None
         _batch, entries = register
-        median_text = median_sample_cancellation_decisions_per_actor_text(entries)
-        out = io.StringIO()
-        writer = csv_writer(out)
-        writer.writerow(
-            [
-                "action",
-                "detail",
-                "by",
-                "when",
+        return decision_event_csv(
+            entries,
+            ["action", "detail", "by", "when"],
+            _sample_cancellation_action,
+            extra_column=(
                 "median_sample_cancellation_decisions_per_actor",
-            ]
+                median_sample_cancellation_decisions_per_actor_text(entries),
+            ),
         )
-        for event in entries:
-            writer.writerow(
-                [
-                    _sample_cancellation_action(event),
-                    _csv_cell(event["detail"] or ""),
-                    _csv_cell(event["actor"] or "not recorded"),
-                    event["created_at"],
-                    median_text,
-                ]
-            )
-        return out.getvalue()

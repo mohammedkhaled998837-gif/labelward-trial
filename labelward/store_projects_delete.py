@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 from .store_common import (
     StoreError,
+    atomic_press,
     check_no_control_chars,
     entry_date,
     now_iso,
@@ -30,6 +31,7 @@ class StoreProjectsDeleteMixin(StoreContract):
 
         def list_instruction_sets(self) -> list[InstructionSetRow]: ...
 
+    @atomic_press("deleting the fiscal year")
     def delete_year(
         self,
         period: str | None,
@@ -80,7 +82,7 @@ class StoreProjectsDeleteMixin(StoreContract):
         for iset in self.list_instruction_sets():
             retained.append(f"instructions {iset['name']}")
         retained_text = ", ".join(retained) or "none"
-        with self._lock, self.db:
+        with self.atomic("deleting the fiscal year"):
             if batch_ids:
                 marks = ",".join("?" * len(batch_ids))
                 item_ids = [

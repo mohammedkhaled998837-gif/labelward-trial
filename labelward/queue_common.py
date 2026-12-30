@@ -20,6 +20,7 @@ from .queue_counts import (
 )
 from .store_common import (
     StoreError,
+    actual_date,
     canonical_name,
     check_no_control_chars,
     check_text_length,
@@ -105,10 +106,10 @@ def checked_queue_fields(
             f"{noun} state {fields.state!r} is not open or done; "
             "choose one, nothing was saved"
         )
+    # Done already happened, so tomorrow is refused by name;
+    # the assigned date above may be planned ahead.
     done_on = (
-        recorded_date(fields.done_date, f"{noun} done date")
-        if fields.done_date
-        else None
+        actual_date(fields.done_date, f"{noun} done date") if fields.done_date else None
     )
     by = canonical_name(fields.done_by or "") or None
     done_text = canonical_name(fields.done_note or "") or None

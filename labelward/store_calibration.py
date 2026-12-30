@@ -42,6 +42,30 @@ class StoreCalibrationMixin(StoreContract):
         if self.get_batch(batch_id) is None:
             raise StoreError(f"batch {batch_id} not found; nothing was changed")
 
+    def _refuse_left_facilitator(self, facilitator: str, held: str) -> None:
+        """A session dated after its facilitator left cannot have happened.
+
+        A registered labeler recorded as left no longer works here,
+        so a calibration session she facilitated after the left date
+        is refused naming both dates. One dated on or before she
+        left is history and still records, and an unregistered
+        facilitator is not refused.
+        """
+        for row in self.db.execute(
+            "SELECT name, status, left_date, left_reason FROM labelers"
+        ):
+            if identity_key(str(row["name"])) != identity_key(facilitator):
+                continue
+            left_date = str(row["left_date"] or "")
+            if row["status"] == "left" and left_date and held > left_date:
+                raise StoreError(
+                    f"{row['name']} is recorded as left on {left_date} "
+                    f"({row['left_reason']}), so a calibration session "
+                    f"dated {held} facilitated by them cannot have "
+                    "happened; nothing was saved"
+                )
+            return
+
     def _calibration_fields(
         self,
         batch_id: int,
@@ -82,6 +106,7 @@ class StoreCalibrationMixin(StoreContract):
         held = actual_date(session_date, "calibration session date")
         if held is None:
             raise StoreError("calibration session date is blank; nothing was saved")
+        self._refuse_left_facilitator(facilitator, held)
         if outcome not in ("consensus", "discussing"):
             raise StoreError(
                 f"calibration outcome {outcome!r} is not consensus or "

@@ -9,7 +9,7 @@ text, and dates in both `2026-12-20` and `20/12/2026` (day first) formats.
 
 For every file, the QA lead's choices at import are the same as the clean
 run unless stated otherwise: label set `positive`, `negative`, `neutral`;
-`completed_by` 11 = سارة (Sara), 12 = عمر (Omar); the label results use
+`completed_by` 11 = Sara, 12 = Omar; the label results use
 `from_name` = `sentiment`. No quality bar or agreement threshold is set in
 any of these scenarios, and none may be invented by the program
 (`docs/sources.md` §3, §4, §6: interpretation bands and alpha cut-offs are
