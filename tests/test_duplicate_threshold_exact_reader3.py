@@ -1,6 +1,6 @@
 """The typed duplicate threshold survives screen, CSV, print.
 
-Hand calculation: task A has 10 shared + 35 own words, task
+Worked example: task A has 10 shared + 35 own words, task
 B has the 10 shared + 36 own words, so similarity is
 10/81 = 0.12345679... . A threshold typed 0.1234567 is below
 that, so the pair is listed, and the CSV carries the typed

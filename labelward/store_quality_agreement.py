@@ -5,12 +5,22 @@ from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Literal, TypedDict
 
 from . import metrics
-from .span_agreement import Comparison, Span, SpanAgreementRow, span_agreement
+from .span_agreement import (
+    Comparison,
+    Span,
+    SpanAgreementRow,
+    span_agreement,
+    span_offsets,
+)
 from .store_batches_types import ItemRow
 from .store_common import _coincidence
 from .store_work_submit import StoredAnnotation
 from .store_work_submit_types import HistoryRow as HistoryRow
-from .store_work_submit_types import _AssignmentBase, _SubmissionBase
+from .store_work_submit_types import (
+    OpenReworkRow,
+    _AssignmentBase,
+    _SubmissionBase,
+)
 
 SubmissionsKey = Literal["active_submissions", "all_submissions"]
 AnnotationsKey = Literal["annotations", "original_annotations"]
@@ -31,6 +41,23 @@ class AssignmentRow(_AssignmentBase):
 
     labeler_name: str
     submission: SubmissionRow | None
+    open_rework: OpenReworkRow | None
+
+
+def assignment_submissions(
+    assignments: Sequence[AssignmentRow],
+) -> tuple[list[SubmissionRow], list[SubmissionRow], list[AssignmentRow]]:
+    """Split a task's assignments into (all submissions, the active
+    ones, the still-open assignments), in assignment order. The
+    per-task state and the whole-batch report read the same split."""
+    all_submissions = [
+        assignment["submission"]
+        for assignment in assignments
+        if assignment["submission"] is not None
+    ]
+    active = [s for s in all_submissions if s["status"] == "active"]
+    open_assignments = [a for a in assignments if a["status"] in ("pending", "rework")]
+    return all_submissions, active, open_assignments
 
 
 class CancelledRow(TypedDict):
@@ -224,16 +251,9 @@ def _spans_of(annotations: Sequence[StoredAnnotation]) -> list[Span]:
     """Stored annotations that carry text-span offsets, as spans."""
     spans: list[Span] = []
     for ann in annotations:
-        extra = ann.get("extra") or {}
-        start, end = extra.get("start"), extra.get("end")
-        if (
-            isinstance(start, int)
-            and not isinstance(start, bool)
-            and isinstance(end, int)
-            and not isinstance(end, bool)
-            and 0 <= start <= end
-        ):
-            spans.append((ann["label"], start, end))
+        offsets = span_offsets(ann.get("extra") or {})
+        if offsets is not None and 0 <= offsets[0] <= offsets[1]:
+            spans.append((ann["label"], offsets[0], offsets[1]))
     return spans
 
 

@@ -4,7 +4,7 @@ single-labeled items."""
 import hashlib
 import json
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, TypedDict
+from typing import TypedDict
 
 from .store_common import (
     Annotation,
@@ -17,7 +17,6 @@ from .store_common import (
 from .store_contract import StoreContract
 from .store_work_accept import MAX_ADJUDICATION_REASON as MAX_ADJUDICATION_REASON
 from .store_work_accept import StoreWorkAcceptMixin
-from .store_work_accept import _BatchRef as _BatchRef
 from .store_work_accept import _ItemRef as _ItemRef
 
 # Distinguishes an internal caller that never had a page token
@@ -38,15 +37,8 @@ class _SignatureEntry(TypedDict):
 
 
 class StoreWorkAdjudicateMixin(StoreWorkAcceptMixin, StoreContract):
-    if TYPE_CHECKING:
-        # Provided by sibling store mixins in the Store MRO.
-
-        def _validate_submission_annotations(
-            self,
-            batch: _BatchRef,
-            item: _ItemRef,
-            annotations: list[Annotation],
-        ) -> list[Annotation]: ...
+    # _validate_submission_annotations is declared once on
+    # StoreWorkAcceptMixin above and inherited here.
 
     def _has_deliveries(self, batch_id: int) -> bool:
         return (

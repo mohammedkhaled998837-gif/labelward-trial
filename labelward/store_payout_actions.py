@@ -16,6 +16,7 @@ from .store_common import (
     _csv_cell,
     actual_date,
     atomic_press,
+    entry_date,
     now_iso,
     recorded_date,
 )
@@ -146,6 +147,20 @@ class StorePayoutActionsMixin(StoreContract):
         actual_date(when, "the paid date")
         who = _required(paid_by, "who paid it")
         ref = _required(payment_reference, "the payment reference")
+        used = self.db.execute(
+            "SELECT labeler_name, amount, status FROM payout_lines "
+            "WHERE payment_reference = ? "
+            "OR returned_payment_reference = ? ORDER BY id LIMIT 1",
+            (ref, ref),
+        ).fetchone()
+        if used is not None:
+            raise StoreError(
+                f"payment reference {ref!r} was already used for "
+                f"{used['labeler_name']}'s {used['amount']} line "
+                f"({used['status']}); a returned or paid reference "
+                "cannot settle another line; use the new payment's "
+                "own reference; nothing was saved"
+            )
         with self.atomic("saving the payout change"):
             self.db.execute(
                 "UPDATE payout_lines SET status = 'paid', paid_on = ?, "
@@ -156,7 +171,13 @@ class StorePayoutActionsMixin(StoreContract):
 
     @atomic_press("marking the payout line pending")
     def mark_payout_pending(
-        self, batch_id: int, line_id: int, *, reason: str, actor: str
+        self,
+        batch_id: int,
+        line_id: int,
+        *,
+        reason: str,
+        actor: str,
+        returned_on: str | None = None,
     ) -> None:
         line = self._standing_line(batch_id, line_id)
         if line["status"] != "paid":
@@ -165,13 +186,27 @@ class StorePayoutActionsMixin(StoreContract):
             )
         why = _required(reason, "why it is pending again")
         _required(actor, "who recorded it")
+        returned = actual_date(returned_on, "the returned date") or entry_date()
+        if line["paid_on"] and returned < str(line["paid_on"]):
+            raise StoreError(
+                f"the returned date {returned} is before the paid "
+                f"date {line['paid_on']}; nothing was saved"
+            )
         with self.atomic("saving the payout change"):
             self.db.execute(
                 "UPDATE payout_lines SET status = 'pending', "
-                "paid_on = NULL, paid_by = NULL, "
-                "payment_reference = NULL, pending_reason = ? "
+                "pending_reason = ?, "
+                "returned_on = ?, returned_payment_reference = ?, "
+                "returned_paid_on = ?, return_reason = ? "
                 "WHERE id = ?",
-                (why, line_id),
+                (
+                    why,
+                    returned,
+                    line["payment_reference"],
+                    line["paid_on"],
+                    why,
+                    line_id,
+                ),
             )
 
     @atomic_press("cancelling the payout batch")
@@ -270,6 +305,10 @@ class StorePayoutActionsMixin(StoreContract):
                 "Paid on",
                 "Paid by",
                 "Payment reference",
+                "Returned on",
+                "Returned payment reference",
+                "Returned paid on",
+                "Return reason",
             ]
         )
         for line in batch["lines"]:
@@ -282,6 +321,10 @@ class StorePayoutActionsMixin(StoreContract):
                     line["paid_on"] or "",
                     _csv_cell(line["paid_by"] or ""),
                     _csv_cell(line["payment_reference"] or ""),
+                    line["returned_on"] or "",
+                    _csv_cell(line["returned_payment_reference"] or ""),
+                    line["returned_paid_on"] or "",
+                    _csv_cell(line["return_reason"] or ""),
                 ]
             )
         for line in batch["lines"]:

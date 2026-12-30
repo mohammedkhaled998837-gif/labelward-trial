@@ -10,6 +10,7 @@ unchanged.
 import json
 import sqlite3
 from collections.abc import Sequence
+from decimal import Decimal
 from fractions import Fraction
 from typing import TypedDict
 
@@ -184,10 +185,14 @@ def session_row(
         "before_percent": (100.0 * before_matched / total if total else None),
         "after_percent": after_percent,
         # The bar is judged only on a completed set: a partial
-        # denominator must not read as met or missed.
+        # denominator must not read as met or missed. The verdict
+        # itself is exact: 2 of 3 is 200/3 percent, below a bar
+        # typed 66.66666666666667, although float rounds both
+        # sides to the same number and would call it met.
         "bar_met": (
             None
             if after_answered < total or not total or after_percent is None
-            else after_percent >= bar_percent
+            else Fraction(100 * after_matched, after_answered)
+            >= Fraction(Decimal(str(bar_percent)))
         ),
     }

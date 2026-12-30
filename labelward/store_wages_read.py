@@ -147,14 +147,23 @@ class StoreWagesReadMixin(StoreContract):
         print view, and the CSV keeps the total from excluding
         anyone silently. A cancelled entry is already named on
         its own row, so only labelers with no row at all appear.
+        A labeler who joined after the period or left before it
+        was not there to be paid and is not named missing; one
+        who left mid-period still is. No recorded joined/left
+        date stays named, as before.
         """
         return [
             str(row["name"])
             for row in self.db.execute(
                 "SELECT name FROM labelers WHERE id NOT IN "
                 "(SELECT labeler_id FROM wage_entries "
-                "WHERE statement_id = ?) ORDER BY name",
-                (statement_id,),
+                "WHERE statement_id = ?) "
+                "AND (joined_date IS NULL OR joined_date <= "
+                "(SELECT period_end FROM wage_statements WHERE id = ?)) "
+                "AND (left_date IS NULL OR left_date >= "
+                "(SELECT period_start FROM wage_statements WHERE id = ?)) "
+                "ORDER BY name",
+                (statement_id, statement_id, statement_id),
             )
         ]
 

@@ -18,6 +18,7 @@ from .store_common import (
     check_text_length,
     now_iso,
     recorded_date,
+    set_withdrawn,
 )
 from .store_contract import StoreContract
 from .store_review_sla_entries import EntryValues as EntryValues
@@ -190,18 +191,14 @@ class StoreReviewSlaMixin(StoreReviewSlaEntriesMixin, StoreContract):
             )
         if not withdraw and row["withdrawn_at"] is None:
             raise StoreError("this review target is not withdrawn; nothing was changed")
-        if withdraw:
-            self.db.execute(
-                "UPDATE review_sla_targets SET withdrawn_at = ?, "
-                "withdrawn_by = ?, withdraw_reason = ? WHERE id = ?",
-                (now_iso(), actor, reason, target_id),
-            )
-        else:
-            self.db.execute(
-                "UPDATE review_sla_targets SET withdrawn_at = NULL, "
-                "withdrawn_by = NULL, withdraw_reason = NULL WHERE id = ?",
-                (target_id,),
-            )
+        set_withdrawn(
+            self.db,
+            "review_sla_targets",
+            target_id,
+            withdraw=withdraw,
+            reason=reason,
+            actor=actor,
+        )
         self._sla_history(
             target_id,
             None,
@@ -250,6 +247,10 @@ class StoreReviewSlaMixin(StoreReviewSlaEntriesMixin, StoreContract):
                 "withdrawn": r["withdrawn_at"] is not None,
                 "turnaround_days": None,
                 "verdict": "",
+                "judged_target_days": None,
+                "judged_target_basis": None,
+                "judged_target_decided_by": None,
+                "judged_target_effective_date": None,
             }
             for r in self.db.execute(
                 "SELECT * FROM review_sla_entries WHERE batch_id = ? ORDER BY id",

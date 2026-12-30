@@ -67,7 +67,9 @@ def parse_fairness_targets(
     """
     if text is None or not text.strip():
         return None
-    by_folded = {name.casefold(): name for name in roster}
+    by_folded: dict[str, list[str]] = {}
+    for roster_name in roster:
+        by_folded.setdefault(roster_name.casefold(), []).append(roster_name)
     targets: dict[str, Decimal] = {}
     for line in text.splitlines():
         if not line.strip():
@@ -81,12 +83,28 @@ def parse_fairness_targets(
                 f"target line {line!r} is not labeler=percent; "
                 "nothing was compared or exported"
             )
-        canonical = by_folded.get(name.casefold())
-        if canonical is None:
-            raise StoreError(
-                f"target names {name!r}, who is not a labeler on "
-                "the roster; nothing was compared or exported"
-            )
+        # Names are unique as written, so "Mona" and "MONA" can be
+        # two labelers: an exact spelling names its own person,
+        # and a folded spelling is used only when it folds to one
+        # roster name. An ambiguous folded spelling is refused
+        # rather than given to either namesake.
+        if name in roster:
+            canonical = name
+        else:
+            folded = by_folded.get(name.casefold(), [])
+            if len(folded) > 1:
+                raise StoreError(
+                    f"target names {name!r}, which matches more than "
+                    "one labeler on the roster when case is folded; "
+                    "write the name as it stands; nothing was "
+                    "compared or exported"
+                )
+            if not folded:
+                raise StoreError(
+                    f"target names {name!r}, who is not a labeler on "
+                    "the roster; nothing was compared or exported"
+                )
+            canonical = folded[0]
         if canonical in targets:
             raise StoreError(
                 f"target for {canonical!r} is written twice; "

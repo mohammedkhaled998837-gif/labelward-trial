@@ -48,12 +48,15 @@ def task_page_rows(states: list[ItemStateRow]) -> list[TaskPageRow]:
             final["label"] or _boxes_text(final["annotations"]) if final else ""
         )
         exclusion = state["exclusion"]
-        if final:
-            provenance = final["provenance"]
-        elif exclusion:
+        if exclusion:
+            # Exclusion wins over a final reached before it, as in
+            # delivery: the task is left out, so the row must not
+            # read as deliverable provenance alone.
             provenance = (
                 f"excluded: {exclusion['reason']} by {exclusion['excluded_by']}"
             )
+        elif final:
+            provenance = final["provenance"]
         else:
             provenance = state["no_final_reason"] or ""
         rows.append(

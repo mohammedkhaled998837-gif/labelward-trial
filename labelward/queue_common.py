@@ -27,18 +27,20 @@ from .store_common import (
     now_iso,
     recorded_date,
 )
+from .store_contract import StoreContract
+from .store_row_lookup import batch_row
 
 __all__ = [
     "QUEUE_CSV_TAIL_HEADER",
     "QueueEntryFields",
     "QueueKind",
+    "QueueStoreMixin",
     "QueueRowBase",
     "QueueValues",
     "checked_queue_fields",
     "history_action",
     "queue_add",
     "queue_correct",
-    "queue_correct_entry",
     "queue_csv_tail",
     "queue_decision_events",
     "queue_duplicate",
@@ -275,6 +277,25 @@ def _duplicate(
     )
 
 
+def _refuse_left_person(db: sqlite3.Connection, kind: QueueKind, person: str) -> None:
+    """New queue work for a labeler recorded as left is refused by
+    name, mirroring new assignments; a person who is not a
+    registered labeler (an outside reviewer) is not refused."""
+    for row in db.execute(
+        "SELECT name, status, left_date, left_at, left_reason FROM labelers"
+    ):
+        if identity_key(str(row["name"])) == identity_key(person) and (
+            row["status"] == "left"
+        ):
+            raise StoreError(
+                f"{row['name']} left the team "
+                f"({row['left_date'] or row['left_at']}: {row['left_reason']}) "
+                f"and takes no new {kind.kind_word} work; reactivate "
+                "the labeler first if that record is wrong; "
+                "nothing was saved"
+            )
+
+
 def queue_add(
     db: sqlite3.Connection,
     kind: QueueKind,
@@ -288,6 +309,7 @@ def queue_add(
     actor = canonical_name(actor)
     if not actor:
         raise StoreError("recorded by is blank; nothing was saved")
+    _refuse_left_person(db, kind, values[1])
     _duplicate(db, kind, batch_id, values[0], values[1])
     return queue_insert(
         db, kind.items_table, kind.person_column, batch_id, values, actor
@@ -317,6 +339,8 @@ def queue_correct(
         raise StoreError(
             "a correction needs a reason and who made it; nothing was changed"
         )
+    if identity_key(str(row[kind.person_column])) != identity_key(values[1]):
+        _refuse_left_person(db, kind, values[1])
     _duplicate(db, kind, batch_id, values[0], values[1], exclude_id=entry_id)
     old = " / ".join(
         str(row[k] or "") for k in ("item_id", kind.person_column, "state")
@@ -325,34 +349,6 @@ def queue_correct(
     queue_update(db, kind.items_table, kind.person_column, values, entry_id)
     queue_history(db, kind.history_table, entry_id, old, new, reason, actor)
     db.commit()
-
-
-def queue_correct_entry(
-    db: sqlite3.Connection,
-    kind: QueueKind,
-    batch_id: int,
-    entry_id: int,
-    row: sqlite3.Row,
-    item_id: int,
-    person: str,
-    assigned_date: str,
-    note: str,
-    state: str,
-    reason: str,
-    actor: str,
-    candidate_ids: CandidateIds,
-    *,
-    done_date: str | None = None,
-    done_by: str | None = None,
-    done_note: str | None = None,
-) -> None:
-    """Correct one queue entry from its written fields, either queue."""
-    entry = QueueEntryFields(
-        item_id, person, assigned_date, note, state, done_date, done_by, done_note
-    )
-    queue_correct(
-        db, kind, batch_id, entry_id, row, entry, reason, actor, candidate_ids
-    )
 
 
 def queue_withdraw(
@@ -465,3 +461,65 @@ def queue_decision_events(
             "JOIN items i ON i.id = q.item_id ORDER BY h.id DESC"
         )
     ]
+
+
+class QueueStoreMixin(StoreContract):
+    """The store-side queue sequence both queues share.
+
+    Each queue module keeps its own public names, its QueueKind
+    words, and its entry-lookup SQL verbatim; the refusal order
+    (batch exists, batch not archived, entry in this batch, then
+    the checked write) lives here once.
+    """
+
+    def _queue_require_batch(self, batch_id: int) -> None:
+        if self.get_batch(batch_id) is None:
+            raise StoreError(f"batch {batch_id} not found; nothing was changed")
+
+    def _queue_checked_row(
+        self, sql: str, label: str, batch_id: int, entry_id: int
+    ) -> sqlite3.Row:
+        self._queue_require_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
+        return batch_row(self.db, sql, label, entry_id=entry_id, batch_id=batch_id)
+
+    def _queue_add(
+        self,
+        kind: QueueKind,
+        batch_id: int,
+        entry: QueueEntryFields,
+        actor: str,
+        candidate_ids: CandidateIds,
+    ) -> int:
+        self._queue_require_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
+        return queue_add(self.db, kind, batch_id, entry, actor, candidate_ids)
+
+    def _queue_correct(
+        self,
+        kind: QueueKind,
+        sql: str,
+        batch_id: int,
+        entry_id: int,
+        entry: QueueEntryFields,
+        reason: str,
+        actor: str,
+        candidate_ids: CandidateIds,
+    ) -> None:
+        row = self._queue_checked_row(sql, kind.entry_label, batch_id, entry_id)
+        queue_correct(
+            self.db, kind, batch_id, entry_id, row, entry, reason, actor, candidate_ids
+        )
+
+    def _queue_withdraw(
+        self,
+        kind: QueueKind,
+        sql: str,
+        batch_id: int,
+        entry_id: int,
+        reason: str,
+        actor: str,
+        withdraw: bool,
+    ) -> None:
+        row = self._queue_checked_row(sql, kind.entry_label, batch_id, entry_id)
+        queue_withdraw(self.db, kind, batch_id, entry_id, row, reason, actor, withdraw)

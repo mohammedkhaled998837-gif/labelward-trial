@@ -248,6 +248,11 @@ class StorePeriodsSnapshotMixin(StoreContract):
                         "status": profile.get("status", "active"),
                     },
                 )
+                # Standing is the latest child's, not the first:
+                # a labeler active when April was issued who left
+                # in May stands as left in the quarter, with the
+                # April counts beside it.
+                person["status"] = profile.get("status", person["status"])
                 person["matched_final"] += profile.get("matched_final", 0)
                 person["compared_final"] += profile.get("compared_final", 0)
                 person["matched_final_original"] += profile.get(
@@ -256,6 +261,13 @@ class StorePeriodsSnapshotMixin(StoreContract):
                 person["compared_final_original"] += profile.get(
                     "compared_final_original", 0
                 )
+        # A labeler who appears in no later child (she left before
+        # May's batches) still stands by the roster at issue time:
+        # counts stay the issued children's, standing is live, the
+        # same borrowing pooled_note below already makes.
+        for name, profile in (live.get("per_labeler") or {}).items():
+            if name in people and profile.get("status"):
+                people[name]["status"] = profile["status"]
         # Agreement recomputed from issued children's sufficient
         # statistics, never averaged and never taken from live data:
         # "then" stays the issued children even after a correction.

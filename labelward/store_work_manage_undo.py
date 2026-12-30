@@ -35,6 +35,7 @@ class StoreWorkManageUndoMixin(StoreWorkManageContract):
         ).fetchone()
         if not row:
             return False  # already undone; recognised, not applied twice
+        self._refuse_archived_batch(item["batch_id"])
         self._refuse_quiet_final_change(item)
         with self.atomic("undoing the final decision"):
             self.db.execute("DELETE FROM adjudications WHERE item_id = ?", (item_id,))
@@ -65,6 +66,7 @@ class StoreWorkManageUndoMixin(StoreWorkManageContract):
             (item_id,),
         ).fetchone()
         if exists:
+            self._refuse_archived_batch(item["batch_id"])
             self._refuse_quiet_final_change(item)
         with self.atomic("undoing the final decision"):
             cur = self.db.execute(

@@ -12,12 +12,12 @@ from .calibration import (
 from .queue_common import history_action
 from .store_common import (
     StoreError,
+    actual_date,
     canonical_name,
     check_no_control_chars,
     check_text_length,
     identity_key,
     now_iso,
-    recorded_date,
 )
 from .store_contract import StoreContract
 from .store_row_lookup import batch_row
@@ -79,7 +79,7 @@ class StoreCalibrationMixin(StoreContract):
             raise StoreError("calibration facilitator is blank; nothing was saved")
         if not note:
             raise StoreError("calibration discussion note is blank; nothing was saved")
-        held = recorded_date(session_date, "calibration session date")
+        held = actual_date(session_date, "calibration session date")
         if held is None:
             raise StoreError("calibration session date is blank; nothing was saved")
         if outcome not in ("consensus", "discussing"):

@@ -22,13 +22,18 @@ def _margin_text(row: GateRow) -> str:
     return f"{margin:+f} points"
 
 
-def _fields() -> str:
+def _fields(threshold_text: str | None = None) -> str:
+    """Gate fields; a correction form carries the recorded
+    threshold so fixing anything else never forces retyping it
+    from memory, while the basis choice stays unpreselected and
+    the set-a-gate form stays blank."""
+    value = f' value="{esc(threshold_text)}"' if threshold_text is not None else ""
     return (
         '<label>Basis <select name="basis" required>'
         '<option value="">choose agreement or completion</option>'
         '<option value="agreement">agreement</option>'
         '<option value="completion">completion</option></select></label> '
-        '<label>Threshold percent <input name="threshold" required></label> '
+        f'<label>Threshold percent <input name="threshold" required{value}></label> '
     )
 
 
@@ -62,7 +67,10 @@ class QualityGatePagesMixin(PagesShellContract):
                 "undefined" if observed is None else f"{format(observed, 'f')}%"
             )
             actions, standing = register_row_actions(
-                self.form, base, row["withdrawn"], _fields()
+                self.form,
+                base,
+                row["withdrawn"],
+                _fields(format(row["threshold_percent"], "f")),
             )
             rows += (
                 f"<tr><td>{esc(row['basis'])}</td>"

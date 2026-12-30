@@ -6,6 +6,7 @@ from ..queue_counts import median_finish_phrase
 from ..rework_queue import (
     ReworkCandidate,
     ReworkReport,
+    ReworkRow,
 )
 from ..store_batches_types import BatchRow
 from .common import (
@@ -26,7 +27,7 @@ class ReworkStore(Protocol):
     def rework_queue(self, batch_id: int) -> ReworkReport: ...
 
 
-def _fields(candidates: list[ReworkCandidate]) -> str:
+def _fields(candidates: list[ReworkCandidate], row: ReworkRow | None = None) -> str:
     options = '<option value="">choose an adjudicated disagreement</option>'
     for candidate in candidates:
         options += (
@@ -35,7 +36,7 @@ def _fields(candidates: list[ReworkCandidate]) -> str:
             f"{esc(candidate['final_label'])} "
             f"({esc(candidate['answers'])})</option>"
         )
-    return assignment_queue_fields(options, "Assignee", "assignee", "What to redo")
+    return assignment_queue_fields(options, "Assignee", "assignee", "What to redo", row)
 
 
 class ReworkQueuePagesMixin(PagesShellContract):
@@ -68,7 +69,7 @@ class ReworkQueuePagesMixin(PagesShellContract):
         for row in report["rows"]:
             base = f"/batch/{batch_id}/rework-queue/{row['id']}"
             actions, standing = register_row_actions(
-                self.form, base, row["withdrawn"], _fields(report["candidates"])
+                self.form, base, row["withdrawn"], _fields(report["candidates"], row)
             )
             rows += (
                 f"<tr><td>{esc(row['external_id'])}</td>"

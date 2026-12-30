@@ -23,6 +23,7 @@ from .register_common import (
     BatchEventsStore,
     archived_banner,
     batch_event_register,
+    kind_detail_actor_event_rows,
 )
 
 _KINDS = (
@@ -74,16 +75,8 @@ class GoldEventsPrintPagesMixin:
             return None
         batch, events = register
         counts = {kind: sum(1 for e in events if e["kind"] == kind) for kind in _KINDS}
-        rows = (
-            "".join(
-                f"<tr><td>{esc(e['kind'])}</td>"
-                f'<td dir="auto">{esc(e["detail"] or "not recorded")}</td>'
-                f'<td dir="auto">{esc(e["actor"] or "not recorded")}</td>'
-                f"<td>{esc(e['created_at'])}</td></tr>"
-                for e in events
-            )
-            or '<tr><td colspan="4">No gold decisions have been '
-            "recorded for this batch.</td></tr>"
+        rows = kind_detail_actor_event_rows(
+            events, "No gold decisions have been recorded for this batch."
         )
         summary = (
             f"Gold events {len(events)} = added {counts['gold_added']} "

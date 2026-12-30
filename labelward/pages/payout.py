@@ -45,8 +45,10 @@ class PayoutPagesMixin(PagesShellContract):
                 )
                 actions = self.form(
                     f"/payout/{batch_id}/lines/{line['id']}/pending",
-                    "<label>Why pending again "
+                    "<label>Return reason "
                     '<input name="reason" required></label> '
+                    "<label>Returned on (YYYY-MM-DD) "
+                    '<input name="returned_on" type="date" required></label> '
                     '<label>Recorded by <input name="actor" required></label>',
                     "Mark pending",
                 )
@@ -54,6 +56,15 @@ class PayoutPagesMixin(PagesShellContract):
                 standing = "pending"
                 if line["pending_reason"]:
                     standing += f": {esc(line['pending_reason'])}"
+            if line["returned_on"]:
+                standing += (
+                    f"; returned {esc(line['returned_on'])} "
+                    f"({esc(line['returned_payment_reference'])}, "
+                    f"originally paid {esc(line['returned_paid_on'])})"
+                )
+                if line["return_reason"]:
+                    standing += f": {esc(line['return_reason'])}"
+            if line["status"] != "paid":
                 actions = self.form(
                     f"/payout/{batch_id}/lines/{line['id']}/paid",
                     "<label>Paid on (YYYY-MM-DD) "
@@ -160,6 +171,14 @@ class PayoutPagesMixin(PagesShellContract):
                 standing = "pending"
                 if line["pending_reason"]:
                     standing += f": {esc(line['pending_reason'])}"
+            if line["returned_on"]:
+                standing += (
+                    f"; returned {esc(line['returned_on'])} "
+                    f"({esc(line['returned_payment_reference'])}, "
+                    f"originally paid {esc(line['returned_paid_on'])})"
+                )
+                if line["return_reason"]:
+                    standing += f": {esc(line['return_reason'])}"
             if line["entry_cancel_reason"]:
                 standing += (
                     f"; statement entry cancelled: {esc(line['entry_cancel_reason'])}"
@@ -188,7 +207,7 @@ class PayoutPagesMixin(PagesShellContract):
                 "restored.</p>"
             )
         if batch["cancelled_at"]:
-            cancelled = (
+            cancelled += (
                 f"<p>This payout batch is cancelled: "
                 f"{esc(batch['cancel_reason'])} "
                 f"(by {esc(batch['cancelled_by'])}).</p>"

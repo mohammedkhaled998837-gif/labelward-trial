@@ -70,6 +70,10 @@ class StoreWorkManageBatchesMixin(StoreWorkManageContract):
         batch = self.get_batch(batch_id)
         if not batch:
             raise StoreError("batch not found")
+        # An archived batch is read-only like a rename: deleting it
+        # would erase a closed month out from under its archive.
+        # Restore it first, with actor and reason on record.
+        self._refuse_archived_batch(batch_id)
         self._refuse_delivered_batch(batch_id, "the batch itself, by deleting it")
         if (confirm_name or "").strip() != batch["name"]:
             raise StoreError("type the batch name exactly to reverse this import")
@@ -97,6 +101,7 @@ class StoreWorkManageBatchesMixin(StoreWorkManageContract):
                     "cancelled_annotations",
                     "adjudications",
                     "accepted_singles",
+                    "exclusions",
                 ):
                     self.db.execute(
                         f"DELETE FROM {table} WHERE item_id = ?", (item_id,)
@@ -175,6 +180,45 @@ class StoreWorkManageBatchesMixin(StoreWorkManageContract):
                 "DELETE FROM quality_gates WHERE batch_id = ?",
                 (batch_id,),
             )
+            # Registers built on this batch alone go with it, or the
+            # foreign keys stop the reversal halfway: training
+            # exercises, the review sample and its items, the review
+            # target/packet register with its history, and the span
+            # review queue with its history. The training session
+            # itself is the labeler's record and stays.
+            self.db.execute(
+                "DELETE FROM training_exercises WHERE batch_id = ?",
+                (batch_id,),
+            )
+            self.db.execute(
+                "DELETE FROM review_sample_items WHERE sample_id IN "
+                "(SELECT id FROM review_samples WHERE batch_id = ?)",
+                (batch_id,),
+            )
+            self.db.execute(
+                "DELETE FROM review_samples WHERE batch_id = ?", (batch_id,)
+            )
+            self.db.execute(
+                "DELETE FROM review_sla_history WHERE target_id IN "
+                "(SELECT id FROM review_sla_targets WHERE batch_id = ?) "
+                "OR entry_id IN "
+                "(SELECT id FROM review_sla_entries WHERE batch_id = ?)",
+                (batch_id, batch_id),
+            )
+            self.db.execute(
+                "DELETE FROM review_sla_targets WHERE batch_id = ?", (batch_id,)
+            )
+            self.db.execute(
+                "DELETE FROM review_sla_entries WHERE batch_id = ?", (batch_id,)
+            )
+            self.db.execute(
+                "DELETE FROM span_review_history WHERE entry_id IN "
+                "(SELECT id FROM span_review_items WHERE batch_id = ?)",
+                (batch_id,),
+            )
+            self.db.execute(
+                "DELETE FROM span_review_items WHERE batch_id = ?", (batch_id,)
+            )
             self.db.execute("DELETE FROM gold_tasks WHERE batch_id = ?", (batch_id,))
             self.db.execute("DELETE FROM predictions WHERE batch_id = ?", (batch_id,))
             self.db.execute("DELETE FROM items WHERE batch_id = ?", (batch_id,))
@@ -232,6 +276,7 @@ class StoreWorkManageBatchesMixin(StoreWorkManageContract):
                 "only a pending assignment can be removed; submitted work "
                 "is corrected by resubmission or sent back for rework"
             )
+        self._refuse_archived_batch(assignment["batch_id"])
         # A withdrawn label returns the assignment to pending but its
         # submission (and any send-back) stays on record; deleting the
         # assignment would destroy that history, so refuse by name.

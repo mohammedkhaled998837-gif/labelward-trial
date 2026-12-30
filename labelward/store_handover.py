@@ -68,6 +68,25 @@ class HandoverRow(TypedDict):
 class StoreHandoverMixin(StoreContract):
     # Provided by the host store class this mixin is combined into.
 
+    def _refuse_left_receiver(self, person: str, role: str) -> None:
+        """New handover work for a labeler recorded as left is
+        refused by name, mirroring new assignments; a person who
+        is not a registered labeler is not refused, and the
+        outgoing sender may already have left."""
+        for row in self.db.execute(
+            "SELECT name, status, left_date, left_at, left_reason FROM labelers"
+        ):
+            if identity_key(str(row["name"])) == identity_key(person) and (
+                row["status"] == "left"
+            ):
+                raise StoreError(
+                    f"{row['name']} left the team "
+                    f"({row['left_date'] or row['left_at']}: "
+                    f"{row['left_reason']}) and takes no new handover "
+                    f"work as {role}; reactivate the labeler first if "
+                    "that record is wrong; nothing was saved"
+                )
+
     def create_handover(
         self,
         shift_label: str,
@@ -82,6 +101,7 @@ class StoreHandoverMixin(StoreContract):
         receiver = _required(to_name, "who takes over")
         clean_note = _required(note, "the handover note")
         actor = _required(created_by, "who wrote the handover")
+        self._refuse_left_receiver(receiver, "who takes over")
         for row in self.db.execute(
             "SELECT shift_label, from_name, to_name FROM shift_handovers "
             "WHERE withdrawn_at IS NULL"
@@ -131,6 +151,7 @@ class StoreHandoverMixin(StoreContract):
         text = _required(item_text, "the open item")
         clean_owner = _required(owner, "the item owner")
         actor = _required(created_by, "who wrote the item")
+        self._refuse_left_receiver(clean_owner, "the item owner")
         for row in self.db.execute(
             "SELECT item_text FROM handover_items WHERE handover_id = ? "
             "AND withdrawn_at IS NULL",
@@ -204,6 +225,11 @@ class StoreHandoverMixin(StoreContract):
         why = _required(reason, "why the item reopens")
         _required(actor, "who reopened the item")
         item = self._item_row(handover_id, item_id)
+        if item["withdrawn_at"]:
+            raise StoreError(
+                f"item {item['item_text']!r} is withdrawn; restore it "
+                "before reopening it; nothing was saved"
+            )
         if not item["done_by"]:
             raise StoreError(
                 f"item {item['item_text']!r} is still open; nothing was saved"

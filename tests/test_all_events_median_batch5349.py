@@ -35,7 +35,7 @@ HEADER = [
 ]
 
 
-def _entry(batch: str) -> dict[str, str]:
+def _entry(batch: str | None) -> dict[str, str | None]:
     return {
         "batch_name": batch,
         "task_id": "t-1",
@@ -50,10 +50,10 @@ class MedianEventsPerBatch5349Test(unittest.TestCase):
     def test_unit_counts(self) -> None:
         self.assertIsNone(median_events_per_batch([]))
         self.assertEqual(median_events_per_batch_text([]), "undefined")
-        no_batch = [_entry("not recorded"), _entry("  ")]
+        no_batch = [_entry(None), _entry("  ")]
         self.assertIsNone(median_events_per_batch(no_batch))
         odd = [_entry("Alpha5349")] * 3 + [_entry("Beta5349")]
-        odd += [_entry("Gamma5349")] * 2 + [_entry("not recorded")]
+        odd += [_entry("Gamma5349")] * 2 + [_entry(None)]
         self.assertEqual(median_events_per_batch(odd), Fraction(2))
         even = odd + [_entry("Delta5349")] * 4
         self.assertEqual(median_events_per_batch(even), Fraction(5, 2))

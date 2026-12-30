@@ -22,6 +22,7 @@ from .register_common import (
     archived_banner,
     batch_event_register,
     event_register_csv,
+    kind_detail_actor_event_rows,
 )
 
 _KINDS = ("instructions-attached", "instructions-detached")
@@ -71,16 +72,9 @@ class InstructionsHistoryPrintPagesMixin:
         attached = sum(1 for e in events if e["kind"] == "instructions-attached")
         detached = len(events) - attached
         median_text = median_instruction_history_events_per_actor_text(events)
-        rows = (
-            "".join(
-                f"<tr><td>{esc(e['kind'])}</td>"
-                f'<td dir="auto">{esc(e["detail"] or "not recorded")}</td>'
-                f'<td dir="auto">{esc(e["actor"] or "not recorded")}</td>'
-                f"<td>{esc(e['created_at'])}</td></tr>"
-                for e in events
-            )
-            or '<tr><td colspan="4">No instruction version has been '
-            "attached to or detached from this batch.</td></tr>"
+        rows = kind_detail_actor_event_rows(
+            events,
+            "No instruction version has been attached to or detached from this batch.",
         )
         archived = archived_banner(
             batch["archived_at"],

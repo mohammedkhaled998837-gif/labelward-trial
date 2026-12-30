@@ -18,13 +18,10 @@ class BatchesItemPagesMixin(BatchesItemPrintPagesMixin, PagesShellContract):
         message: str | None = None,
         error: str | None = None,
     ) -> bytes | None:
-        state = self.store.item_state(item_id)
-        if not state or not state["item"]:
+        found = self._item_state_and_batch(item_id)
+        if found is None:
             return None
-        item = state["item"]
-        batch = self.store.get_batch(item["batch_id"])
-        if not batch:
-            return None
+        state, item, batch = found
         metadata_rows = "".join(
             f'<tr><th>{esc(k)}</th><td dir="auto">{esc(v)}</td></tr>'
             for k, v in item["metadata"].items()
@@ -69,9 +66,12 @@ class BatchesItemPagesMixin(BatchesItemPrintPagesMixin, PagesShellContract):
                     "Reassign (starts blind)",
                 )
             if assignment["status"] == "rework":
+                open_rework = assignment["open_rework"]
+                note = open_rework["reason"] if open_rework else ""
                 actions += self.form(
                     f"/assignment/{assignment['id']}/edit-rework-note",
-                    '<label>New rework note <input name="note" required></label> '
+                    '<label>New rework note <input name="note" '
+                    f'value="{esc(note)}" required></label> '
                     '<label>Edited by <input name="actor"></label>',
                     "Edit rework note",
                 )
@@ -284,7 +284,9 @@ class BatchesItemPagesMixin(BatchesItemPrintPagesMixin, PagesShellContract):
             "".join(
                 f"<li>{esc(e['created_at'])} {esc(e['kind'])} "
                 f"{esc(e['actor'] or '')} {esc(e['detail'] or '')}</li>"
-                for e in self.store.list_events(batch["id"], 200)
+                for e in self.store.list_events(
+                    batch["id"], self.store.count_events(batch["id"])
+                )
                 if e["item_id"] == item_id
             )
             or "<li>No events yet.</li>"

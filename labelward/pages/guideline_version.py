@@ -25,7 +25,7 @@ def _version_fields(version: str = "", effective: str = "", summary: str = "") -
     )
 
 
-def _ack_fields(labeler: str = "", note: str = "") -> str:
+def _ack_fields(labeler: str = "", note: str = "", ack_date: str = "") -> str:
     return (
         f'<label>Labeler <input name="labeler_name" value="{esc(labeler)}" '
         "required></label> "
@@ -34,7 +34,7 @@ def _ack_fields(labeler: str = "", note: str = "") -> str:
         '<option value="pending">pending</option>'
         '<option value="acknowledged">acknowledged</option></select></label> '
         "<label>Acknowledged date (acknowledged only) "
-        '<input name="ack_date"></label> '
+        f'<input name="ack_date" value="{esc(ack_date)}"></label> '
         f'<label>Note <input name="note" value="{esc(note)}"></label> '
     )
 
@@ -58,7 +58,7 @@ class GuidelineVersionPagesMixin(PagesShellContract):
             return self.form(f"{base}/restore", _reason_actor("restore"), "Restore")
         return self.form(
             f"{base}/correct",
-            _ack_fields(ack["labeler_name"], ack["note"] or "")
+            _ack_fields(ack["labeler_name"], ack["note"] or "", ack["ack_date"] or "")
             + _reason_actor("correct"),
             "Correct",
         ) + self.form(f"{base}/withdraw", _reason_actor("withdraw"), "Withdraw")

@@ -4,8 +4,8 @@ A batch may be archived only when every task is finished: final or
 excluded, none unfinished. While archived its screens and exports
 stay readable, but work on it (assign, submit, adjudicate, exclude,
 rename, gold, review sample, rework queue, client feedback, item
-notes, review turnaround, quality gate) is refused naming the
-archive, so a
+notes, review turnaround, quality gate, delivery checklist) is
+refused naming the archive, so a
 closed batch cannot quietly change after delivery. Restoring needs
 an actor and a reason, like archiving; both are recorded as events.
 No retention period is invented: how long a batch stays archived is

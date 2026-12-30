@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Protocol
 from ..queue_counts import median_finish_phrase
 from ..span_review import (
     SpanReviewCandidate,
+    SpanReviewRow,
     SpanReviewSummary,
 )
 from ..store_batches_types import BatchRow
@@ -26,7 +27,9 @@ class SpanReviewStore(Protocol):
     def span_review(self, batch_id: int) -> SpanReviewSummary: ...
 
 
-def _fields(candidates: list[SpanReviewCandidate]) -> str:
+def _fields(
+    candidates: list[SpanReviewCandidate], row: SpanReviewRow | None = None
+) -> str:
     options = '<option value="">choose a differing span task</option>'
     for candidate in candidates:
         options += (
@@ -34,7 +37,9 @@ def _fields(candidates: list[SpanReviewCandidate]) -> str:
             f"{esc(candidate['external_id'])} — "
             f"({esc(candidate['answers'])})</option>"
         )
-    return assignment_queue_fields(options, "Reviewer", "reviewer", "What to check")
+    return assignment_queue_fields(
+        options, "Reviewer", "reviewer", "What to check", row
+    )
 
 
 class SpanReviewPagesMixin(PagesShellContract):
@@ -74,7 +79,7 @@ class SpanReviewPagesMixin(PagesShellContract):
         for row in report["rows"]:
             base = f"/batch/{batch_id}/span-review/{row['id']}"
             actions, standing = register_row_actions(
-                self.form, base, row["withdrawn"], _fields(report["candidates"])
+                self.form, base, row["withdrawn"], _fields(report["candidates"], row)
             )
             rows += (
                 f"<tr><td>{esc(row['external_id'])}</td>"

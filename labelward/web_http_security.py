@@ -311,7 +311,7 @@ class HandlerHttpSecurityMixin:
         # are a named 404, and the giant id is not echoed whole.
         path = unquote(urlparse(self.path).path)
         for segment in path.split("/"):
-            match = re.fullmatch(r"(\d+)(?:\.(?:md|json))?", segment)
+            match = re.fullmatch(r"(\d+)(?:\.(?:md|json|csv))?", segment)
             if not match:
                 continue
             digits = match.group(1)

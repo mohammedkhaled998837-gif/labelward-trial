@@ -77,6 +77,7 @@ class StoreReviewSampleMixin(StoreReviewSampleVerdictsMixin, StoreContract):
     ) -> ReviewSampleRow:
         if not self.get_batch(batch_id):
             raise StoreError(f"batch {batch_id} not found; nothing was drawn")
+        self._refuse_archived_batch(batch_id)
         actor = drawn_by.strip()
         if not actor:
             raise StoreError("who draws the sample is required; nothing was drawn")
@@ -198,6 +199,7 @@ class StoreReviewSampleMixin(StoreReviewSampleVerdictsMixin, StoreContract):
         }
 
     def _active_sample(self, batch_id: int, sample_id: int) -> ReviewSampleRow:
+        self._refuse_archived_batch(batch_id)
         row = self.db.execute(
             _SAMPLE_SELECT + "WHERE s.id = ? AND s.batch_id = ?",
             (sample_id, batch_id),

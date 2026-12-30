@@ -338,6 +338,7 @@ def box_agreement_csv(report: BoxAgreementReport) -> str:
                     ann.get("bbox"),
                     "",
                     "",
+                    "",
                     median_text,
                     report["threshold"],
                     match["method"],
@@ -364,6 +365,7 @@ def box_agreement_csv(report: BoxAgreementReport) -> str:
                 + [
                     "problem",
                     problem,
+                    "",
                     "",
                     "",
                     "",

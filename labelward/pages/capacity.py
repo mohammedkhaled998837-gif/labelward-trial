@@ -59,7 +59,12 @@ class CapacityPagesMixin(PagesShellContract):
         median_labeler_text = median_all_remaining_per_labeler_text(labeler_totals)
         rates = rates or {}
         rate_inputs = "".join(
-            f"<p><label>Daily rate for {esc(r['labeler_name'])} "
+            f"<p>{esc(r['labeler_name'])} left the team with "
+            f"{r['remaining']} remaining task(s) ({r['pending']} pending, "
+            f"{r['rework']} rework); reassign that work or record the "
+            "labeler active again before forecasting.</p>"
+            if r["labeler_status"] == "left"
+            else f"<p><label>Daily rate for {esc(r['labeler_name'])} "
             f"({r['remaining']} remaining: {r['pending']} pending, "
             f"{r['rework']} rework) "
             f'<input name="rate_{r["labeler_id"]}" '

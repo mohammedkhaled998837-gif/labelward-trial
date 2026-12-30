@@ -222,23 +222,31 @@ def export_csv(
         for key in _original_metadata(state["item"]):
             if key not in metadata_keys:
                 metadata_keys.append(key)
+    fixed_headers = [
+        "task_id",
+        "text",
+        "image",
+        "final_label",
+        "provenance",
+        "adjudication_reason",
+        "final_by",
+    ]
+    # A source column kept as metadata can carry the same name as a
+    # fixed delivery column (a source "final_label" guess beside the
+    # real final). Writing both under one header would let a reader
+    # by header name take the source value for the final, so a
+    # colliding metadata header is renamed, never dropped.
+    metadata_headers: list[str] = []
+    used_headers = {header.strip().casefold() for header in fixed_headers}
+    for key in metadata_keys:
+        header = key
+        while header.strip().casefold() in used_headers:
+            header = f"metadata_{header.strip()}"
+        metadata_headers.append(header)
+        used_headers.add(header.strip().casefold())
     output = io.StringIO()
     writer = csv_writer(output, lineterminator="\n")
-    writer.writerow(
-        [
-            _csv_cell(cell)
-            for cell in [
-                "task_id",
-                "text",
-                "image",
-                "final_label",
-                "provenance",
-                "adjudication_reason",
-                "final_by",
-            ]
-            + metadata_keys
-        ]
-    )
+    writer.writerow([_csv_cell(cell) for cell in fixed_headers + metadata_headers])
     for state in deliverable:
         item, final = state["item"], state["final"]
         if final is None:

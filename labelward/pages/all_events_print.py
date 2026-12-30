@@ -56,9 +56,9 @@ def median_events_per_batch(
     is undefined, never 0. No typical event count is imposed."""
     return median_of_counts(
         Counter(
-            entry["batch_name"]
+            name
             for entry in entries
-            if entry["batch_name"].strip() and entry["batch_name"] != "not recorded"
+            if (name := entry["batch_name"]) is not None and name.strip()
         ).values()
     )
 
@@ -108,8 +108,8 @@ class AllEventsPrintPagesMixin4064:
         )
         rows = (
             "".join(
-                f'<tr><td dir="auto">{esc(e["batch_name"])}</td>'
-                f'<td dir="auto">{esc(e["task_id"])}</td>'
+                f'<tr><td dir="auto">{esc(e["batch_name"] or "not recorded")}</td>'
+                f'<td dir="auto">{esc(e["task_id"] or "not recorded")}</td>'
                 f"<td>{esc(e['kind'])}</td>"
                 f'<td dir="auto">{esc(e["detail"] or "not recorded")}</td>'
                 f'<td dir="auto">{esc(e["actor"] or "not recorded")}</td>'
@@ -160,8 +160,8 @@ records nothing.</p>
         for entry in entries:
             writer.writerow(
                 [
-                    _csv_cell(entry["batch_name"]),
-                    _csv_cell(entry["task_id"]),
+                    _csv_cell(entry["batch_name"] or "not recorded"),
+                    _csv_cell(entry["task_id"] or "not recorded"),
                     entry["kind"],
                     _csv_cell(entry["detail"] or "not recorded"),
                     _csv_cell(entry["actor"] or "not recorded"),

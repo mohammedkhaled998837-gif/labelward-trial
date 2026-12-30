@@ -14,6 +14,7 @@ from .store_quality_agreement import (
     ExclusionRow,
     FinalRow,
     SubmissionRow,
+    assignment_submissions,
 )
 from .store_quality_types import (
     adjudication_row,
@@ -22,6 +23,7 @@ from .store_quality_types import (
     history_row,
 )
 from .store_work_submit import SubmissionRow as _StoredSubmissionRow
+from .store_work_submit_types import _open_rework_row
 
 
 class StoreAdminStateMixin(StoreContract):
@@ -75,16 +77,14 @@ class StoreAdminStateMixin(StoreContract):
                     "original_label": first_label,
                     "original_annotations": first_annotations,
                 }
+            rework = self.db.execute(
+                "SELECT * FROM rework_requests WHERE assignment_id = ? AND "
+                "resolved_at IS NULL ORDER BY id DESC LIMIT 1",
+                (assignment["id"],),
+            ).fetchone()
+            assignment["open_rework"] = _open_rework_row(rework) if rework else None
             assignments.append(assignment)
-        all_submissions = [
-            assignment["submission"]
-            for assignment in assignments
-            if assignment["submission"] is not None
-        ]
-        active = [s for s in all_submissions if s["status"] == "active"]
-        open_assignments = [
-            a for a in assignments if a["status"] in ("pending", "rework")
-        ]
+        all_submissions, active, open_assignments = assignment_submissions(assignments)
         adjudication_row_found = self.db.execute(
             "SELECT * FROM adjudications WHERE item_id = ?", (item_id,)
         ).fetchone()

@@ -123,6 +123,7 @@ def assignment_row(row: sqlite3.Row) -> AssignmentRow:
         "created_at": str(row["created_at"]),
         "labeler_name": str(row["labeler_name"]),
         "submission": None,
+        "open_rework": None,
     }
 
 

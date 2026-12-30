@@ -41,6 +41,10 @@ class EntryRow(TypedDict):
     withdrawn: bool
     turnaround_days: int | None
     verdict: str
+    judged_target_days: int | None
+    judged_target_basis: str | None
+    judged_target_decided_by: str | None
+    judged_target_effective_date: str | None
 
 
 class ReviewSlaReport(TypedDict):
@@ -89,25 +93,39 @@ def review_sla_report(
     standing = [e for e in entries if not e["withdrawn"]]
     for entry in entries:
         entry["turnaround_days"] = _turnaround(entry)
+        # A packet is judged by the target in effect on its ready
+        # date: declaring a tighter target from next month must
+        # not re-judge this month's packets at month closing.
+        judged: TargetRow | None = None
+        for target in targets:
+            if target["withdrawn"] or target["effective_date"] > entry["ready_date"]:
+                continue
+            if judged is None or (target["effective_date"], target["id"]) >= (
+                judged["effective_date"],
+                judged["id"],
+            ):
+                judged = target
+        entry["judged_target_days"] = judged["target_days"] if judged else None
+        entry["judged_target_basis"] = judged["basis"] if judged else None
+        entry["judged_target_decided_by"] = judged["decided_by"] if judged else None
+        entry["judged_target_effective_date"] = (
+            judged["effective_date"] if judged else None
+        )
         if entry["state"] != "reviewed":
             entry["verdict"] = "pending"
-        elif target_days is None:
+        elif judged is None:
             entry["verdict"] = "no target recorded"
-        elif (entry["turnaround_days"] or 0) <= target_days:
+        elif (entry["turnaround_days"] or 0) <= judged["target_days"]:
             entry["verdict"] = "within target"
         else:
             entry["verdict"] = "over target"
     reviewed = [e for e in standing if e["state"] == "reviewed"]
     pending = [e for e in standing if e["state"] != "reviewed"]
     days = [e["turnaround_days"] or 0 for e in reviewed]
-    within = sum(1 for d in days if d <= target_days) if target_days is not None else 0
-    over_entries = (
-        [e for e in reviewed if (e["turnaround_days"] or 0) > target_days]
-        if target_days is not None
-        else []
-    )
+    within = sum(1 for e in reviewed if e["verdict"] == "within target")
+    over_entries = [e for e in reviewed if e["verdict"] == "over target"]
     percent = None
-    if target_days is not None and reviewed:
+    if reviewed and all(e["judged_target_days"] is not None for e in reviewed):
         percent = (Decimal(within) * 100 / Decimal(len(reviewed))).quantize(
             Decimal("0.01"), rounding=ROUND_HALF_UP
         )
@@ -181,10 +199,6 @@ def review_sla_csv(report: ReviewSlaReport) -> str:
     average = report["average_days"]
     median = report["median_days"]
     tail = [
-        "" if report["target_days"] is None else report["target_days"],
-        _csv_cell(report["target_basis"] or ""),
-        _csv_cell(report["target_decided_by"] or ""),
-        report["target_effective_date"] or "",
         report["reviewed"],
         report["pending"],
         report["within"],
@@ -195,7 +209,24 @@ def review_sla_csv(report: ReviewSlaReport) -> str:
         "" if report["longest_days"] is None else report["longest_days"],
     ]
     if not report["entries"]:
-        writer.writerow(["", "", "", "", "", "", "", "", "", *tail])
+        writer.writerow(
+            [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "" if report["target_days"] is None else report["target_days"],
+                _csv_cell(report["target_basis"] or ""),
+                _csv_cell(report["target_decided_by"] or ""),
+                report["target_effective_date"] or "",
+                *tail,
+            ]
+        )
     for entry in report["entries"]:
         writer.writerow(
             [
@@ -208,6 +239,12 @@ def review_sla_csv(report: ReviewSlaReport) -> str:
                 "" if entry["turnaround_days"] is None else entry["turnaround_days"],
                 entry["verdict"],
                 "yes" if entry["withdrawn"] else "no",
+                ""
+                if entry["judged_target_days"] is None
+                else entry["judged_target_days"],
+                _csv_cell(entry["judged_target_basis"] or ""),
+                _csv_cell(entry["judged_target_decided_by"] or ""),
+                entry["judged_target_effective_date"] or "",
                 *tail,
             ]
         )

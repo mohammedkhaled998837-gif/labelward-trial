@@ -21,7 +21,7 @@ from ..csv_writer import csv_writer
 from ..median_common import median_count_text, median_of_counts
 from ..store_common import _csv_cell
 from ..store_quality_agreement import AssignmentRow
-from .batches_item_types import CorrectionPreview, ItemStore
+from .batches_item_types import Batch, CorrectionPreview, Item, ItemState, ItemStore
 from .common import PagesShellContract, esc
 from .print_style import PRINT_SIGN_FOOTER, TASK_TEXT_RULE, print_head
 from .register_common import submission_answer_html, submission_answer_texts
@@ -71,11 +71,12 @@ class BatchesItemPrintPagesMixin(PagesShellContract):
         @property
         def store(self) -> ItemStore: ...
 
-    def item_print_page(self, item_id: int) -> bytes | None:
-        """The single task as a clean printed sheet: the same
-        item_state as the task screen, no form or navigation.
-        Cancelled annotations stay named and never counted as
-        labels; a task with no final names why, never a guess."""
+    def _item_state_and_batch(
+        self, item_id: int
+    ) -> tuple[ItemState, Item, Batch] | None:
+        """The task's state, item, and batch, or None when the task
+        or its batch does not exist; the screen, print sheet, and
+        CSV all refuse a missing task the same way."""
         state = self.store.item_state(item_id)
         if not state or not state["item"]:
             return None
@@ -83,6 +84,17 @@ class BatchesItemPrintPagesMixin(PagesShellContract):
         batch = self.store.get_batch(item["batch_id"])
         if not batch:
             return None
+        return state, item, batch
+
+    def item_print_page(self, item_id: int) -> bytes | None:
+        """The single task as a clean printed sheet: the same
+        item_state as the task screen, no form or navigation.
+        Cancelled annotations stay named and never counted as
+        labels; a task with no final names why, never a guess."""
+        found = self._item_state_and_batch(item_id)
+        if found is None:
+            return None
+        state, item, batch = found
         assignments = state["assignments"]
         submitted = sum(1 for a in assignments if a["submission"])
         pending = sum(1 for a in assignments if a["status"] == "pending")
@@ -161,13 +173,10 @@ annotations are named and never counted as labels.</p>
     def item_csv(self, item_id: int) -> str | None:
         """One row per assignment on the task, same item_state as
         the screen; the final and cancelled count ride every row."""
-        state = self.store.item_state(item_id)
-        if not state or not state["item"]:
+        found = self._item_state_and_batch(item_id)
+        if found is None:
             return None
-        item = state["item"]
-        batch = self.store.get_batch(item["batch_id"])
-        if not batch:
-            return None
+        state, item, batch = found
         final = state["final"]
         out = io.StringIO()
         writer = csv_writer(out)

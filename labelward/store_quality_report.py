@@ -17,6 +17,7 @@ from .store_quality_agreement import (
     HistoryRow,
     ItemStateRow,
     SubmissionRow,
+    assignment_submissions,
 )
 from .store_quality_base import StoreQualityBaseMixin
 from .store_quality_types import (
@@ -146,15 +147,9 @@ class StoreQualityReportMixin(StoreQualityBaseMixin):
         states: list[ItemStateRow] = []
         for item in items:
             assignments = assignments_by_item.get(item["id"], [])
-            all_submissions = [
-                assignment["submission"]
-                for assignment in assignments
-                if assignment["submission"] is not None
-            ]
-            active = [s for s in all_submissions if s["status"] == "active"]
-            open_assignments = [
-                a for a in assignments if a["status"] in ("pending", "rework")
-            ]
+            all_submissions, active, open_assignments = assignment_submissions(
+                assignments
+            )
             adj_row = adjudications.get(item["id"])
             accepted_row = accepted.get(item["id"])
             current_submissions = [

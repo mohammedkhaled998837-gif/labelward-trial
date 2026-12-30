@@ -76,7 +76,10 @@ class HandlerPostOpsMixin:
                 )
             store.attach_instructions(
                 int(match.group(1)),
-                int(raw_version),
+                # Leading zeros are padding, not size: convert the
+                # significant digits the check above already bounded,
+                # never the thousands of typed zeros.
+                int(digits or "0"),
                 field("actor"),
                 field("reason") or None,
             )

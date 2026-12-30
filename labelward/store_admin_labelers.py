@@ -114,6 +114,26 @@ class StoreAdminLabelersMixin(StoreContract):
                 f"{labeler['name']} has {work} assignment(s); a labeler "
                 "with work cannot be deleted, only renamed"
             )
+        # Wage, training, quiz, and pattern records reference the
+        # labeler too; deleting past them would crash on the foreign
+        # key or orphan money and history, so refuse by name.
+        for table, what in (
+            ("wage_entries", "wage entries"),
+            ("training_sessions", "training sessions"),
+            ("quiz_attempts", "quiz attempts"),
+            ("pattern_causes", "pattern causes"),
+            ("submissions", "submissions"),
+        ):
+            row = self.db.execute(
+                f"SELECT COUNT(*) AS n FROM {table} WHERE labeler_id = ?",
+                (labeler_id,),
+            ).fetchone()
+            count = int(row["n"]) if row else 0
+            if count:
+                raise StoreError(
+                    f"{labeler['name']} has {count} {what}; a labeler "
+                    "with records cannot be deleted, only renamed"
+                )
         with self.db:
             self.db.execute(
                 "DELETE FROM cancelled_annotations WHERE labeler_id = ?",

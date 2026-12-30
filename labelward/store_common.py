@@ -18,7 +18,7 @@ import sqlite3
 import unicodedata
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from contextlib import AbstractContextManager
-from typing import ParamSpec, Protocol, TypedDict, TypeVar, cast
+from typing import Literal, ParamSpec, Protocol, TypedDict, TypeVar, cast
 
 from .csv_writer import csv_writer
 from .import_common import (
@@ -165,9 +165,20 @@ def typed_id(value: str, what: str) -> int:
     if not re.fullmatch(r"[ \t]*\d+[ \t]*", value):
         raise StoreError(f"{what} must be a number, got {value!r}; nothing was saved")
     digits = value.strip(" \t")
-    if len(digits) > 18:
-        raise StoreError(f"{what} must be a number, got {value!r}; nothing was saved")
-    return int(digits)
+    # Leading zeros in any decimal script are padding, not size:
+    # 5000 zeros then 1 is the id 1. Only significant digits count
+    # toward the limit, and a huge refusal names the digit count
+    # instead of echoing thousands of digits back.
+    start = 0
+    while start < len(digits) and unicodedata.decimal(digits[start]) == 0:
+        start += 1
+    significant = digits[start:]
+    if len(significant) > 18:
+        raise StoreError(
+            f"{what} has {len(significant)} significant digits, too "
+            "large for a record id; nothing was saved"
+        )
+    return int(significant or "0")
 
 
 MAX_REWORK_REASON = 50000
@@ -186,6 +197,54 @@ def now_iso() -> str:
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+WithdrawnTable = Literal[
+    "guideline_version_acks",
+    "guideline_versions",
+    "review_sla_entries",
+    "review_sla_targets",
+]
+
+
+def set_withdrawn(
+    db: sqlite3.Connection,
+    table: WithdrawnTable,
+    row_id: int,
+    *,
+    withdraw: bool,
+    reason: str,
+    actor: str,
+) -> None:
+    """Mark one register row withdrawn, or standing again on restore.
+
+    The table is a closed literal list, never caller text. History and
+    commit stay with each register, which names its own old/new values.
+    """
+    if withdraw:
+        db.execute(
+            f"UPDATE {table} SET withdrawn_at = ?, "
+            "withdrawn_by = ?, withdraw_reason = ? WHERE id = ?",
+            (now_iso(), actor, reason, row_id),
+        )
+    else:
+        db.execute(
+            f"UPDATE {table} SET withdrawn_at = NULL, "
+            "withdrawn_by = NULL, withdraw_reason = NULL WHERE id = ?",
+            (row_id,),
+        )
+
+
+def today() -> datetime.date:
+    """Today where the lead sits: the one place the program asks.
+
+    Everything that "happened today" -- a blank recorded date, the
+    future-date refusal in actual_date, a return recorded today --
+    asks this function, so the day has one definition. There is no
+    environment variable or setting that moves it; only the tests
+    pin it, by mock, inside the tests.
+    """
+    return datetime.datetime.now(datetime.timezone.utc).astimezone().date()
+
+
 def entry_date(
     moment: datetime.datetime | None = None,
     tz: datetime.tzinfo | None = None,
@@ -196,6 +255,8 @@ def entry_date(
     UTC date, which is still yesterday in the first hours after
     local midnight and would land the work in the wrong month.
     """
+    if moment is None and tz is None:
+        return today().isoformat()
     base = moment or datetime.datetime.now(datetime.timezone.utc)
     return base.astimezone(tz).date().isoformat()
 

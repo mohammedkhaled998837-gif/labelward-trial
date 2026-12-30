@@ -5,8 +5,8 @@ refuses the forecast by name instead of assuming one."""
 
 import datetime
 import io
-import math
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from fractions import Fraction
 from typing import Protocol, TypedDict
 
 from .csv_writer import csv_writer
@@ -18,6 +18,7 @@ from .store_contract import StoreContract
 class CapacityRow(TypedDict):
     labeler_id: int
     labeler_name: str
+    labeler_status: str
     pending: int
     rework: int
     remaining: int
@@ -95,6 +96,7 @@ class StoreCapacityMixin(StoreContract):
         rows: list[CapacityRow] = []
         for row in self.db.execute(
             "SELECT a.labeler_id, l.name AS labeler_name, "
+            "l.status AS labeler_status, "
             "SUM(a.status = 'pending') AS pending, "
             "SUM(a.status = 'rework') AS rework "
             "FROM assignments a "
@@ -105,7 +107,7 @@ class StoreCapacityMixin(StoreContract):
             "WHERE g.item_id = i.id) "
             "AND NOT EXISTS (SELECT 1 FROM exclusions e "
             "WHERE e.item_id = i.id) "
-            "GROUP BY a.labeler_id, l.name ORDER BY l.name",
+            "GROUP BY a.labeler_id, l.name, l.status ORDER BY l.name",
             (batch_id,),
         ):
             pending = int(row["pending"] or 0)
@@ -114,6 +116,7 @@ class StoreCapacityMixin(StoreContract):
                 {
                     "labeler_id": int(row["labeler_id"]),
                     "labeler_name": str(row["labeler_name"]),
+                    "labeler_status": str(row["labeler_status"]),
                     "pending": pending,
                     "rework": rework,
                     "remaining": pending + rework,
@@ -169,18 +172,39 @@ class StoreCapacityMixin(StoreContract):
             ) from None
         forecast_rows: list[CapacityForecastRow] = []
         for row in remaining["rows"]:
+            if row["labeler_status"] == "left":
+                raise StoreError(
+                    f"{row['labeler_name']} left the team and still has "
+                    f"{row['remaining']} remaining task(s) in this batch; "
+                    "reassign that work or record the labeler active "
+                    "again before forecasting, so no finish date assumes "
+                    "a departed labeler does it"
+                )
             rate_text = (rates.get(row["labeler_id"]) or "").strip()
             try:
-                rate = float(rate_text)
-            except ValueError:
-                rate = 0.0
-            if not math.isfinite(rate) or rate <= 0:
+                rate = Decimal(rate_text)
+            except InvalidOperation:
+                rate = Decimal(0)
+            if not rate.is_finite() or rate <= 0:
                 raise StoreError(
                     f"enter a daily rate above zero for "
                     f"{row['labeler_name']} ({row['remaining']} tasks "
                     "remaining); no rate is assumed"
                 )
-            days = math.ceil(row["remaining"] / rate)
+            # Exact days from the typed rate: 21 tasks at 0.35 a
+            # day is 60 days exactly, where binary float division
+            # lands just above 60 and ceil adds a day. A rate at
+            # or above the remaining count finishes in one day,
+            # and a rate needing more days than a writable date
+            # can hold refuses below, so neither extreme is ever
+            # turned into a giant exact fraction.
+            if rate >= row["remaining"]:
+                days = 1
+            elif rate * 3652059 < row["remaining"]:
+                days = 3652060
+            else:
+                exact = Fraction(row["remaining"], 1) / Fraction(rate)
+                days = -(-exact.numerator // exact.denominator)
             try:
                 finish = (start + datetime.timedelta(days=days - 1)).isoformat()
             except OverflowError:

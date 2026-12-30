@@ -12,12 +12,12 @@ from .client_feedback import (
 )
 from .store_common import (
     StoreError,
+    actual_date,
     canonical_name,
     check_no_control_chars,
     check_text_length,
     identity_key,
     now_iso,
-    recorded_date,
 )
 from .store_contract import StoreContract
 from .store_row_lookup import batch_row
@@ -66,7 +66,7 @@ class StoreClientFeedbackMixin(StoreContract):
             raise StoreError("feedback reference is blank; nothing was saved")
         if not summary:
             raise StoreError("feedback summary is blank; nothing was saved")
-        received = recorded_date(received_date, "feedback received date")
+        received = actual_date(received_date, "feedback received date")
         if received is None:
             raise StoreError("feedback received date is blank; nothing was saved")
         if severity not in SEVERITIES:
@@ -80,7 +80,7 @@ class StoreClientFeedbackMixin(StoreContract):
                 "choose one, nothing was saved"
             )
         addressed_on = (
-            recorded_date(addressed_date, "addressed date") if addressed_date else None
+            actual_date(addressed_date, "addressed date") if addressed_date else None
         )
         by = canonical_name(addressed_by or "") or None
         reply = canonical_name(response or "") or None

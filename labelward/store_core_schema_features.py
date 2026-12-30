@@ -253,7 +253,11 @@ CREATE TABLE IF NOT EXISTS payout_lines (
     paid_on TEXT,
     paid_by TEXT,
     payment_reference TEXT,
-    pending_reason TEXT
+    pending_reason TEXT,
+    returned_on TEXT,
+    returned_payment_reference TEXT,
+    returned_paid_on TEXT,
+    return_reason TEXT
 );
 CREATE TABLE IF NOT EXISTS guideline_versions (
     id INTEGER PRIMARY KEY,

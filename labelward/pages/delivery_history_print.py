@@ -11,7 +11,7 @@ tasks repeat in every format. A superseded or withdrawn version
 stays named as recorded.
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from decimal import Decimal
 from typing import TYPE_CHECKING, Protocol
 
@@ -31,16 +31,52 @@ class DeliveryHistoryPrintStore(Protocol):
     def list_delivery_versions(self, batch_id: int) -> list[DeliveryVersionRow]: ...
 
 
-def _version_text(delivery: DeliveryRow) -> str:
-    if delivery["version_no"] is None:
-        return ""
-    return f"v{delivery['version_no']}"
+def delivery_status_text(statuses: Iterable[str]) -> str:
+    """Version counts by status, sorted by status name, as both
+    delivery print sheets show them beside the version count."""
+    counts: dict[str, int] = {}
+    for status in statuses:
+        counts[status] = counts.get(status, 0) + 1
+    return " · ".join(
+        f"{esc(status)} {count}" for status, count in sorted(counts.items())
+    )
 
 
-def _supersedes_text(delivery: DeliveryRow) -> str:
-    if delivery["supersedes_id"] is None:
-        return ""
-    return f"#{delivery['supersedes_id']}"
+def delivery_version_cells(version: Mapping[str, object]) -> str:
+    """The version cells both delivery print sheets share, in
+    table order; a caller with a batch column puts it before."""
+    return (
+        f"<td>{version['version_no']}</td>"
+        f"<td>{esc(version['kind'])}</td>"
+        f"<td>{esc(version['status'])}</td>"
+        f'<td dir="auto">{esc(version["reason"])}</td>'
+        f'<td dir="auto">{esc(version["created_by"])}</td>'
+        f"<td>{esc(version['created_at'])}</td>"
+    )
+
+
+def delivery_file_cells(delivery: Mapping[str, object]) -> str:
+    """The delivered-file cells both delivery print sheets share,
+    in table order; a caller with a batch column puts it before.
+    A file with no version number and one superseding nothing
+    leave those cells empty, as recorded."""
+    version_no = delivery["version_no"]
+    supersedes_id = delivery["supersedes_id"]
+    version_text = "" if version_no is None else f"v{version_no}"
+    supersedes_text = "" if supersedes_id is None else f"#{supersedes_id}"
+    return (
+        f"<td>#{delivery['id']}</td>"
+        f"<td>{version_text}</td>"
+        f"<td>{esc(delivery['format'])}</td>"
+        f'<td dir="auto">{esc(delivery["filename"])}</td>'
+        f"<td>{delivery['delivered_count']}</td>"
+        f"<td>{delivery['excluded_count']}</td>"
+        f'<td dir="auto">{esc(delivery["note"])}</td>'
+        f'<td dir="auto">{esc(delivery["created_by"])}</td>'
+        f"<td>{esc(delivery['created_at'])}</td>"
+        f"<td>{supersedes_text}</td>"
+        f"<td><code>{esc(delivery['sha256'])}</code></td>"
+    )
 
 
 def median_files_per_version(
@@ -83,37 +119,17 @@ class DeliveryHistoryPrintPagesMixin:
             return None
         versions = self.store.list_delivery_versions(batch_id)
         deliveries = self.store.list_deliveries(batch_id)
-        statuses: dict[str, int] = {}
-        for version in versions:
-            statuses[version["status"]] = statuses.get(version["status"], 0) + 1
-        status_text = " · ".join(
-            f"{esc(status)} {count}" for status, count in sorted(statuses.items())
-        )
+        status_text = delivery_status_text(v["status"] for v in versions)
         version_rows = (
             "".join(
-                f"<tr><td>{version['version_no']}</td>"
-                f"<td>{esc(version['kind'])}</td>"
-                f"<td>{esc(version['status'])}</td>"
-                f'<td dir="auto">{esc(version["reason"] or "")}</td>'
-                f'<td dir="auto">{esc(version["created_by"] or "")}</td>'
-                f"<td>{esc(version['created_at'])}</td></tr>"
+                "<tr>" + delivery_version_cells(version) + "</tr>"
                 for version in versions
             )
             or '<tr><td colspan="6">No delivery versions yet.</td></tr>'
         )
         delivery_rows = (
             "".join(
-                f"<tr><td>#{delivery['id']}</td>"
-                f"<td>{_version_text(delivery)}</td>"
-                f"<td>{esc(delivery['format'])}</td>"
-                f'<td dir="auto">{esc(delivery["filename"])}</td>'
-                f"<td>{delivery['delivered_count']}</td>"
-                f"<td>{delivery['excluded_count']}</td>"
-                f'<td dir="auto">{esc(delivery["note"] or "")}</td>'
-                f'<td dir="auto">{esc(delivery["created_by"] or "")}</td>'
-                f"<td>{esc(delivery['created_at'])}</td>"
-                f"<td>{_supersedes_text(delivery)}</td>"
-                f"<td><code>{esc(delivery['sha256'])}</code></td></tr>"
+                "<tr>" + delivery_file_cells(delivery) + "</tr>"
                 for delivery in deliveries
             )
             or '<tr><td colspan="11">No deliveries yet.</td></tr>'

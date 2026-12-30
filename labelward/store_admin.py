@@ -204,8 +204,8 @@ class StoreAdminMixin(
         """Every recorded event across batches, newest first."""
         return [
             {
-                "batch_name": str(r["batch_name"] or "not recorded"),
-                "task_id": str(r["task_id"] or "not recorded"),
+                "batch_name": r["batch_name"],
+                "task_id": r["task_id"],
                 "kind": str(r["kind"]),
                 "detail": str(r["detail"] or ""),
                 "actor": str(r["actor"] or ""),
@@ -239,6 +239,7 @@ class StoreAdminMixin(
         item = self.get_item(assignment["item_id"])
         if item is None:
             raise StoreError("task not found; nothing was changed")
+        self._refuse_archived_batch(item["batch_id"])
         self._refuse_quiet_final_change(item)
         with self.db:
             self.db.execute(
@@ -336,6 +337,7 @@ class StoreAdminMixin(
         assignment = self.get_assignment(assignment_id)
         if not assignment or not assignment["open_rework"]:
             raise StoreError("no open rework on this assignment")
+        self._refuse_archived_batch(assignment["batch_id"])
         old = assignment["open_rework"]["reason"]
         with self.db:
             self.db.execute(
@@ -403,6 +405,8 @@ class StoreAdminMixin(
         exclusion = self.db.execute(
             "SELECT * FROM exclusions WHERE item_id = ?", (item_id,)
         ).fetchone()
+        if exclusion:
+            self._refuse_archived_batch(item["batch_id"])
         if exclusion and self._has_deliveries(item["batch_id"]):
             raise StoreError(
                 "this batch has been delivered, so the exclusion of "

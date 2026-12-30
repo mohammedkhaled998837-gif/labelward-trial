@@ -59,6 +59,9 @@ from .register_print import (
 )
 from .register_print import detail_actor_event_rows as detail_actor_event_rows
 from .register_print import kind_decision_print_page as kind_decision_print_page
+from .register_print import (
+    kind_detail_actor_event_rows as kind_detail_actor_event_rows,
+)
 from .register_print import undone_event_rows as undone_event_rows
 
 if TYPE_CHECKING:
@@ -188,26 +191,42 @@ def register_row_actions(
 
 
 def assignment_queue_fields(
-    options: str, person_label: str, person_name: str, note_label: str
+    options: str,
+    person_label: str,
+    person_name: str,
+    note_label: str,
+    recorded: Mapping[str, object] | None = None,
 ) -> str:
     """The assignment fields a tracked queue register asks for:
-    task, person, assigned date, note, state, and the done fields."""
+    task, person, assigned date, note, state, and the done fields.
+    A correction form carries the recorded text values so fixing
+    one field never forces retyping the rest from memory; the
+    task and state choices stay unpreselected, and a new-entry
+    form (no recorded row) stays blank."""
+    values = recorded or {}
+
+    def value(name: str) -> str:
+        return esc(str(values.get(name) or ""))
+
     return (
         f'<label>Task <select name="item_id" required>{options}</select></label> '
-        f'<label>{person_label} <input name="{person_name}" required></label> '
+        f'<label>{person_label} <input name="{person_name}" '
+        f'value="{value(person_name)}" required></label> '
         "<label>Assigned date (YYYY-MM-DD) "
-        '<input name="assigned_date" required></label> '
-        f'<label>{note_label} <input name="note" required></label> '
+        f'<input name="assigned_date" value="{value("assigned_date")}" '
+        "required></label> "
+        f'<label>{note_label} <input name="note" '
+        f'value="{value("note")}" required></label> '
         '<label>State <select name="state" required>'
         '<option value="">choose open or done</option>'
         '<option value="open">open</option>'
         '<option value="done">done</option></select></label> '
         "<label>Done date (done only) "
-        '<input name="done_date"></label> '
+        f'<input name="done_date" value="{value("done_date")}"></label> '
         "<label>Done by (done only) "
-        '<input name="done_by"></label> '
+        f'<input name="done_by" value="{value("done_by")}"></label> '
         "<label>Done note (done only) "
-        '<input name="done_note"></label> '
+        f'<input name="done_note" value="{value("done_note")}"></label>'
     )
 
 

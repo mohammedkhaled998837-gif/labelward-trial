@@ -4,7 +4,7 @@ from ..store_common import (
     StoreError,
 )
 from ..triage import TriageReport, criterion_label, criterion_names
-from ..uncertainty import UncertaintyReport
+from ..uncertainty import UncertaintyReport, exact_threshold_text
 from .batches_quality_common import (
     BatchesQualityBaseMixin,
 )
@@ -18,7 +18,7 @@ def _uncertainty_counts(report: UncertaintyReport) -> str:
     median_text = "undefined" if median is None else f"{median:.4f}"
     return (
         f"{report['below']} of {report['tasks']} task(s) below "
-        f"{report['threshold']:.4f}: scored {report['scored']}, "
+        f"{exact_threshold_text(report['threshold'])}: scored {report['scored']}, "
         f"at or above {report['at_or_above']}, prediction with "
         f"no score {report['no_score']}, no prediction "
         f"{report['no_prediction']}, median scored confidence "
@@ -242,14 +242,15 @@ always gives the same list.</p>
             )
             or '<tr><td colspan="5">No task below your threshold.</td></tr>'
         )
+        chosen = exact_threshold_text(report["threshold"])
         body = (
             form
             + f"""
         <p>{_uncertainty_counts(report)}
-        <a href="/batch/{batch_id}/uncertainty.csv?threshold={report["threshold"]:.4f}">
+        <a href="/batch/{batch_id}/uncertainty.csv?threshold={chosen}">
         Download CSV</a> (threshold and median on every row).
         <a
-        href="/batch/{batch_id}/uncertainty/print?threshold={report["threshold"]:.4f}"
+        href="/batch/{batch_id}/uncertainty/print?threshold={chosen}"
         >Printable uncertainty queue sheet</a>.</p>
         <table><tr><th>Confidence</th><th>Task</th>
         <th>Predicted label</th><th>Model</th><th>Text</th></tr>
@@ -284,13 +285,14 @@ always gives the same list.</p>
         )
         archived = archived_print_note(batch["archived_at"])
         counts = _uncertainty_counts(report)
+        chosen = exact_threshold_text(report["threshold"])
         body = (
             print_head(f"""Prediction uncertainty queue: {esc(batch["name"])}""")
             + f"""<p class="no-print"><a
-href="/batch/{batch_id}/uncertainty?threshold={report["threshold"]:.4f}">
+href="/batch/{batch_id}/uncertainty?threshold={chosen}">
 Back to Prediction uncertainty queue</a>
 <a
-href="/batch/{batch_id}/uncertainty.csv?threshold={report["threshold"]:.4f}">
+href="/batch/{batch_id}/uncertainty.csv?threshold={chosen}">
 Download this report as CSV</a>
 Use your browser's print command for a paper or PDF copy; this line
 does not print.</p>

@@ -21,6 +21,11 @@ from ..store_delivery_types import (
     AllDeliveryVersionRow4046,
 )
 from .common import csv_text, esc
+from .delivery_history_print import (
+    delivery_file_cells,
+    delivery_status_text,
+    delivery_version_cells,
+)
 from .print_style import PRINT_SIGN_FOOTER, print_head
 from .register_common import DELIVERY_CSV_HEADER, delivery_csv_row
 
@@ -75,18 +80,6 @@ def median_all_delivery_versions_per_creator_text(
     return median_count_text(median)
 
 
-def _version_text4046(delivery: AllDeliveryRow4046) -> str:
-    if delivery["version_no"] is None:
-        return ""
-    return f"v{delivery['version_no']}"
-
-
-def _supersedes_text4046(delivery: AllDeliveryRow4046) -> str:
-    if delivery["supersedes_id"] is None:
-        return ""
-    return f"#{delivery['supersedes_id']}"
-
-
 class AllDeliveriesPrintStore4046(Protocol):
     def list_all_delivery_versions4046(
         self,
@@ -109,21 +102,12 @@ class AllDeliveriesPrintPagesMixin4046:
         delivery and rewrites no file."""
         versions = self.store.list_all_delivery_versions4046()
         deliveries = self.store.list_all_deliveries4046()
-        statuses: dict[str, int] = {}
-        for version in versions:
-            statuses[version["status"]] = statuses.get(version["status"], 0) + 1
-        status_text = " · ".join(
-            f"{esc(status)} {count}" for status, count in sorted(statuses.items())
-        )
+        status_text = delivery_status_text(v["status"] for v in versions)
         version_rows = (
             "".join(
                 f'<tr><td dir="auto">{esc(version["batch_name"])}</td>'
-                f"<td>{version['version_no']}</td>"
-                f"<td>{esc(version['kind'])}</td>"
-                f"<td>{esc(version['status'])}</td>"
-                f'<td dir="auto">{esc(version["reason"] or "")}</td>'
-                f'<td dir="auto">{esc(version["created_by"] or "")}</td>'
-                f"<td>{esc(version['created_at'])}</td></tr>"
+                + delivery_version_cells(version)
+                + "</tr>"
                 for version in versions
             )
             or '<tr><td colspan="7">No delivery versions yet.</td></tr>'
@@ -131,17 +115,8 @@ class AllDeliveriesPrintPagesMixin4046:
         delivery_rows = (
             "".join(
                 f'<tr><td dir="auto">{esc(delivery["batch_name"])}</td>'
-                f"<td>#{delivery['id']}</td>"
-                f"<td>{_version_text4046(delivery)}</td>"
-                f"<td>{esc(delivery['format'])}</td>"
-                f'<td dir="auto">{esc(delivery["filename"])}</td>'
-                f"<td>{delivery['delivered_count']}</td>"
-                f"<td>{delivery['excluded_count']}</td>"
-                f'<td dir="auto">{esc(delivery["note"] or "")}</td>'
-                f'<td dir="auto">{esc(delivery["created_by"] or "")}</td>'
-                f"<td>{esc(delivery['created_at'])}</td>"
-                f"<td>{_supersedes_text4046(delivery)}</td>"
-                f"<td><code>{esc(delivery['sha256'])}</code></td></tr>"
+                + delivery_file_cells(delivery)
+                + "</tr>"
                 for delivery in deliveries
             )
             or '<tr><td colspan="12">No deliveries yet.</td></tr>'

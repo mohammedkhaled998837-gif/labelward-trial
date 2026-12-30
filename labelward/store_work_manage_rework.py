@@ -39,6 +39,7 @@ class StoreWorkManageReworkMixin(StoreWorkManageContract):
         assignment = self.get_assignment(assignment_id)
         if not assignment:
             raise StoreError("assignment not found")
+        self._refuse_archived_batch(assignment["batch_id"])
         _check_typed_control_chars(reason, "rework note", allow_newlines=True)
         _check_typed_control_chars(requested_by, "send-back name")
         reason = (reason or "").strip()
@@ -150,6 +151,7 @@ class StoreWorkManageReworkMixin(StoreWorkManageContract):
         batch = self.get_batch(batch_id)
         if not batch:
             raise StoreError("batch not found; nothing was sent back")
+        self._refuse_archived_batch(batch_id)
         if batch["task_type"] == "detection":
             raise StoreError(
                 "automatic send-back compares each labeler with the "
@@ -204,6 +206,7 @@ class StoreWorkManageReworkMixin(StoreWorkManageContract):
             raise StoreError("assignment not found")
         if assignment["status"] != "rework":
             return False  # already recalled / not in rework
+        self._refuse_archived_batch(assignment["batch_id"])
         with self.db:
             self.db.execute(
                 "UPDATE assignments SET status = 'submitted' WHERE id = ?",

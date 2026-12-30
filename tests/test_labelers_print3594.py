@@ -22,7 +22,7 @@ class LabelersPrintTest(unittest.TestCase):
         self.day = HttpDay()
         self.store = self.day.store
         self.sara, _ = self.store.add_labeler("=Sara")
-        self.omar, _ = self.store.add_labeler("<Omar>")
+        self.omar, _ = self.store.add_labeler("<Omar>", joined_date="2026-01-01")
         self.nadia, _ = self.store.add_labeler("Nadia")
         for name, count, labeler, submitted in (
             ("sara batch", 3, self.sara, 1),

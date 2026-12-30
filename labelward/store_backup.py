@@ -228,15 +228,30 @@ class StoreBackupMixin(StoreBackupRestoreMixin, StoreContract):
         if not folder or not os.path.isdir(folder):
             return []
         found: list[BackupEntry] = []
-        for name in sorted(os.listdir(folder), reverse=True):
+        try:
+            names = sorted(os.listdir(folder), reverse=True)
+        except OSError as exc:
+            raise StoreError(
+                f"the backup folder {folder} could not be listed ({exc})"
+            ) from None
+        for name in names:
             if not name.endswith(".sqlite3"):
                 continue
             path = os.path.join(folder, name)
+            # Only a regular file is a backup: a broken link or a
+            # folder named like one is not listed (and must not
+            # crash the list on getsize).
+            if not os.path.isfile(path):
+                continue
             manifest_path = path[: -len(".sqlite3")] + ".manifest.json"
+            try:
+                size_bytes = os.path.getsize(path)
+            except OSError:
+                continue
             entry: BackupEntry = {
                 "backup_path": os.path.abspath(path),
                 "backup_file": name,
-                "size_bytes": os.path.getsize(path),
+                "size_bytes": size_bytes,
                 "manifest_path": (
                     os.path.abspath(manifest_path)
                     if os.path.exists(manifest_path)

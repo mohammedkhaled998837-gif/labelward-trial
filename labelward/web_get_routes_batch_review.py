@@ -63,11 +63,25 @@ class _WebGetRoutesBatchReviewMixin(_WebGetRouteMixin):
         if match:
             batch_id = int(match.group(1))
             start_text = next(iter(query.get("start") or []), None)
-            rates = {
-                int(name[5:]): values[0]
-                for name, values in query.items()
-                if re.fullmatch(r"rate_\d+", name) and values
-            }
+            rates: dict[int, str] = {}
+            for name, values in query.items():
+                if not re.fullmatch(r"rate_\d+", name) or not values:
+                    continue
+                digits = name[5:]
+                if len(digits) > 18:
+                    return self._web_get_send_refused(
+                        f"Refused: a daily rate names a labeler number "
+                        f"of at most 18 digits; got {len(digits)} digits, "
+                        "so nothing was computed or exported."
+                    )
+                labeler_id = int(digits)
+                if labeler_id in rates or len(values) > 1:
+                    return self._web_get_send_refused(
+                        f"Refused: labeler {labeler_id} has a daily "
+                        "rate written twice; keep one rate per labeler, "
+                        "so nothing was computed or exported."
+                    )
+                rates[labeler_id] = values[0]
             if match.group(2) == "/print":
                 try:
                     printed = self.app.capacity_print_page(batch_id, start_text, rates)

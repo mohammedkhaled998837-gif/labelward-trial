@@ -109,6 +109,7 @@ class StoreInstructionsAttachMixin(StoreContract):
         batch = self.get_batch(batch_id)
         if not batch:
             raise StoreError("batch not found")
+        self._refuse_archived_batch(batch_id)
         version = self._get_instruction_version(version_id)
         if not version:
             raise StoreError("instruction version not found")
@@ -200,6 +201,7 @@ class StoreInstructionsAttachMixin(StoreContract):
         batch = self.get_batch(batch_id)
         if not batch:
             raise StoreError("batch not found")
+        self._refuse_archived_batch(batch_id)
         if not batch.get("instruction_version_id"):
             raise StoreError("no instructions are attached to this batch")
         assigned = int(

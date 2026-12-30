@@ -5,6 +5,7 @@ from collections.abc import Iterable, Mapping
 from .import_common_fields import field_fault, required
 from .import_common_reading import _is_number, _resolve_label, canonical_name
 from .import_common_types import ImportedAnnotation, ImportResult
+from .span_agreement import span_offsets
 
 # --------------------------------------------------------------- annotations
 
@@ -78,16 +79,7 @@ def _validate_annotation(
 
 def _span_offsets(ann: ImportedAnnotation) -> tuple[int, int] | None:
     """A span annotation's offsets, or None for a plain label answer."""
-    extra = ann.get("extra") or {}
-    start, end = extra.get("start"), extra.get("end")
-    if (
-        isinstance(start, int)
-        and not isinstance(start, bool)
-        and isinstance(end, int)
-        and not isinstance(end, bool)
-    ):
-        return (start, end)
-    return None
+    return span_offsets(ann.get("extra") or {})
 
 
 def _dedupe_annotations(

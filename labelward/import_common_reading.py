@@ -208,8 +208,12 @@ def _is_number(value: object) -> bool:
     # NaN/Infinity (JSON allows the literals, 1e999 overflows to inf)
     # pass every comparison as False, so bounds checks alone accept
     # them; a delivered file then contains literal NaN, invalid JSON.
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(value)
-    )
+    # A huge written integer (10**400) is past every finite float
+    # these fields store, and math.isfinite raises OverflowError on
+    # it instead of answering, so it refuses by name like 1e999.
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False

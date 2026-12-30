@@ -10,14 +10,22 @@ Entering the future statement itself stays allowed (data entry);
 finalizing it by payment is what is refused.
 """
 
+import datetime
 import unittest
+from unittest import mock
 
+from labelward import store_common
 from labelward.store_common import StoreError
 from tests.http_helper import HttpDay
 
 
 class WageFuturePeriodTest(unittest.TestCase):
     def setUp(self) -> None:
+        # This test is about a period still in the future, so it runs
+        # on the real day, not the suite's pinned day.
+        real_today = mock.patch.object(store_common, "today", datetime.date.today)
+        real_today.start()
+        self.addCleanup(real_today.stop)
         self.day = HttpDay()
         self.store = self.day.store
         row, _ = self.store.add_labeler("Sara")

@@ -201,6 +201,14 @@ class StoreQuizMixin(StoreContract):
         )
         if labeler is None:
             raise StoreError(f"labeler {labeler_id} not found; nothing was saved")
+        if labeler.get("status") == "left":
+            raise StoreError(
+                f"{labeler['name']} left the team "
+                f"({labeler.get('left_date') or labeler['left_at']}: "
+                f"{labeler['left_reason']}) and takes no new quiz "
+                "attempt; nothing was saved. Reactivate them on the "
+                "Labelers screen if that record is wrong"
+            )
         questions = list(
             self.db.execute(
                 "SELECT * FROM quiz_questions WHERE quiz_id = ? "

@@ -9,6 +9,7 @@ from contextlib import AbstractContextManager
 from typing import TYPE_CHECKING
 
 from .store_admin_types import EventRow, event_row
+from .store_backup_verify import StoreBackupVerifyMixin
 from .store_common import (
     StoreError,
     check_no_control_chars,
@@ -26,14 +27,17 @@ from .store_projects_archive_types import (
 )
 
 if TYPE_CHECKING:
-    from .store_backup_restore import DeliveryFact
     from .store_delivery_types import DeliveryContentRow
     from .store_periods_issue_types import IssuedPeriodRow
 
 
-class StoreProjectsArchiveMixin(StoreContract):
+class StoreProjectsArchiveMixin(StoreBackupVerifyMixin, StoreContract):
     path: str
     _archive_lock: threading.Lock
+
+    # The host-provided _file_sha256, _ro_uri, and _backup_facts
+    # type stubs are declared once on StoreBackupVerifyMixin and
+    # inherited here.
 
     if TYPE_CHECKING:
         # Provided by Store and sibling store mixins in the Store MRO.
@@ -48,17 +52,6 @@ class StoreProjectsArchiveMixin(StoreContract):
         ) -> IssuedPeriodRow | None: ...
 
         def get_delivery(self, delivery_id: int) -> DeliveryContentRow | None: ...
-
-        @staticmethod
-        def _file_sha256(path: str) -> str: ...
-
-        @staticmethod
-        def _ro_uri(path: str) -> str: ...
-
-        @classmethod
-        def _backup_facts(
-            cls, conn: sqlite3.Connection
-        ) -> tuple[dict[str, int | None], list[DeliveryFact]]: ...
 
     def list_archives(self) -> list[ArchiveRow]:
         return [

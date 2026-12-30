@@ -9,8 +9,12 @@ by the arithmetic context. The statement total is the sum of the
 two rounded lines, digit for digit.
 """
 
+import datetime
 import unittest
+from datetime import date, timedelta
+from unittest import mock
 
+from labelward import store_common
 from tests.http_helper import HttpDay
 
 HUGE = "999999999999999999999"
@@ -20,6 +24,11 @@ LONG_HOURS = "123456789012345678901234567890"
 
 class MoneyExact4215Test(unittest.TestCase):
     def setUp(self) -> None:
+        # Real today, not the suite pin: the period ends and is
+        # paid on the real day, which must not read as future.
+        real_today = mock.patch.object(store_common, "today", datetime.date.today)
+        real_today.start()
+        self.addCleanup(real_today.stop)
         self.day = HttpDay()
         self.store = self.day.store
         self.sara, _ = self.store.add_labeler("Sara")
@@ -29,8 +38,13 @@ class MoneyExact4215Test(unittest.TestCase):
         self.day.close()
 
     def test_huge_wage_money_reads_back_exact(self) -> None:
+        today = date.today()
         statement_id = self.store.create_wage_statement(
-            "2026-12-01", "2026-12-31", "EGP", "2", created_by="lead"
+            (today - timedelta(days=30)).isoformat(),
+            today.isoformat(),
+            "EGP",
+            "2",
+            created_by="lead",
         )
         self.store.add_wage_entry(
             statement_id, self.sara["id"], HUGE, HUGE, recorded_by="lead"
@@ -69,8 +83,13 @@ class MoneyExact4215Test(unittest.TestCase):
         self.assertEqual(batch["remaining"], expected)
 
     def test_huge_payout_and_corrections_pages_read_back_exact(self) -> None:
+        today = date.today()
         statement_id = self.store.create_wage_statement(
-            "2026-12-01", "2026-12-31", "EGP", "2", created_by="lead"
+            (today - timedelta(days=30)).isoformat(),
+            today.isoformat(),
+            "EGP",
+            "2",
+            created_by="lead",
         )
         self.store.add_wage_entry(
             statement_id, self.sara["id"], HUGE, HUGE, recorded_by="lead"
@@ -96,7 +115,7 @@ class MoneyExact4215Test(unittest.TestCase):
             line for line in batch["lines"] if line["labeler_name"] == "Sara"
         )
         self.store.mark_payout_paid(
-            batch_id, sara_line["id"], "2026-12-31", "lead", "REF-1"
+            batch_id, sara_line["id"], today.isoformat(), "lead", "REF-1"
         )
         batch = self.store.get_payout_batch(batch_id)
         assert batch is not None

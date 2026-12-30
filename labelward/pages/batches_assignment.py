@@ -290,7 +290,7 @@ and no final appear on this sheet.</p>
             }
             for d in self.store.list_deliveries(batch_id)
         ]
-        events = self.store.list_events(batch_id, 500)
+        events = self.store.list_events(batch_id, self.store.count_events(batch_id))
         latest_by_format: dict[str, int] = {}
         for d in deliveries:
             latest_by_format[d["format"]] = d["id"]

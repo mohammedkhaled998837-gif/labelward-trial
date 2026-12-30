@@ -11,6 +11,7 @@ from .store_common import (
     identity_key,
     now_iso,
     recorded_date,
+    set_withdrawn,
 )
 from .store_contract import StoreContract
 from .store_row_lookup import batch_row
@@ -198,18 +199,14 @@ class StoreReviewSlaEntriesMixin(StoreContract):
                     "this review packet is not withdrawn; nothing was changed"
                 )
             self._entry_duplicate(batch_id, str(row["reference"]), exclude_id=entry_id)
-        if withdraw:
-            self.db.execute(
-                "UPDATE review_sla_entries SET withdrawn_at = ?, "
-                "withdrawn_by = ?, withdraw_reason = ? WHERE id = ?",
-                (now_iso(), actor, reason, entry_id),
-            )
-        else:
-            self.db.execute(
-                "UPDATE review_sla_entries SET withdrawn_at = NULL, "
-                "withdrawn_by = NULL, withdraw_reason = NULL WHERE id = ?",
-                (entry_id,),
-            )
+        set_withdrawn(
+            self.db,
+            "review_sla_entries",
+            entry_id,
+            withdraw=withdraw,
+            reason=reason,
+            actor=actor,
+        )
         self._sla_history(
             None,
             entry_id,

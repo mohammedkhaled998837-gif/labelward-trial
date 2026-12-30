@@ -220,6 +220,10 @@ class StoreProjectsManageMixin(StoreContract):
                     (project_id,),
                 )
             ]
+            # An archived batch is read-only: merging must not move
+            # it to another project behind the archive.
+            for batch_id in batch_ids:
+                self._refuse_archived_batch(int(batch_id))
             self.db.execute(
                 "UPDATE batches SET project_id = ? WHERE project_id = ?",
                 (into_id, project_id),
@@ -273,7 +277,14 @@ class StoreProjectsManageMixin(StoreContract):
             for batch_id in batch_ids:
                 # Only batches still in the merge target move back;
                 # a batch reassigned since stays where the lead
-                # put it.
+                # put it. An archived batch is read-only, so one
+                # that would move back refuses the whole unmerge.
+                batch = self.get_batch(batch_id)
+                if batch is not None and (
+                    batch["project_id"] == project["merged_into_id"]
+                ):
+                    self._refuse_archived_batch(batch_id)
+            for batch_id in batch_ids:
                 self.db.execute(
                     "UPDATE batches SET project_id = ? WHERE id = ? AND project_id = ?",
                     (project_id, batch_id, project["merged_into_id"]),
@@ -350,6 +361,12 @@ class StoreProjectsManageMixin(StoreContract):
         reason: str | None,
     ) -> BatchRow | None:
         self._require_actor_reason(actor, reason, "changes a batch's project")
+        # Checked before a "new:" answer creates its project, so a
+        # refused assignment leaves no orphan project behind. An
+        # archived batch is read-only.
+        if self.get_batch(batch_id) is None:
+            raise StoreError("that batch does not exist; nothing was changed")
+        self._refuse_archived_batch(batch_id)
         raw_answer = str(answer or "")
         answer = raw_answer.strip(" \t")
         if answer.startswith("new:"):

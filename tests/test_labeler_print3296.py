@@ -25,7 +25,7 @@ class LabelerPrintTest(unittest.TestCase):
     def setUp(self) -> None:
         self.day = HttpDay()
         self.store = self.day.store
-        self.store.add_labeler("=Mona")
+        self.store.add_labeler("=Mona", joined_date="2026-01-01")
         self.store.add_labeler("Nadia")
         self.labelers = {e["name"]: e["id"] for e in self.store.list_labelers()}
         self.mona = self.labelers["=Mona"]

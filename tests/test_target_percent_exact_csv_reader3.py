@@ -1,6 +1,6 @@
 """Typed target percents reach CSV exactly as typed.
 
-Hand calculation: 0.1234567 + 99.8765433 = 100 exactly, so both
+Worked example: 0.1234567 + 99.8765433 = 100 exactly, so both
 target lines are accepted. The screen shows each target as typed;
 the CSV target_percent column must carry the same digits, not a
 four-decimal rounding (0.1235 / 99.8765). A target typed with

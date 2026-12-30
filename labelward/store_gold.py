@@ -193,6 +193,7 @@ class StoreGoldMixin(StoreGoldReportsMixin, StoreContract):
         never scored as if it were the set the lead sent.
         """
         batch = self._gold_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
         who = self._gold_actor(actor)
         try:
             text = raw.decode("utf-8-sig")
@@ -284,10 +285,21 @@ class StoreGoldMixin(StoreGoldReportsMixin, StoreContract):
             raise StoreError(
                 "choose at least one labeler for the gold tasks; nothing was assigned"
             )
-        known = {entry["id"] for entry in self.list_labelers()}
+        known = {entry["id"]: entry for entry in self.list_labelers()}
         unknown = [lid for lid in labeler_ids if lid not in known]
         if unknown:
             raise StoreError(f"labeler id {unknown[0]} not found; nothing was assigned")
+        for labeler_id in labeler_ids:
+            labeler = known[labeler_id]
+            if labeler.get("status") == "left":
+                raise StoreError(
+                    f"{labeler['name']} left the team "
+                    f"({labeler.get('left_date') or labeler['left_at']}: "
+                    f"{labeler['left_reason']}) "
+                    "and gets no new gold assignments; nothing was assigned. "
+                    "Reactivate them on the Labelers screen if that "
+                    "record is wrong"
+                )
         created = 0
         with self._lock, self.db:
             gold_items = [
@@ -348,6 +360,7 @@ class StoreGoldMixin(StoreGoldReportsMixin, StoreContract):
         and score again if the task is restored.
         """
         self._gold_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
         who = self._gold_actor(actor)
         check_no_control_chars(reason or "", "reason", allow_newlines=True)
         why = (reason or "").strip()

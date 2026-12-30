@@ -6,7 +6,7 @@ so screens keep importing these names from ``register_common``.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING, TypeVar
 
 from .common import esc
@@ -144,6 +144,25 @@ def detail_event_print_page(
     )
 
 
+def batch_action_detail_actor_event_rows(
+    entries: Iterable[ActionDecisionRow], empty_text: str
+) -> str:
+    """An all-batch decision register's table rows: batch, action,
+    recorded detail, who, when; an unrecorded detail or actor
+    prints ``not recorded``."""
+    return (
+        "".join(
+            f'<tr><td dir="auto">{esc(e["batch_name"])}</td>'
+            f"<td>{esc(e['action'])}</td>"
+            f'<td dir="auto">{esc(e["detail"] or "not recorded")}</td>'
+            f'<td dir="auto">{esc(e["actor"] or "not recorded")}</td>'
+            f"<td>{esc(e['created_at'])}</td></tr>"
+            for e in entries
+        )
+        or f'<tr><td colspan="5">{empty_text}</td></tr>'
+    )
+
+
 def all_action_decision_print_page(
     entries: Sequence[ActionDecisionRow],
     *,
@@ -174,17 +193,7 @@ def all_action_decision_print_page(
     """
     first = sum(1 for e in entries if e["action"] == first_action)
     second = sum(1 for e in entries if e["action"] == second_action)
-    rows = (
-        "".join(
-            f'<tr><td dir="auto">{esc(e["batch_name"])}</td>'
-            f"<td>{esc(e['action'])}</td>"
-            f'<td dir="auto">{esc(e["detail"] or "not recorded")}</td>'
-            f'<td dir="auto">{esc(e["actor"] or "not recorded")}</td>'
-            f"<td>{esc(e['created_at'])}</td></tr>"
-            for e in entries
-        )
-        or f'<tr><td colspan="5">{empty_text}</td></tr>'
-    )
+    rows = batch_action_detail_actor_event_rows(entries, empty_text)
     return register_print_shell(
         title=title,
         csv_href=f"/{csv_slug}.csv",

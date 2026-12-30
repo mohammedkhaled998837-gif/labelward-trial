@@ -35,6 +35,20 @@ def detail_actor_event_rows(events: Iterable[EventRow], empty_text: str) -> str:
 undone_event_rows = detail_actor_event_rows
 
 
+def kind_detail_actor_event_rows(events: Iterable[EventRow], empty_text: str) -> str:
+    """A batch event register's table rows: kind, detail, who, when."""
+    return (
+        "".join(
+            f"<tr><td>{esc(e['kind'])}</td>"
+            f'<td dir="auto">{esc(e["detail"] or "not recorded")}</td>'
+            f'<td dir="auto">{esc(e["actor"] or "not recorded")}</td>'
+            f"<td>{esc(e['created_at'])}</td></tr>"
+            for e in events
+        )
+        or f'<tr><td colspan="4">{empty_text}</td></tr>'
+    )
+
+
 def archived_print_note(archived_at: object) -> str:
     """The archived-batch sentence a print sheet carries."""
     return (

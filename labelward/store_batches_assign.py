@@ -1,11 +1,13 @@
 """Batch assignment methods split from store_batches.py; behavior unchanged."""
 
+import unicodedata
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from typing import TypedDict
 
 from .store_common import StoreError, check_no_control_chars
 from .store_contract import StoreContract
+from .store_work_submit_types import _AssignmentBase
 
 
 class _ExistingAssignment(TypedDict):
@@ -26,17 +28,9 @@ class AssignOutcome(TypedDict):
     excluded_items: list[str]
 
 
-class LabelerQueueRow(TypedDict):
+class LabelerQueueRow(_AssignmentBase):
     """One assignments_for_labeler row: assignment plus task/batch names."""
 
-    id: int
-    batch_id: int
-    item_id: int
-    labeler_id: int
-    kind: str
-    status: str
-    instruction_version_id: int | None
-    created_at: str
     external_id: str
     text: str | None
     image: str | None
@@ -58,18 +52,10 @@ class BatchAssignmentRow(TypedDict):
     labeler_name: str
 
 
-class AllAssignmentRow4054(TypedDict):
+class AllAssignmentRow4054(_AssignmentBase):
     """One list_all_assignments4054 row: assignment plus names."""
 
-    id: int
-    batch_id: int
     batch_name: str
-    item_id: int
-    labeler_id: int
-    kind: str
-    status: str
-    instruction_version_id: int | None
-    created_at: str
     external_id: str
     labeler_name: str
 
@@ -153,7 +139,22 @@ class StoreBatchesAssignMixin(StoreContract):
                 f"number of tasks; overlap must be between 0 and "
                 f"{len(items)} tasks; nothing was assigned"
             )
-        overlap_count = int(typed_overlap.strip(" \t"))
+        # Leading zeros in any decimal script are padding, not
+        # size: 5000 zeros then 1 is overlap 1. More than 18
+        # significant digits is above any task count and is
+        # refused by name instead of crashing int() conversion.
+        significant = digits
+        while significant and unicodedata.decimal(significant[0]) == 0:
+            significant = significant[1:]
+        if len(significant) > 18:
+            raise StoreError(
+                f"overlap count has {len(significant)} digits; "
+                f"overlap must be between 0 and {len(items)} tasks; "
+                "nothing was assigned"
+            )
+        overlap_count = int(significant or "0")
+        if typed_overlap.strip(" \t").startswith("-"):
+            overlap_count = -overlap_count
         if overlap_count < 0 or overlap_count > len(items):
             raise StoreError(
                 f"overlap must be between 0 and {len(items)} tasks"

@@ -12,7 +12,7 @@ from .adjudication_aging import (
 from .balance import BalanceReport, balance_csv, balance_report, parse_targets
 from .drift import DriftReport, drift_csv, drift_report
 from .duplicates import DuplicateReport, duplicate_report, duplicates_csv
-from .store_common import StoreError
+from .store_common import StoreError, typed_id
 from .store_quality_base import StoreQualityBaseMixin
 from .triage import TriageReport, checked_criterion, triage_csv, triage_report
 from .uncertainty import (
@@ -86,12 +86,10 @@ class StoreQualityQueuesMixin(StoreQualityBaseMixin):
                 "pairing and nothing was compared or exported"
             )
         try:
-            other_id = int(other_text.strip())
-        except ValueError:
-            raise StoreError(
-                f"other batch {other_text.strip()!r} is not a batch "
-                "number; nothing was compared or exported"
-            ) from None
+            other_id = typed_id(other_text, "other batch")
+        except StoreError as refused:
+            message = str(refused).removesuffix("; nothing was saved")
+            raise StoreError(f"{message}; nothing was compared or exported") from None
         if other_id == batch_id:
             raise StoreError(
                 f"other batch {other_id} is this batch itself; choose "

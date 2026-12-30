@@ -22,6 +22,7 @@ from .register_common import (
     archived_banner,
     batch_event_register,
     event_register_csv,
+    kind_detail_actor_event_rows,
 )
 
 _KINDS = ("task_excluded", "task_unexcluded")
@@ -74,16 +75,8 @@ class ExclusionsPrintPagesMixin:
             if event["item_id"] is not None:
                 latest.setdefault(event["item_id"], event["kind"])
         currently = sum(1 for kind in latest.values() if kind == "task_excluded")
-        rows = (
-            "".join(
-                f"<tr><td>{esc(e['kind'])}</td>"
-                f'<td dir="auto">{esc(e["detail"] or "not recorded")}</td>'
-                f'<td dir="auto">{esc(e["actor"] or "not recorded")}</td>'
-                f"<td>{esc(e['created_at'])}</td></tr>"
-                for e in events
-            )
-            or '<tr><td colspan="4">No task has been excluded '
-            "from this batch.</td></tr>"
+        rows = kind_detail_actor_event_rows(
+            events, "No task has been excluded from this batch."
         )
         archived = archived_banner(
             batch["archived_at"],

@@ -247,6 +247,10 @@ class Store(
             ("rework_requests", "resolved_recorded_date", "TEXT"),
             ("rework_requests", "recalled_recorded_date", "TEXT"),
             ("payout_lines", "entry_id", "INTEGER"),
+            ("payout_lines", "returned_on", "TEXT"),
+            ("payout_lines", "returned_payment_reference", "TEXT"),
+            ("payout_lines", "returned_paid_on", "TEXT"),
+            ("payout_lines", "return_reason", "TEXT"),
         ):
             existing = {
                 row["name"] for row in self.db.execute(f"PRAGMA table_info({table})")

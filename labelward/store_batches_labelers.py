@@ -124,6 +124,49 @@ class StoreBatchesLabelersMixin(StoreContract):
             raise StoreError("labeler was not recorded; nothing was changed")
         return corrected
 
+    def correct_left_date(self, labeler_id: int, left_date: str | None) -> LabelerRow:
+        """Correct a typo'd left date from the roster screen.
+
+        Mirrors correct_joined_date: blank is refused, never
+        filled in by the program, and an impossible date is
+        refused by recorded_date; either way nothing changes. A
+        corrected date before the recorded joined date is refused
+        naming both, mirroring mark_labeler_left. Only a labeler
+        recorded as left has a left date to correct; the standing,
+        reason, and recorder stay as recorded.
+        """
+        labeler = self.get_labeler(labeler_id)
+        if not labeler:
+            raise StoreError("labeler not found")
+        if labeler.get("status") != "left":
+            raise StoreError(
+                f"{labeler['name']} is not recorded as left; "
+                "there is no left date to correct; nothing was changed"
+            )
+        if not (left_date or "").strip():
+            raise StoreError(
+                "left date is required to correct it; "
+                "write the real left date as YYYY-MM-DD; "
+                "nothing was changed"
+            )
+        left = recorded_date(left_date, "left date")
+        joined = labeler.get("joined_date")
+        if left and joined and left < joined:
+            raise StoreError(
+                f"left date {left} is before joined date {joined} "
+                f"for {labeler['name']}; correct one of the dates; "
+                "nothing was changed"
+            )
+        with self.db:
+            self.db.execute(
+                "UPDATE labelers SET left_date = ? WHERE id = ?",
+                (left, labeler_id),
+            )
+        corrected = self.get_labeler(labeler_id)
+        if corrected is None:
+            raise StoreError("labeler was not recorded; nothing was changed")
+        return corrected
+
     def _labeler_id(self, name: str) -> int:
         labeler, _ = self.add_labeler(name)
         return labeler["id"]

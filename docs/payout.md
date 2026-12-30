@@ -32,7 +32,12 @@ naming who was paid how much under which payment reference:
 restore that batch instead, or restore it, mark the line pending
 with a reason if the money came back, and cancel it again. Each line is
 pending until you mark it paid with the paid date, who paid it, and
-the payment reference; marking it pending again takes a reason. A
+the payment reference; marking it pending again takes the return
+reason and the returned date; the original paid date and payment
+reference are not erased, and the return date and reason stay on
+the screen, printable sheet, and CSV even after the line is paid
+again under a new reference. A returned reference cannot settle
+another line, or its own line again. A
 paid date before the wage period ends is refused by name, so a
 future period cannot be paid today and hours later in the period
 are never missed. A paid date in the future is also refused by

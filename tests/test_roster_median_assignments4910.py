@@ -42,7 +42,7 @@ class RosterMedianAssignmentsTest(unittest.TestCase):
             give_assignments(day, "sara batch", 9, sara["id"])
             give_assignments(day, "omar batch", 2, omar["id"])
             give_assignments(day, "nadia batch", 4, nadia["id"])
-            left, _ = store.add_labeler("Left4910")
+            left, _ = store.add_labeler("Left4910", joined_date="2026-01-01")
             give_assignments(day, "left batch", 20, left["id"])
             store.mark_labeler_left(left["id"], "moved away", "QA lead", "2027-01-15")
             status, page = day.get("/labelers")

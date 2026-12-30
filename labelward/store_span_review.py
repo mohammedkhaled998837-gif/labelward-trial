@@ -1,19 +1,17 @@
 """Span review queue storage (span_review.py)."""
 
 import json
-import sqlite3
 from collections import Counter
 from typing import TypedDict, cast
 
 from .queue_common import (
     QueueEntryFields,
     QueueKind,
-    queue_add,
-    queue_correct_entry,
+    QueueStoreMixin,
     queue_decision_events,
     queue_rows,
-    queue_withdraw,
 )
+from .span_agreement import span_offsets
 from .span_review import (
     SpanReviewCandidate,
     SpanReviewRow,
@@ -21,9 +19,6 @@ from .span_review import (
     span_review_csv,
     span_review_summary,
 )
-from .store_common import StoreError
-from .store_contract import StoreContract
-from .store_row_lookup import batch_row
 
 _KIND = QueueKind(
     items_table="span_review_items",
@@ -70,25 +65,18 @@ def _spans_of(annotations_json: str) -> list[Span]:
         extra = ann.get("extra")
         if not isinstance(extra, dict):
             continue
-        start, end = extra.get("start"), extra.get("end")
+        offsets = span_offsets(extra)
         label = ann.get("label")
         if (
             isinstance(label, str)
-            and isinstance(start, int)
-            and not isinstance(start, bool)
-            and isinstance(end, int)
-            and not isinstance(end, bool)
-            and 0 <= start <= end
+            and offsets is not None
+            and 0 <= offsets[0] <= offsets[1]
         ):
-            spans.append((label, start, end))
+            spans.append((label, offsets[0], offsets[1]))
     return spans
 
 
-class StoreSpanReviewMixin(StoreContract):
-    def _span_review_batch(self, batch_id: int) -> None:
-        if self.get_batch(batch_id) is None:
-            raise StoreError(f"batch {batch_id} not found; nothing was changed")
-
+class StoreSpanReviewMixin(QueueStoreMixin):
     def _span_review_candidates(self, batch_id: int) -> list[SpanReviewCandidate]:
         candidates: list[SpanReviewCandidate] = []
         for item in self.db.execute(
@@ -144,27 +132,15 @@ class StoreSpanReviewMixin(StoreContract):
         done_by: str | None = None,
         done_note: str | None = None,
     ) -> int:
-        self._span_review_batch(batch_id)
-        self._refuse_archived_batch(batch_id)
         entry = QueueEntryFields(
             item_id, reviewer, assigned_date, note, state, done_date, done_by, done_note
         )
-        return queue_add(
-            self.db,
+        return self._queue_add(
             _KIND,
             batch_id,
             entry,
             actor,
             lambda: self._span_review_candidate_ids(batch_id),
-        )
-
-    def _span_review_row(self, batch_id: int, entry_id: int) -> sqlite3.Row:
-        return batch_row(
-            self.db,
-            "SELECT * FROM span_review_items WHERE id = ? AND batch_id = ?",
-            "span review entry",
-            entry_id=entry_id,
-            batch_id=batch_id,
         )
 
     def correct_span_review_item(
@@ -182,35 +158,32 @@ class StoreSpanReviewMixin(StoreContract):
         done_by: str | None = None,
         done_note: str | None = None,
     ) -> None:
-        self._span_review_batch(batch_id)
-        self._refuse_archived_batch(batch_id)
-        row = self._span_review_row(batch_id, entry_id)
-        queue_correct_entry(
-            self.db,
+        entry = QueueEntryFields(
+            item_id, reviewer, assigned_date, note, state, done_date, done_by, done_note
+        )
+        self._queue_correct(
             _KIND,
+            "SELECT * FROM span_review_items WHERE id = ? AND batch_id = ?",
             batch_id,
             entry_id,
-            row,
-            item_id,
-            reviewer,
-            assigned_date,
-            note,
-            state,
+            entry,
             reason,
             actor,
             lambda: self._span_review_candidate_ids(batch_id),
-            done_date=done_date,
-            done_by=done_by,
-            done_note=done_note,
         )
 
     def _span_review_withdraw(
         self, batch_id: int, entry_id: int, reason: str, actor: str, withdraw: bool
     ) -> None:
-        self._span_review_batch(batch_id)
-        self._refuse_archived_batch(batch_id)
-        row = self._span_review_row(batch_id, entry_id)
-        queue_withdraw(self.db, _KIND, batch_id, entry_id, row, reason, actor, withdraw)
+        self._queue_withdraw(
+            _KIND,
+            "SELECT * FROM span_review_items WHERE id = ? AND batch_id = ?",
+            batch_id,
+            entry_id,
+            reason,
+            actor,
+            withdraw,
+        )
 
     def withdraw_span_review_item(
         self, batch_id: int, entry_id: int, reason: str, actor: str
@@ -223,7 +196,7 @@ class StoreSpanReviewMixin(StoreContract):
         self._span_review_withdraw(batch_id, entry_id, reason, actor, False)
 
     def span_review(self, batch_id: int) -> SpanReviewSummary:
-        self._span_review_batch(batch_id)
+        self._queue_require_batch(batch_id)
         candidates = self._span_review_candidates(batch_id)
         answers = {c["item_id"]: c["answers"] for c in candidates}
         rows = cast(

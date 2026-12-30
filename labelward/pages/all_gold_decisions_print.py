@@ -16,9 +16,9 @@ from typing import TYPE_CHECKING, Protocol
 
 from ..median_common import median_count_text, median_of_counts, median_per_name
 from ..store_gold import GoldDecisionRow4025
-from .common import esc
 from .print_style import PRINT_SIGN_FOOTER, print_head
 from .register_common import decision_csv
+from .register_decision_print import batch_action_detail_actor_event_rows
 
 
 def median_gold_decisions_per_batch(
@@ -99,16 +99,8 @@ class AllGoldDecisionsPrintPagesMixin4025:
             f"+ withdrawn {counts['withdrawn']} "
             f"+ restored {counts['restored']}."
         )
-        rows = (
-            "".join(
-                f'<tr><td dir="auto">{esc(e["batch_name"])}</td>'
-                f"<td>{esc(e['action'])}</td>"
-                f'<td dir="auto">{esc(e["detail"] or "not recorded")}</td>'
-                f'<td dir="auto">{esc(e["actor"] or "not recorded")}</td>'
-                f"<td>{esc(e['created_at'])}</td></tr>"
-                for e in entries
-            )
-            or '<tr><td colspan="5">No gold decision has been recorded.</td></tr>'
+        rows = batch_action_detail_actor_event_rows(
+            entries, "No gold decision has been recorded."
         )
         body = (
             print_head("Printable gold decisions", "56rem")

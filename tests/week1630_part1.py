@@ -3,6 +3,7 @@
 import csv
 import io
 import json
+from decimal import Decimal, localcontext
 
 from labelward.store_batches_assign import LabelerQueueRow
 from tests.week1630_fixture import WeekBase, week_file
@@ -128,8 +129,8 @@ class WeekPart1(WeekBase):
             r["labeler_name"]: r for r in store.labeler_throughput(batch_id)["labelers"]
         }
         for name, total, per_hour in (
-            ("Lina", 1200.0, 33.0),
-            ("Yara", 610.0, 39600 / 610),
+            ("Lina", Decimal(1200), Decimal(33)),
+            ("Yara", Decimal(610), None),
         ):
             self.assertEqual(
                 (
@@ -140,10 +141,15 @@ class WeekPart1(WeekBase):
                 (11, 11, 0),
             )
             self.assertEqual(throughput[name]["total_seconds"], total)
-            self.assertEqual(throughput[name]["median_seconds"], 60.0)
-            self.assertAlmostEqual(
-                throughput[name]["tasks_per_hour"] or 0.0, per_hour, places=9
-            )
+            self.assertEqual(throughput[name]["median_seconds"], Decimal(60))
+            # The rate is exact Decimal from the program, never float:
+            # 11 tasks x 3600 / total seconds, worked by hand above.
+            self.assertIsInstance(throughput[name]["tasks_per_hour"], Decimal)
+            if per_hour is None:
+                with localcontext() as ctx:
+                    ctx.prec = 50
+                    per_hour = Decimal(39600) / Decimal(610)
+            self.assertEqual(throughput[name]["tasks_per_hour"], per_hour)
         status, throughput_page = day.get(f"/batch/{batch_id}/throughput")
         self.assertEqual(status, 200)
         self.assertIn("33.0000", throughput_page)

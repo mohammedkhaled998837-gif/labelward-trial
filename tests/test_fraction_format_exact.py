@@ -1,6 +1,6 @@
 """Fraction writing must work on Python 3.10 and stay exact.
 
-Hand calculations, before running anything:
+Worked examples, before running anything:
 - 1/3 = 0.333... writes 0.33; 2/3 = 0.666... writes 0.67.
 - 1/8 = 0.125 exactly: half-even writes 0.12, half-up 0.13.
 - 3/8 = 0.375 exactly: half-even writes 0.38 (8 is even).

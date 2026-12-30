@@ -18,7 +18,18 @@ class FeedbackStore(Protocol):
     def client_feedback(self, batch_id: int) -> FeedbackReport: ...
 
 
-def _fields(reference: str = "", received: str = "", summary: str = "") -> str:
+def _fields(
+    reference: str = "",
+    received: str = "",
+    summary: str = "",
+    addressed_date: str = "",
+    addressed_by: str = "",
+    response: str = "",
+) -> str:
+    # A correction form carries the recorded text values, so
+    # correcting one field cannot rewrite the others from blank;
+    # severity and state stay unpreselected, and a new item's
+    # form is blank throughout.
     return (
         f'<label>Reference <input name="reference" value="{esc(reference)}" '
         "required></label> "
@@ -36,11 +47,11 @@ def _fields(reference: str = "", received: str = "", summary: str = "") -> str:
         '<option value="open">open</option>'
         '<option value="addressed">addressed</option></select></label> '
         "<label>Addressed date (addressed only) "
-        '<input name="addressed_date"></label> '
+        f'<input name="addressed_date" value="{esc(addressed_date)}"></label> '
         "<label>Addressed by (addressed only) "
-        '<input name="addressed_by"></label> '
+        f'<input name="addressed_by" value="{esc(addressed_by)}"></label> '
         "<label>Response sent (addressed only) "
-        '<input name="response"></label> '
+        f'<input name="response" value="{esc(response)}"></label> '
     )
 
 
@@ -73,7 +84,14 @@ class ClientFeedbackPagesMixin(PagesShellContract):
                 self.form,
                 base,
                 row["withdrawn"],
-                _fields(row["reference"], row["received_date"], row["summary"]),
+                _fields(
+                    row["reference"],
+                    row["received_date"],
+                    row["summary"],
+                    row["addressed_date"] or "",
+                    row["addressed_by"] or "",
+                    row["response"] or "",
+                ),
             )
             rows += (
                 f"<tr><td>{esc(row['reference'])}</td>"

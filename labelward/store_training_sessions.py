@@ -89,6 +89,14 @@ class StoreTrainingSessionsMixin(StoreContract):
         labeler = self.get_labeler(labeler_id)
         if not labeler:
             raise StoreError("labeler not found")
+        if labeler.get("status") == "left":
+            raise StoreError(
+                f"{labeler['name']} left the team "
+                f"({labeler.get('left_date') or labeler['left_at']}: "
+                f"{labeler['left_reason']}) and takes no new training "
+                "session; nothing was saved. Reactivate them on the "
+                "Labelers screen if that record is wrong"
+            )
         batches: Sequence[BatchRow | None] = (
             [self.get_batch(batch_id)] if batch_id is not None else self.list_batches()
         )

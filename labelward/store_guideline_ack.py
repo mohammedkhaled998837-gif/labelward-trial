@@ -11,6 +11,7 @@ from .store_common import (
     identity_key,
     now_iso,
     recorded_date,
+    set_withdrawn,
 )
 from .store_contract import StoreContract
 from .store_row_lookup import batch_row
@@ -119,6 +120,7 @@ class StoreGuidelineAckMixin(StoreContract):
         note: str | None = None,
     ) -> int:
         self._guideline_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
         version_row = self._version_row(batch_id, version_id)
         if version_row["withdrawn_at"] is not None:
             raise StoreError(
@@ -164,6 +166,7 @@ class StoreGuidelineAckMixin(StoreContract):
         note: str | None = None,
     ) -> None:
         self._guideline_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
         row = self._ack_row(batch_id, ack_id)
         if row["withdrawn_at"] is not None:
             raise StoreError(
@@ -199,6 +202,7 @@ class StoreGuidelineAckMixin(StoreContract):
         self, batch_id: int, ack_id: int, reason: str, actor: str, withdraw: bool
     ) -> None:
         self._guideline_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
         row = self._ack_row(batch_id, ack_id)
         reason = canonical_name(reason)
         actor = self._actor(actor)
@@ -222,18 +226,14 @@ class StoreGuidelineAckMixin(StoreContract):
             self._ack_duplicate(
                 int(row["version_id"]), str(row["labeler_name"]), exclude_id=ack_id
             )
-        if withdraw:
-            self.db.execute(
-                "UPDATE guideline_version_acks SET withdrawn_at = ?, "
-                "withdrawn_by = ?, withdraw_reason = ? WHERE id = ?",
-                (now_iso(), actor, reason, ack_id),
-            )
-        else:
-            self.db.execute(
-                "UPDATE guideline_version_acks SET withdrawn_at = NULL, "
-                "withdrawn_by = NULL, withdraw_reason = NULL WHERE id = ?",
-                (ack_id,),
-            )
+        set_withdrawn(
+            self.db,
+            "guideline_version_acks",
+            ack_id,
+            withdraw=withdraw,
+            reason=reason,
+            actor=actor,
+        )
         self._guideline_history(
             int(row["version_id"]),
             ack_id,

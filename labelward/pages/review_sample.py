@@ -158,8 +158,10 @@ class ReviewSamplePagesMixin(PagesShellContract):
                     'value="correct"> correct</label> '
                     '<label><input type="radio" name="verdict" '
                     'value="error"> error</label> '
-                    '<label>Reviewed by <input name="reviewer" required>'
-                    '</label> <label>Note <input name="note"></label>',
+                    '<label>Reviewed by <input name="reviewer" '
+                    f'value="{esc(item["reviewer"] or "")}" required>'
+                    '</label> <label>Note <input name="note" '
+                    f'value="{esc(item["note"] or "")}"></label>',
                     "Record verdict",
                 )
                 if item["verdict"]:

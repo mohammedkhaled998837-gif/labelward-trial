@@ -71,7 +71,9 @@ class BatchNamePrintPagesMixin:
         if register is None:
             return None
         batch, renames = register
-        renamers = sorted({e["actor"] or "not recorded" for e in renames})
+        renamers = sorted(
+            {actor.strip() for e in renames if (actor := e["actor"]) and actor.strip()}
+        )
         rows = (
             "".join(
                 f'<tr><td dir="auto">{esc(e["detail"] or "not recorded")}</td>'

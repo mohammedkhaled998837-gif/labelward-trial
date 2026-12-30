@@ -135,7 +135,9 @@ the target, its basis, who decided it, and the date it takes
 effect; nothing is preselected and no target is invented. Each
 packet is recorded plainly **pending** or **reviewed** with its
 ready date, reviewed date, and reviewer; turnaround is reviewed
-date minus ready date in days. Pending and over-target packets are
+date minus ready date in days, and each packet is judged by
+the target in effect on its ready date, so declaring a tighter
+target from next month never re-judges this month's packets. Pending and over-target packets are
 named beside their counts, the share within target is
 **undefined**, never 0, when no target stands or nothing has been
 reviewed yet, and the average, median, and longest turnaround
@@ -185,10 +187,16 @@ A batch can be archived only when every task is finished — final
 or excluded, none unfinished — with who archives it and why
 written by you; there is no invented retention period. While
 archived the batch is read-only: its screens and exports stay
-readable, but assigning, labeling, adjudicating, excluding, gold,
-renaming, rework queue entries, client feedback, item notes,
-quality gate entries, and span review entries (add, correct, answer, reopen,
-withdraw, restore) are refused naming the archive, so a closed batch
+readable, but assigning, labeling, adjudicating, excluding or
+un-excluding, withdrawing a label, editing a rework note, gold,
+renaming, undoing an adjudication or acceptance, accepting singles,
+sending work back or recalling a send-back, removing a pending
+assignment, rework queue entries, client feedback, item notes,
+quality gate entries, guideline versions and acknowledgements,
+attaching or detaching instructions, changing its project (assign,
+project merge, project unmerge), review samples (draw, verdict, clear
+verdict, cancel, restore), and span review entries (add, correct,
+answer, reopen, withdraw, restore) are refused naming the archive, so a closed batch
 cannot quietly change after delivery. Restoring it from the same
 page needs a name and a reason and is recorded the same way. The
 CSV download carries the counts and the archive state. A printable

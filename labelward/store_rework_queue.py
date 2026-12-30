@@ -1,16 +1,13 @@
 """Rework queue storage (rework_queue.py)."""
 
-import sqlite3
 from typing import TypedDict, cast
 
 from .queue_common import (
     QueueEntryFields,
     QueueKind,
-    queue_add,
-    queue_correct_entry,
+    QueueStoreMixin,
     queue_decision_events,
     queue_rows,
-    queue_withdraw,
 )
 from .rework_queue import (
     ReworkCandidate,
@@ -19,9 +16,6 @@ from .rework_queue import (
     rework_csv,
     rework_report,
 )
-from .store_common import StoreError
-from .store_contract import StoreContract
-from .store_row_lookup import batch_row
 
 _KIND = QueueKind(
     items_table="rework_queue_items",
@@ -50,11 +44,7 @@ class ReworkDecisionRow(TypedDict):
     created_at: str
 
 
-class StoreReworkQueueMixin(StoreContract):
-    def _rework_batch(self, batch_id: int) -> None:
-        if self.get_batch(batch_id) is None:
-            raise StoreError(f"batch {batch_id} not found; nothing was changed")
-
+class StoreReworkQueueMixin(QueueStoreMixin):
     def _rework_candidates(self, batch_id: int) -> list[ReworkCandidate]:
         candidates: list[ReworkCandidate] = []
         for item in self.db.execute(
@@ -98,27 +88,15 @@ class StoreReworkQueueMixin(StoreContract):
         done_by: str | None = None,
         done_note: str | None = None,
     ) -> int:
-        self._rework_batch(batch_id)
-        self._refuse_archived_batch(batch_id)
         entry = QueueEntryFields(
             item_id, assignee, assigned_date, note, state, done_date, done_by, done_note
         )
-        return queue_add(
-            self.db,
+        return self._queue_add(
             _KIND,
             batch_id,
             entry,
             actor,
             lambda: self._rework_candidate_ids(batch_id),
-        )
-
-    def _rework_row(self, batch_id: int, entry_id: int) -> sqlite3.Row:
-        return batch_row(
-            self.db,
-            "SELECT * FROM rework_queue_items WHERE id = ? AND batch_id = ?",
-            "rework queue entry",
-            entry_id=entry_id,
-            batch_id=batch_id,
         )
 
     def correct_rework_queue_item(
@@ -136,35 +114,32 @@ class StoreReworkQueueMixin(StoreContract):
         done_by: str | None = None,
         done_note: str | None = None,
     ) -> None:
-        self._rework_batch(batch_id)
-        self._refuse_archived_batch(batch_id)
-        row = self._rework_row(batch_id, entry_id)
-        queue_correct_entry(
-            self.db,
+        entry = QueueEntryFields(
+            item_id, assignee, assigned_date, note, state, done_date, done_by, done_note
+        )
+        self._queue_correct(
             _KIND,
+            "SELECT * FROM rework_queue_items WHERE id = ? AND batch_id = ?",
             batch_id,
             entry_id,
-            row,
-            item_id,
-            assignee,
-            assigned_date,
-            note,
-            state,
+            entry,
             reason,
             actor,
             lambda: self._rework_candidate_ids(batch_id),
-            done_date=done_date,
-            done_by=done_by,
-            done_note=done_note,
         )
 
     def _rework_withdraw(
         self, batch_id: int, entry_id: int, reason: str, actor: str, withdraw: bool
     ) -> None:
-        self._rework_batch(batch_id)
-        self._refuse_archived_batch(batch_id)
-        row = self._rework_row(batch_id, entry_id)
-        queue_withdraw(self.db, _KIND, batch_id, entry_id, row, reason, actor, withdraw)
+        self._queue_withdraw(
+            _KIND,
+            "SELECT * FROM rework_queue_items WHERE id = ? AND batch_id = ?",
+            batch_id,
+            entry_id,
+            reason,
+            actor,
+            withdraw,
+        )
 
     def withdraw_rework_queue_item(
         self, batch_id: int, entry_id: int, reason: str, actor: str
@@ -177,7 +152,7 @@ class StoreReworkQueueMixin(StoreContract):
         self._rework_withdraw(batch_id, entry_id, reason, actor, False)
 
     def rework_queue(self, batch_id: int) -> ReworkReport:
-        self._rework_batch(batch_id)
+        self._queue_require_batch(batch_id)
         candidates = self._rework_candidates(batch_id)
         finals = {c["item_id"]: c["final_label"] for c in candidates}
         rows = cast("list[ReworkRow]", queue_rows(self.db, _KIND, batch_id, finals))

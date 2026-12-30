@@ -10,6 +10,7 @@ from .store_common import (
     check_name_length,
     check_no_control_chars,
     check_text_length,
+    identity_key,
     now_iso,
 )
 from .store_contract import StoreContract
@@ -162,16 +163,38 @@ class StorePeriodsSplitMixin(StoreContract):
             "agreed_original": 0,
         }
 
+    @staticmethod
+    def _split_display_name(name: str, project_id: int | None) -> str:
+        # A real project may itself be named Total or Unassigned;
+        # its row then says so, so it never merges into the
+        # synthetic Unassigned/Total rows beside it.
+        if project_id is not None and identity_key(name) in (
+            "total",
+            "unassigned",
+        ):
+            return f"{name} (project)"
+        return name
+
     @classmethod
     def _project_split(cls, batches: Sequence[SplitBatchRow]) -> list[SplitRow]:
-        rows: dict[str, SplitRow] = {}
-        order: list[str] = []
+        rows: dict[tuple[str, int | str], SplitRow] = {}
+        order: list[tuple[str, int | str]] = []
         for batch in batches:
-            name = batch.get("project_name") or "Unassigned"
-            if name not in rows:
-                rows[name] = cls._split_row(name, batch.get("project_id"))
-                order.append(name)
-            row = rows[name]
+            project_id = batch.get("project_id")
+            raw_name = batch.get("project_name")
+            if project_id is not None:
+                key: tuple[str, int | str] = ("project", project_id)
+                name = cls._split_display_name(raw_name or "Unassigned", project_id)
+            elif raw_name:
+                key = ("name", identity_key(raw_name))
+                name = raw_name
+            else:
+                key = ("unassigned", "")
+                name = "Unassigned"
+            if key not in rows:
+                rows[key] = cls._split_row(name, project_id)
+                order.append(key)
+            row = rows[key]
             row["imported"] += batch.get("imported", 0)
             row["delivered"] += batch.get("delivered", 0)
             row["excluded"] += batch.get("excluded", 0)
@@ -186,18 +209,18 @@ class StorePeriodsSplitMixin(StoreContract):
             row["finals_single"] += counts.get("single-labeled", 0)
             for label, n in (batch.get("per_label_final") or {}).items():
                 row["per_label_final"][label] = row["per_label_final"].get(label, 0) + n
-        if "Unassigned" not in rows:
-            rows["Unassigned"] = cls._split_row("Unassigned")
-            order.append("Unassigned")
+        if ("unassigned", "") not in rows:
+            rows[("unassigned", "")] = cls._split_row("Unassigned")
+            order.append(("unassigned", ""))
         total = cls._split_row("Total")
-        for name in order:
-            for key in cls._SPLIT_NUMERIC:
-                total[key] += rows[name][key]
-            for label, n in rows[name]["per_label_final"].items():
+        for row_key in order:
+            for numeric_key in cls._SPLIT_NUMERIC:
+                total[numeric_key] += rows[row_key][numeric_key]
+            for label, n in rows[row_key]["per_label_final"].items():
                 total["per_label_final"][label] = (
                     total["per_label_final"].get(label, 0) + n
                 )
-        split = [rows[name] for name in order] + [total]
+        split = [rows[row_key] for row_key in order] + [total]
         for row in split:
             row["agreement_note"] = (
                 None
@@ -210,7 +233,14 @@ class StorePeriodsSplitMixin(StoreContract):
     def _check_project_split(
         cls, split: Sequence[SplitRow], totals: PeriodTotalsRow
     ) -> None:
-        total = next((r for r in split if r["project"] == "Total"), None)
+        total = next(
+            (
+                r
+                for r in split
+                if r["project"] == "Total" and r.get("project_id") is None
+            ),
+            None,
+        )
         if total is None:
             raise StoreError("project split has no Total row; nothing was issued")
         for key in ("imported", "delivered", "excluded", "unlabeled"):
@@ -220,7 +250,7 @@ class StorePeriodsSplitMixin(StoreContract):
                     f"but the period total is {totals.get(key, 0)}; "
                     "nothing was issued until they reconcile"
                 )
-        parts = [r for r in split if r["project"] != "Total"]
+        parts = [r for r in split if r is not total]
         for key in cls._SPLIT_NUMERIC:
             summed = sum(r[key] for r in parts)
             if summed != total[key]:
@@ -234,34 +264,43 @@ class StorePeriodsSplitMixin(StoreContract):
     def _merge_project_splits(
         cls, splits: Sequence[Sequence[SplitRow] | None]
     ) -> list[SplitRow]:
-        rows: dict[str, SplitRow] = {}
-        order: list[str] = []
+        rows: dict[tuple[str, int | str], SplitRow] = {}
+        order: list[tuple[str, int | str]] = []
         for split in splits:
             for entry in split or []:
-                if entry["project"] == "Total":
+                project_id = entry.get("project_id")
+                if entry["project"] == "Total" and project_id is None:
                     continue
-                name = entry["project"]
-                if name not in rows:
-                    rows[name] = cls._split_row(name, entry.get("project_id"))
-                    order.append(name)
+                if project_id is not None:
+                    row_key: tuple[str, int | str] = ("project", project_id)
+                    name = cls._split_display_name(entry["project"], project_id)
+                elif entry["project"] == "Unassigned":
+                    row_key = ("unassigned", "")
+                    name = "Unassigned"
+                else:
+                    row_key = ("name", identity_key(entry["project"]))
+                    name = entry["project"]
+                if row_key not in rows:
+                    rows[row_key] = cls._split_row(name, project_id)
+                    order.append(row_key)
                 for key in cls._SPLIT_NUMERIC:
-                    rows[name][key] += entry.get(key, 0)
+                    rows[row_key][key] += entry.get(key, 0)
                 for label, n in (entry.get("per_label_final") or {}).items():
-                    rows[name]["per_label_final"][label] = (
-                        rows[name]["per_label_final"].get(label, 0) + n
+                    rows[row_key]["per_label_final"][label] = (
+                        rows[row_key]["per_label_final"].get(label, 0) + n
                     )
-        if "Unassigned" not in rows:
-            rows["Unassigned"] = cls._split_row("Unassigned")
-            order.append("Unassigned")
+        if ("unassigned", "") not in rows:
+            rows[("unassigned", "")] = cls._split_row("Unassigned")
+            order.append(("unassigned", ""))
         total = cls._split_row("Total")
-        for name in order:
-            for key in cls._SPLIT_NUMERIC:
-                total[key] += rows[name][key]
-            for label, n in rows[name]["per_label_final"].items():
+        for row_key in order:
+            for numeric_key in cls._SPLIT_NUMERIC:
+                total[numeric_key] += rows[row_key][numeric_key]
+            for label, n in rows[row_key]["per_label_final"].items():
                 total["per_label_final"][label] = (
                     total["per_label_final"].get(label, 0) + n
                 )
-        merged = [rows[name] for name in order] + [total]
+        merged = [rows[row_key] for row_key in order] + [total]
         for row in merged:
             row["agreement_note"] = (
                 None

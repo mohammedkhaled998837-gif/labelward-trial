@@ -110,6 +110,7 @@ class StoreDeliveryChecklistMixin(StoreContract):
         done_by: str | None = None,
     ) -> int:
         self._checklist_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
         values = self._checklist_fields(
             item, owner, due_date, state, done_date, done_by
         )
@@ -149,6 +150,7 @@ class StoreDeliveryChecklistMixin(StoreContract):
         done_by: str | None = None,
     ) -> None:
         self._checklist_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
         row = self._checklist_row(batch_id, item_id)
         if row["withdrawn_at"] is not None:
             raise StoreError(
@@ -186,6 +188,7 @@ class StoreDeliveryChecklistMixin(StoreContract):
         self, batch_id: int, item_id: int, reason: str, actor: str, withdraw: bool
     ) -> None:
         self._checklist_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
         row = self._checklist_row(batch_id, item_id)
         withdraw_or_restore(
             self.db,

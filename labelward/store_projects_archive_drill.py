@@ -5,6 +5,7 @@ import os
 import sqlite3
 from typing import TYPE_CHECKING
 
+from .store_backup_verify import StoreBackupVerifyMixin
 from .store_common import StoreError, check_no_control_chars, now_iso
 from .store_contract import StoreContract
 from .store_projects_archive_types import (
@@ -18,8 +19,11 @@ if TYPE_CHECKING:
     from .store_projects_archive_types import ArchiveCheck
 
 
-class StoreProjectsArchiveDrillMixin(StoreContract):
+class StoreProjectsArchiveDrillMixin(StoreBackupVerifyMixin, StoreContract):
     path: str
+
+    # The host-provided _file_sha256 and _ro_uri type stubs are
+    # declared once on StoreBackupVerifyMixin and inherited here.
 
     if TYPE_CHECKING:
         # Provided by Store and sibling store mixins in the Store MRO.
@@ -32,12 +36,6 @@ class StoreProjectsArchiveDrillMixin(StoreContract):
         def _verify_archive_bundle(self, bundle: str) -> ArchiveCheck: ...
 
         def month(self, start: str, end: str) -> DrillMonth: ...
-
-        @staticmethod
-        def _file_sha256(path: str) -> str: ...
-
-        @staticmethod
-        def _ro_uri(path: str) -> str: ...
 
     def verify_archive(self, archive_id: int) -> VerifyArchiveResult:
         archive = self._archive_row(archive_id)

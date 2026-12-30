@@ -18,6 +18,7 @@ from .store_common import (
     identity_key,
     now_iso,
     recorded_date,
+    set_withdrawn,
 )
 from .store_contract import StoreContract
 from .store_guideline_ack import AckValues as AckValues
@@ -111,6 +112,7 @@ class StoreGuidelineVersionMixin(StoreGuidelineAckMixin, StoreContract):
         actor: str,
     ) -> int:
         self._guideline_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
         values = self._version_fields(version, effective_date, summary)
         actor = self._actor(actor)
         self._version_duplicate(batch_id, values[0])
@@ -143,6 +145,7 @@ class StoreGuidelineVersionMixin(StoreGuidelineAckMixin, StoreContract):
         actor: str,
     ) -> None:
         self._guideline_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
         row = self._version_row(batch_id, version_id)
         if row["withdrawn_at"] is not None:
             raise StoreError(
@@ -185,6 +188,7 @@ class StoreGuidelineVersionMixin(StoreGuidelineAckMixin, StoreContract):
         self, batch_id: int, version_id: int, reason: str, actor: str, withdraw: bool
     ) -> None:
         self._guideline_batch(batch_id)
+        self._refuse_archived_batch(batch_id)
         row = self._version_row(batch_id, version_id)
         reason = canonical_name(reason)
         actor = self._actor(actor)
@@ -202,18 +206,14 @@ class StoreGuidelineVersionMixin(StoreGuidelineAckMixin, StoreContract):
             self._version_duplicate(
                 batch_id, str(row["version"]), exclude_id=version_id
             )
-        if withdraw:
-            self.db.execute(
-                "UPDATE guideline_versions SET withdrawn_at = ?, "
-                "withdrawn_by = ?, withdraw_reason = ? WHERE id = ?",
-                (now_iso(), actor, reason, version_id),
-            )
-        else:
-            self.db.execute(
-                "UPDATE guideline_versions SET withdrawn_at = NULL, "
-                "withdrawn_by = NULL, withdraw_reason = NULL WHERE id = ?",
-                (version_id,),
-            )
+        set_withdrawn(
+            self.db,
+            "guideline_versions",
+            version_id,
+            withdraw=withdraw,
+            reason=reason,
+            actor=actor,
+        )
         self._guideline_history(
             version_id,
             None,

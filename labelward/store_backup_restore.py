@@ -8,6 +8,7 @@ import contextlib
 import datetime
 import json
 import os
+import secrets
 import sqlite3
 import tempfile
 
@@ -37,6 +38,89 @@ class StoreBackupRestoreMixin(StoreBackupVerifyMixin, StoreContract):
     # The host-provided _file_sha256, _ro_uri, and _backup_facts
     # type stubs are declared once on StoreBackupVerifyMixin and
     # inherited here.
+
+    @staticmethod
+    def _claim_restore_target(target_abs: str) -> tuple[str, str | None]:
+        """Claim a restore target atomically before touching it.
+
+        The O_EXCL claim file serializes restores to one target,
+        whether the target exists yet or not: a second restore is
+        refused by name instead of racing the first and silently
+        overwriting its result. When the target is absent it is
+        also claimed itself with an O_EXCL placeholder carrying the
+        same token, so nothing else can create it in between; the
+        placeholder is replaced by the restored copy on success and
+        removed on failure. Returns (claim path, placeholder token
+        or None when the target already existed).
+        """
+        directory = os.path.dirname(target_abs)
+        claim_path = target_abs + ".restore-claim"
+        try:
+            os.makedirs(directory, exist_ok=True)
+        except OSError as exc:
+            raise StoreError(
+                f"restore refused: the directory for {target_abs} "
+                f"could not be prepared ({exc}); nothing was restored"
+            ) from None
+        try:
+            claim_fd = os.open(claim_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            raise StoreError(
+                f"restore refused: another restore is already "
+                f"claiming {target_abs} (claim file {claim_path}); "
+                "the target is being written by that restore right "
+                "now, so nothing was restored — wait for it to "
+                "finish, then restore again. If no restore is "
+                "running, remove the claim file yourself and "
+                "restore again"
+            ) from None
+        except OSError as exc:
+            raise StoreError(
+                f"restore refused: the target {target_abs} could not "
+                f"be claimed for restore ({exc}); nothing was "
+                "restored and the target is unchanged"
+            ) from None
+        token = f"labelward-restore-claim:{os.getpid()}:{secrets.token_hex(8)}\n"
+        try:
+            os.write(claim_fd, token.encode("utf-8"))
+        finally:
+            os.close(claim_fd)
+        try:
+            placeholder_fd = os.open(target_abs, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            return claim_path, None
+        except OSError as exc:
+            with contextlib.suppress(OSError):
+                os.unlink(claim_path)
+            raise StoreError(
+                f"restore refused: the target {target_abs} could not "
+                f"be claimed for restore ({exc}); nothing was "
+                "restored and the target is unchanged"
+            ) from None
+        try:
+            os.write(placeholder_fd, token.encode("utf-8"))
+        finally:
+            os.close(placeholder_fd)
+        return claim_path, token
+
+    @staticmethod
+    def _release_restore_claim(
+        target_abs: str, claim_path: str, placeholder_token: str | None
+    ) -> None:
+        if placeholder_token is not None:
+            # Remove only our own placeholder: a successful restore
+            # has already replaced it with the restored database,
+            # whose first bytes are not the token.
+            token_bytes = placeholder_token.encode("utf-8")
+            try:
+                with open(target_abs, "rb") as handle:
+                    head = handle.read(len(token_bytes))
+                if head == token_bytes:
+                    os.unlink(target_abs)
+            except OSError:
+                pass
+        with contextlib.suppress(OSError):
+            os.unlink(claim_path)
 
     def restore_backup(
         self,
@@ -76,8 +160,31 @@ class StoreBackupRestoreMixin(StoreBackupVerifyMixin, StoreContract):
             raise StoreError(
                 "restore target is the backup itself; choose a separate copy path"
             )
+        claim_path, placeholder_token = self._claim_restore_target(target_abs)
+        try:
+            return self._restore_backup_claimed(
+                backup_path,
+                target_abs,
+                verified,
+                confirm_overwrite,
+                actor,
+                target_claimed_absent=placeholder_token is not None,
+            )
+        finally:
+            self._release_restore_claim(target_abs, claim_path, placeholder_token)
+
+    def _restore_backup_claimed(
+        self,
+        backup_path: str,
+        target_abs: str,
+        verified: VerifyResult,
+        confirm_overwrite: bool,
+        actor: str | None,
+        target_claimed_absent: bool,
+    ) -> RestoreResult:
         snapshot_path = None
-        if os.path.exists(target_abs):
+        lock_conn: sqlite3.Connection | None = None
+        if os.path.exists(target_abs) and not target_claimed_absent:
             if not confirm_overwrite:
                 raise StoreError(
                     f"restore target {target_abs} already exists; "
@@ -85,14 +192,62 @@ class StoreBackupRestoreMixin(StoreBackupVerifyMixin, StoreContract):
                     "snapshot of it is kept first, so the restore "
                     "can be undone"
                 )
+            # Hold the target's write lock from snapshot to replace.
+            # A writer already in a transaction (or a second restore)
+            # holds it first, so refuse by name instead of replacing
+            # the file under it and silently losing its committed
+            # rows. A target that is not a database at all falls
+            # through to the snapshot refusal below.
+            lock_conn = sqlite3.connect(
+                self._ro_uri(target_abs).replace("mode=ro", "mode=rw"),
+                uri=True,
+                timeout=0,
+            )
+            try:
+                lock_conn.execute("BEGIN IMMEDIATE")
+            except sqlite3.Error as exc:
+                lock_conn.close()
+                lock_conn = None
+                if "locked" in str(exc):
+                    raise StoreError(
+                        f"restore refused: the target {target_abs} is "
+                        "being written by another program or restore "
+                        "right now; nothing was restored and the "
+                        "target is unchanged — wait for that write "
+                        "to finish, then restore again"
+                    ) from None
             stamp = datetime.datetime.now(datetime.timezone.utc).strftime(
                 "%Y%m%d-%H%M%S"
             )
-            snapshot_path = target_abs + f".pre-restore-{stamp}.sqlite3"
-            suffix = 2
-            while os.path.exists(snapshot_path):
-                snapshot_path = target_abs + f".pre-restore-{stamp}-{suffix}.sqlite3"
-                suffix += 1
+            # Reserve the snapshot name atomically: two restores in
+            # the same second must never share (and overwrite) one
+            # undo snapshot.
+            suffix = 1
+            try:
+                while True:
+                    candidate = target_abs + f".pre-restore-{stamp}"
+                    if suffix > 1:
+                        candidate += f"-{suffix}"
+                    candidate += ".sqlite3"
+                    try:
+                        reserved = os.open(
+                            candidate, os.O_CREAT | os.O_EXCL | os.O_WRONLY
+                        )
+                    except FileExistsError:
+                        suffix += 1
+                        continue
+                    os.close(reserved)
+                    snapshot_path = candidate
+                    break
+            except OSError as exc:
+                if lock_conn is not None:
+                    lock_conn.close()
+                    lock_conn = None
+                raise StoreError(
+                    f"restore refused: the pre-restore snapshot of "
+                    f"{target_abs} could not be written ({exc}); "
+                    "nothing was restored and the target is unchanged"
+                ) from None
             try:
                 source = sqlite3.connect(self._ro_uri(target_abs), uri=True)
                 try:
@@ -148,6 +303,9 @@ class StoreBackupRestoreMixin(StoreBackupVerifyMixin, StoreContract):
                 ):
                     with contextlib.suppress(OSError):
                         os.replace(partial, partial + ".failed")
+                if lock_conn is not None:
+                    lock_conn.close()
+                    lock_conn = None
                 if isinstance(exc, sqlite3.Error):
                     raise StoreError(
                         f"restore refused: the existing target "
@@ -197,21 +355,42 @@ class StoreBackupRestoreMixin(StoreBackupVerifyMixin, StoreContract):
             # name SQLite will not replay) before replacing. If a
             # sidecar cannot move, the target is still in use: refuse
             # by name and change nothing.
+            # Windows cannot replace or rename a database file that
+            # is still open (no FILE_SHARE_DELETE), so holding the
+            # lock connection across the replace would make every
+            # overwrite restore fail there with only ourselves as
+            # the opener. Close it before moving sidecars and
+            # replacing; the claim file is still held, so no second
+            # restore can enter in between. On other platforms the
+            # lock stays held across the replace, so a writer cannot
+            # start in between either.
+            if lock_conn is not None and os.name == "nt":
+                lock_conn.close()
+                lock_conn = None
             moved_sidecars: list[tuple[str, str]] = []
             try:
                 for sidecar_suffix in ("-wal", "-shm", "-journal"):
                     sidecar = target_abs + sidecar_suffix
                     if not os.path.exists(sidecar):
                         continue
-                    aside = target_abs + ".pre-restore-stale" + sidecar_suffix
-                    counter = 2
-                    while os.path.exists(aside):
-                        aside = (
-                            target_abs
-                            + f".pre-restore-stale-{counter}"
-                            + sidecar_suffix
-                        )
-                        counter += 1
+                    # Reserve the aside name atomically so a second
+                    # restore can never overwrite this kept sidecar.
+                    counter = 1
+                    aside = ""
+                    while True:
+                        aside = target_abs + ".pre-restore-stale"
+                        if counter > 1:
+                            aside += f"-{counter}"
+                        aside += sidecar_suffix
+                        try:
+                            reserved = os.open(
+                                aside, os.O_CREAT | os.O_EXCL | os.O_WRONLY
+                            )
+                        except FileExistsError:
+                            counter += 1
+                            continue
+                        os.close(reserved)
+                        break
                     os.replace(sidecar, aside)
                     moved_sidecars.append((sidecar, aside))
                 os.replace(temp_path, target_abs)
@@ -228,7 +407,11 @@ class StoreBackupRestoreMixin(StoreBackupVerifyMixin, StoreContract):
         except Exception:
             if os.path.exists(temp_path):
                 os.replace(temp_path, temp_path + ".failed")
+            if lock_conn is not None:
+                lock_conn.close()
             raise
+        if lock_conn is not None:
+            lock_conn.close()
         self._event(
             None,
             None,

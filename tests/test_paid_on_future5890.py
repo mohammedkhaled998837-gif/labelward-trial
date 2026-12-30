@@ -9,13 +9,20 @@ today succeeds: paid total 200.00, remaining 0.00.
 
 import datetime
 import unittest
+from unittest import mock
 
+from labelward import store_common
 from labelward.store_common import StoreError, entry_date
 from tests.http_helper import HttpDay
 
 
 class PaidOnFutureTest(unittest.TestCase):
     def setUp(self) -> None:
+        # Real today, not the suite pin: this test's dates are
+        # relative to the real day (tomorrow must be refused).
+        real_today = mock.patch.object(store_common, "today", datetime.date.today)
+        real_today.start()
+        self.addCleanup(real_today.stop)
         self.day = HttpDay()
         self.store = self.day.store
         row, _ = self.store.add_labeler("Sara")

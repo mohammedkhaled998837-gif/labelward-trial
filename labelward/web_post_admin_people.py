@@ -125,6 +125,11 @@ class HandlerPostAdminPeopleMixin:
             need_labeler(int(match.group(1)))
             store.correct_joined_date(int(match.group(1)), field("joined_date"))
             return "/labelers?msg=Joined+date+corrected"
+        match = re.fullmatch(r"/labelers/(\d+)/left-date", path)
+        if match:
+            need_labeler(int(match.group(1)))
+            store.correct_left_date(int(match.group(1)), field("left_date"))
+            return "/labelers?msg=Left+date+corrected"
         match = re.fullmatch(r"/labelers/(\d+)/(left|reactivate)", path)
         if match:
             if match.group(2) == "left":
@@ -237,6 +242,7 @@ class HandlerPostAdminPeopleMixin:
                 line_id,
                 reason=field("reason"),
                 actor=field("actor"),
+                returned_on=field("returned_on"),
             )
             return f"/payout/{payout_id}?msg=Line+pending+again"
         match = re.fullmatch(r"/payout/(\d+)/(cancel|restore)", path)

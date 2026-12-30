@@ -39,8 +39,8 @@ class AllEventRow4064(TypedDict):
     """One events row with its batch name and task id as recorded
     now, as the all-batch event log register reads it."""
 
-    batch_name: str
-    task_id: str
+    batch_name: str | None
+    task_id: str | None
     kind: str
     detail: str
     actor: str

@@ -286,20 +286,19 @@ rules. The QA lead sets their own bar, by name, with the counts visible.
 ## 5. F1 and macro F1 (per-label precision/recall balance)
 
 F1 for a label is the harmonic mean of its precision and recall,
-F1 = 2PR/(P+R), as defined by scikit-learn's `f1_score`
-(https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html),
+F1 = 2PR/(P+R), as defined by scikit-learn's
+`f1_score` (https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html),
 computed in count form 2TP/(2TP+FP+FN). Macro F1 here is the
 unweighted mean of the per-label F1 values that are defined, with
-the number of labels averaged shown beside it. A one-sided label
-(never predicted with support, or predicted with no support) has
+the number of labels averaged shown beside it. A one-sided
+label (never predicted with support, or predicted with no support) has
 F1 0 and stays in the mean; F1 is undefined (never 0) and left out
 only when predicted and support are both 0. No pass/fail band is sourced, so
 none is applied.
 
-Weighted F1 per labeler weights each label's F1 by its support
-(final count), as in scikit-learn's `f1_score` with
-`average='weighted'`
-(https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html):
+Weighted F1 per labeler weights each label's F1 by its
+support (final count), as in scikit-learn's `f1_score` with
+`average='weighted'` (https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html):
 sum(support_k * F1_k) / sum(support_k), shown beside macro F1. A
 label with no support carries weight 0. Undefined (never 0) when
 nothing is compared; no pass/fail band is sourced, so none is
@@ -308,8 +307,8 @@ applied.
 Median F1 per labeler is the middle defined per-label F1 value,
 or the mean of the two middle values for an even count, after
 the NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
-Measures of Location
-(https://www.itl.nist.gov/div898/handbook/prc/section1/prc151.htm),
+Measures of
+Location (https://www.itl.nist.gov/div898/handbook/prc/section1/prc151.htm),
 shown beside macro and weighted F1 with the defined-label count.
 A one-sided label's real F1 0 stays in the median; a label with
 undefined F1 is left out. Undefined (never 0) when no per-label
@@ -318,9 +317,9 @@ F1 is defined; no pass/fail band is sourced, so none is applied.
 row.
 
 F0.5 and F2 per label are the F-beta scores at beta 0.5 and 2,
-as in scikit-learn's `fbeta_score`
-(https://scikit-learn.org/stable/modules/generated/sklearn.metrics.fbeta_score.html):
-(1+beta^2)TP/((1+beta^2)TP+FP+beta^2 FN), shown beside F1.
+as in scikit-learn's
+`fbeta_score` (https://scikit-learn.org/stable/modules/generated/sklearn.metrics.fbeta_score.html): (1+beta^2)TP/((1+beta^2)TP+FP+beta^2
+FN), shown beside F1.
 Beta below 1 weights precision more, beta above 1 weights
 recall more. Macro F0.5 and macro F2 are the unweighted means
 of the defined per-label values, with the number of labels
@@ -331,22 +330,21 @@ so none is applied.
 
 Matthews correlation coefficient (MCC) per labeler uses the
 multiclass form of Gorodkin (2004), as in scikit-learn's
-`matthews_corrcoef`
-(https://scikit-learn.org/stable/modules/generated/sklearn.metrics.matthews_corrcoef.html):
-(c*s - sum p_k t_k) / sqrt((s^2 - sum p_k^2)(s^2 - sum t_k^2)), with
+`matthews_corrcoef` (https://scikit-learn.org/stable/modules/generated/sklearn.metrics.matthews_corrcoef.html): (c*s
+- sum p_k t_k) / sqrt((s^2 - sum p_k^2)(s^2 - sum t_k^2)), with
 s compared, c correct, p_k predicted counts and t_k final counts.
 Undefined (never 0 or 1) when nothing is compared or the denominator
 is 0; no pass/fail band is sourced, so none is applied.
 
 Jaccard index per label is the plain overlap TP/(TP+FP+FN)
 between what the labeler predicted as the label and what finally
-carries it, as in scikit-learn's `jaccard_score`
-(https://scikit-learn.org/stable/modules/generated/sklearn.metrics.jaccard_score.html),
+carries it, as in scikit-learn's
+`jaccard_score` (https://scikit-learn.org/stable/modules/generated/sklearn.metrics.jaccard_score.html),
 shown beside F1, which double-counts true positives. Macro
 Jaccard is the unweighted mean of the defined per-label values,
 with the number of labels averaged shown beside it. A one-sided
-label has Jaccard 0 and stays in the mean; Jaccard is undefined
-(never 0) and left out only when predicted and support are both
+label has Jaccard 0 and stays in the mean; Jaccard is
+undefined (never 0) and left out only when predicted and support are both
 0, and macro Jaccard is undefined when no label is defined. No
 pass/fail band is sourced, so none is applied.
 
@@ -357,8 +355,8 @@ exact rate; identical span sets give 1, no exact match gives a real
 
 Fowlkes-Mallows index per label is the geometric mean of
 precision and recall, TP/sqrt((TP+FP)(TP+FN)) (Fowlkes &
-Mallows 1983), as in scikit-learn's `fowlkes_mallows_score`
-(https://scikit-learn.org/stable/modules/generated/sklearn.metrics.fowlkes_mallows_score.html),
+Mallows 1983), as in scikit-learn's
+`fowlkes_mallows_score` (https://scikit-learn.org/stable/modules/generated/sklearn.metrics.fowlkes_mallows_score.html),
 shown beside Jaccard. Macro Fowlkes-Mallows is the unweighted
 mean of the defined per-label values, with the number of labels
 averaged shown beside it. A one-sided label has Fowlkes-Mallows
@@ -417,8 +415,8 @@ Markedness per label is precision + negative predictive
 value - 1, as defined by Powers (2011), "Evaluation: From
 Precision, Recall and F-Measure to ROC, Informedness,
 Markedness & Correlation", Journal of Machine Learning
-Technologies 2(1), 37-63, shown beside Youden's J, its dual
-(informedness combines recall and specificity; markedness
+Technologies 2(1), 37-63, shown beside Youden's J, its
+dual (informedness combines recall and specificity; markedness
 combines precision and negative predictive value). Macro
 markedness is the unweighted mean of the defined per-label
 values, with the number of labels averaged shown beside it.
@@ -433,8 +431,7 @@ sourced, so none is applied.
 
 Macro precision is the unweighted mean of the defined per-label
 precision values, as in scikit-learn precision_score with
-average='macro'
-(https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html),
+average='macro' (https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html),
 shown beside balanced accuracy (macro recall) with the number of
 labels averaged beside it. A label never predicted has undefined
 precision and is left out, never scored 0; a label predicted but
@@ -444,8 +441,7 @@ band is sourced, so none is applied.
 
 Weighted precision weights each per-label precision by its
 support, as in scikit-learn precision_score with
-average='weighted'
-(https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html),
+average='weighted' (https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html),
 shown beside macro precision with the number of supported
 labels beside it. A supported label that is never predicted
 has undefined precision, so weighted precision is undefined
@@ -467,8 +463,8 @@ pass/fail band is sourced, so none is applied.
 Positive likelihood ratio per label is recall/(1-specificity)
 and negative likelihood ratio is (1-recall)/specificity, as
 defined by Deeks & Altman (2004), "Diagnostic tests 4:
-likelihood ratios", BMJ 329, 168-169
-(https://doi.org/10.1136/bmj.329.7458.168), shown beside
+likelihood ratios", BMJ 329,
+168-169 (https://doi.org/10.1136/bmj.329.7458.168), shown beside
 Youden's J. Macro values are the unweighted mean of the
 defined per-label values, with the number of labels averaged
 shown beside them. They are undefined (never an invented
@@ -481,22 +477,22 @@ Diagnostic odds ratio per label is (TP*TN)/(FP*FN), the ratio
 of the positive to the negative likelihood ratio, as defined
 by Glas et al. (2003), "The diagnostic odds ratio: a single
 indicator of test performance", Journal of Clinical
-Epidemiology 56, 1129-1135
-(https://doi.org/10.1016/S0895-4356(03)00177-X), shown beside
+Epidemiology 56,
+1129-1135 (https://doi.org/10.1016/S0895-4356(03)00177-X), shown beside
 the likelihood ratios. Macro diagnostic odds ratio is the
 unweighted mean of the defined per-label values, with the
-number of labels averaged shown beside it. It is undefined
-(never an invented infinity or continuity correction) when
+number of labels averaged shown beside it. It is
+undefined (never an invented infinity or continuity correction) when
 the label was neither predicted nor in any final or FP or FN
 is 0, and macro diagnostic odds ratio is undefined when no
 label is defined. No pass/fail band is sourced, so none is
 applied.
 
 Randolph free-marginal multirater kappa beside Fleiss' kappa
-uses Randolph (2005), "Free-Marginal Multirater Kappa
-(multirater kappa-free): An Alternative to Fleiss' Fixed-Marginal
-Multirater Kappa", ERIC ED490661
-(https://files.eric.ed.gov/fulltext/ED490661.pdf): the same
+uses Randolph (2005), "Free-Marginal Multirater
+Kappa (multirater kappa-free): An Alternative to Fleiss' Fixed-Marginal
+Multirater Kappa", ERIC
+ED490661 (https://files.eric.ed.gov/fulltext/ED490661.pdf): the same
 observed agreement as Fleiss, expected agreement 1/q where q is
 the number of rating categories — here every category in the
 batch label set, including one nobody used, with q shown beside
@@ -506,8 +502,8 @@ pass/fail band is sourced, so none is applied.
 
 Conger's kappa beside Fleiss' and Randolph's uses Conger (1980),
 "Integration and generalization of kappas for multiple raters",
-Psychological Bulletin 88(2), 322-328
-(https://doi.org/10.1037/0033-2909.88.2.322): the same observed
+Psychological Bulletin 88(2),
+322-328 (https://doi.org/10.1037/0033-2909.88.2.322): the same observed
 agreement, with chance agreement averaged over labeler pairs from
 each labeler's own category proportions instead of the pooled
 shares Fleiss uses. Because those proportions belong to named
@@ -550,8 +546,7 @@ real 0 when no included task is unanimous; no band is applied.
 
 Balanced accuracy per labeler is macro recall, the mean of per-label
 recall over labels with support, as in scikit-learn's
-`balanced_accuracy_score`
-(https://scikit-learn.org/stable/modules/generated/sklearn.metrics.balanced_accuracy_score.html),
+`balanced_accuracy_score` (https://scikit-learn.org/stable/modules/generated/sklearn.metrics.balanced_accuracy_score.html),
 with the averaged label count shown beside it. Undefined (never 0)
 when no label has support; no pass/fail band is sourced, so none is
 applied.
@@ -567,8 +562,8 @@ found gives a real 0. Undefined (never 0) when no label has
 support; no pass/fail band is sourced, so none is applied.
 
 Shannon entropy of the final label distribution on the Label balance
-page uses Shannon (1948)
-(https://doi.org/10.1002/j.1538-7305.1948.tb01338.x): H = -sum p log2 p
+page uses Shannon (1948) (https://doi.org/10.1002/j.1538-7305.1948.tb01338.x):
+H = -sum p log2 p
 in bits over labels present (count > 0; a target-only label does not
 enter k), effective labels 2^H, and Pielou evenness, the
 normalized entropy H/log2(k), uses Pielou (1966), The measurement
@@ -578,29 +573,29 @@ share of the maximum for the labels present. Undefined with no
 finals and when one label is present; no balanced/unbalanced band
 is sourced, so none is applied.
 
-Simpson diversity of the same distribution uses Simpson (1949)
-(https://doi.org/10.1038/163688a0): Gini-Simpson 1 - sum p^2 over
+Simpson diversity of the same distribution uses
+Simpson (1949) (https://doi.org/10.1038/163688a0): Gini-Simpson 1 - sum p^2 over
 labels present, inverse Simpson 1 / sum p^2 beside it. Undefined
 with no finals; no band is sourced, so none is applied.
 
-Brillouin diversity of the same distribution uses Brillouin
-(1956), as in Magurran, Measuring Biological Diversity (2004):
-(log2(N!) - sum log2(ni!)) / N in bits over labels present, the
+Brillouin diversity of the same distribution uses
+Brillouin (1956), as in Magurran, Measuring Biological
+Diversity (2004): (log2(N!) - sum log2(ni!)) / N in bits over labels present, the
 finals treated as the whole finite collection rather than a
 sample. Undefined with no finals; no band is sourced, so none
 is applied.
 
 Margalef richness of the same distribution uses Margalef (1958),
-Information theory in ecology, General Systems 3, 36-71:
-(S - 1) / ln(N), S labels present and N the final total, richness
+Information theory in ecology, General Systems 3,
+36-71: (S - 1) / ln(N), S labels present and N the final total, richness
 scaled by the log of the sample size. Undefined with no finals
 and at N = 1 (ln 1 = 0); one label present over more finals is a
 true 0. No rich/poor band is sourced, so none is applied.
 
 Menhinick richness of the same distribution uses Menhinick (1964),
 A comparison of some species-individuals diversity indices applied
-to samples of field insects, Ecology 45, 859-861
-(https://doi.org/10.2307/1934933): S / sqrt(N), S labels present
+to samples of field insects, Ecology 45,
+859-861 (https://doi.org/10.2307/1934933): S / sqrt(N), S labels present
 and N the final total, richness scaled by the square root of the
 sample size. Undefined with no finals. No rich/poor band is
 sourced, so none is applied.
@@ -617,8 +612,8 @@ sourced, so none is applied.
 Fisher's alpha of the same distribution uses Fisher, Corbet
 and Williams (1943), The relation between the number of
 species and the number of individuals in a random sample of
-an animal population, Journal of Animal Ecology 12, 42-58
-(https://doi.org/10.2307/1411): the alpha solving
+an animal population, Journal of Animal Ecology 12,
+42-58 (https://doi.org/10.2307/1411): the alpha solving
 S = alpha ln(1 + N/alpha), S labels present and N the final
 total. Undefined with no finals and when S = N, where no
 finite alpha solves it. No rich/poor band is sourced, so
@@ -635,31 +630,31 @@ applied.
 
 Berger-Parker dominance of the same distribution uses Berger
 and Parker (1970), Diversity of planktonic foraminifera in
-deep-sea sediments, Science 168, 1345-1347
-(https://doi.org/10.1126/science.168.3937.1345): the largest
+deep-sea sediments, Science 168,
+1345-1347 (https://doi.org/10.1126/science.168.3937.1345): the largest
 final count divided by the final total, the share held by
 the commonest label. Undefined with no finals. No
 dominant/not-dominant band is sourced, so none is applied.
 
-McIntosh evenness of the same distribution uses McIntosh
-(1967), An index of diversity and the relation of certain
-concepts to diversity, Ecology 48, 392-404:
-(N - sqrt(sum ni^2)) / (N - N/sqrt(S)), S labels present and
+McIntosh evenness of the same distribution uses
+McIntosh (1967), An index of diversity and the relation of certain
+concepts to diversity, Ecology 48,
+392-404: (N - sqrt(sum ni^2)) / (N - N/sqrt(S)), S labels present and
 N the final total, how evenly the finals spread over the
 labels present. Undefined with no finals and with one label
 present, where the denominator is 0. No even/uneven band is
 sourced, so none is applied.
 
-Simpson evenness of the same distribution uses Simpson
-(1949) (https://doi.org/10.1038/163688a0) and Magurran,
+Simpson evenness of the same distribution uses
+Simpson (1949) (https://doi.org/10.1038/163688a0) and Magurran,
 Measuring Biological Diversity (2004): inverse Simpson
 over the labels present, (1 / sum p^2) / S, the effective
 label count as a share of the labels present. Undefined
 with no finals; a real 1 with one label present. No
 even/uneven band is sourced, so none is applied.
 
-The Tukey trimean on the Labeler throughput page is
-(Q1 + 2*median + Q3) / 4 of recorded lead-time seconds, with the
+The Tukey trimean on the Labeler throughput page
+is (Q1 + 2*median + Q3) / 4 of recorded lead-time seconds, with the
 type-7 quartiles above, after Tukey (1977), Exploratory Data
 Analysis, Addison-Wesley. Undefined with no recorded times; one
 recorded time is its own trimean. No fast/slow band is sourced, so
@@ -739,8 +734,8 @@ The median margin on the Quality gate page is the middle signed
 observed-minus-threshold value in percentage points over the
 standing gates with a defined observed percent (the mean of the
 two middle values for an even count), after the NIST/SEMATECH
-e-Handbook of Statistical Methods, 1.3.5.1 Measures of Location
-(the median is the middle value of the ordered data). Withdrawn
+e-Handbook of Statistical Methods, 1.3.5.1 Measures of
+Location (the median is the middle value of the ordered data). Withdrawn
 and undefined gates stay outside; undefined when none is defined.
 The threshold itself remains the QA lead's declared choice, so no
 threshold is sourced or invented here.
@@ -777,8 +772,8 @@ The median days to finish span review is the middle finish time
 in days (done date minus assigned date, the mean of the two
 middle values for an even count) of the standing done span review
 entries, beside the done share, after the NIST/SEMATECH
-e-Handbook of Statistical Methods, 1.3.5.1 Measures of Location
-(the median is the middle value of the ordered data). Undefined
+e-Handbook of Statistical Methods, 1.3.5.1 Measures of
+Location (the median is the middle value of the ordered data). Undefined
 when nothing is done; open and withdrawn entries stay out. No
 finish-time target is sourced, so none is invented.
 
@@ -818,9 +813,9 @@ applied.
 
 Heip evenness of the same distribution uses Heip (1974),
 A new index measuring evenness, Journal of the Marine
-Biological Association of the United Kingdom 54, 555-557
-(https://doi.org/10.1017/S0025315400022736):
-(effective labels - 1) / (S - 1), S labels present and
+Biological Association of the United Kingdom 54,
+555-557 (https://doi.org/10.1017/S0025315400022736): (effective
+labels - 1) / (S - 1), S labels present and
 effective labels 2^H from the Shannon entropy above, the
 Shannon effective count rescaled between one label and
 all S. Undefined with no finals and with one label
@@ -838,8 +833,8 @@ present. No even/uneven band is sourced, so none is
 applied.
 
 The median final label share of the same distribution is
-the middle final share percent over the labels present
-(the mean of the two middle shares for an even count),
+the middle final share percent over the labels
+present (the mean of the two middle shares for an even count),
 by the median definition in NIST/SEMATECH e-Handbook
 1.3.5.1, Measures of Location (the median is the middle
 value of the ordered data). A target-only label stays out
@@ -848,8 +843,8 @@ with one label present. No balanced/unbalanced band is
 sourced, so none is applied.
 
 The Hellinger distance between two batches' final label
-distributions on the Label drift page uses Hellinger (1909)
-(https://doi.org/10.1515/crll.1909.136.210): for discrete shares
+distributions on the Label drift page uses
+Hellinger (1909) (https://doi.org/10.1515/crll.1909.136.210): for discrete shares
 p and q, H = sqrt(1 - sum sqrt(p_i * q_i)), range 0 to 1;
 identical distributions give 0 and disjoint labels give 1.
 Undefined (never 0) when either batch has no finals; no drift
@@ -874,8 +869,8 @@ threshold is sourced, so none is applied.
 The directed Kullback-Leibler divergence D(this batch ||
 other batch) on the same page, in bits, uses Kullback &
 Leibler (1951), On information and sufficiency, Annals of
-Mathematical Statistics 22(1), 79-86
-(https://doi.org/10.1214/aoms/1177729694):
+Mathematical Statistics 22(1),
+79-86 (https://doi.org/10.1214/aoms/1177729694):
 sum p_i log2(p_i / q_i) over labels present in this batch, so
 direction matters and swapping the batches changes the value.
 Identical distributions give 0. Undefined (never 0, never an
@@ -920,8 +915,8 @@ finals; no drift threshold is sourced, so none is applied.
 The Bray-Curtis dissimilarity over the two batches' final
 label counts on the same page uses Bray & Curtis (1957), An
 ordination of the upland forest communities of southern
-Wisconsin, Ecological Monographs 27(4), 325-349
-(https://doi.org/10.2307/1942268):
+Wisconsin, Ecological Monographs 27(4),
+325-349 (https://doi.org/10.2307/1942268):
 sum |a_i - b_i| / (total A + total B), range 0 to 1. Unlike
 the share measures, a difference in batch size counts too:
 identical counts give 0, identical shares at different
@@ -932,26 +927,26 @@ drift threshold is sourced, so none is applied.
 The symmetric chi-square distance over the two batches' final
 label shares on the same page uses Nielsen & Nock (2013), On
 the chi square and higher-order chi distances for approximating
-f-divergences, IEEE Signal Processing Letters 21(1), 10-13
-(https://doi.org/10.1109/LSP.2013.2288355):
+f-divergences, IEEE Signal Processing Letters 21(1),
+10-13 (https://doi.org/10.1109/LSP.2013.2288355):
 sum (p_i - q_i)^2 / (p_i + q_i), range 0 to 2. Identical
-distributions give 0 and disjoint labels give 2. Undefined
-(never 0) when either batch has no finals; no drift threshold
+distributions give 0 and disjoint labels give 2.
+Undefined (never 0) when either batch has no finals; no drift threshold
 is sourced, so none is applied.
 
 The Ruzicka similarity over the two batches' final label shares
 on the same page uses Ruzicka, M. (1958), Anwendung
-mathematisch-statisticher Methoden in der Geobotanik
-(synthetische Bearbeitung von Aufnahmen), Biologia, Bratislava
+mathematisch-statisticher Methoden in der
+Geobotanik (synthetische Bearbeitung von Aufnahmen), Biologia, Bratislava
 13, 647-661: sum min(p_i, q_i) / sum max(p_i, q_i), range 0 to
 1. Identical distributions give 1 and disjoint labels give 0.
 Undefined (never 0) when either batch has no finals; no drift
 threshold is sourced, so none is applied.
 
 Herfindahl concentration of assignment shares on the Assignment
-fairness page is the sum of squared actual shares as fractions
-(0 to 1), as in the Herfindahl-Hirschman index
-(https://www.justice.gov/atr/herfindahl-hirschman-index), with the
+fairness page is the sum of squared actual shares as
+fractions (0 to 1), as in the Herfindahl-Hirschman
+index (https://www.justice.gov/atr/herfindahl-hirschman-index), with the
 effective number of labelers as its reciprocal. Undefined (never
 0) with no standing assignments; no concentration band is sourced,
 so none is applied.
@@ -959,25 +954,25 @@ so none is applied.
 The Gini coefficient of standing assignment counts on the same page
 is the average of all pairwise absolute differences over the rows
 shown (assigned or targeted labelers), normalized by twice the
-mean, as the World Bank defines the Gini index
-(https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SI.POV.GINI);
+mean, as the World Bank defines the Gini
+index (https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SI.POV.GINI);
 0 is perfect equality. Undefined (never 0) with no standing
 assignments; no fair/unfair band is sourced, so none is applied.
 
 The Theil T inequality of standing assignment counts on the same
 page is sum s_i * ln(n * s_i) over the rows shown, s_i the actual
 share as a fraction and n the row count, after Theil (1967),
-Economics and Information Theory
-(https://en.wikipedia.org/wiki/Theil_index); a zero-count row
+Economics and Information
+Theory (https://en.wikipedia.org/wiki/Theil_index); a zero-count row
 contributes 0, 0 is perfect equality, and one labeler carrying
 all gives ln(n). Undefined (never 0) with no standing
 assignments; no fair/unfair band is sourced, so none is applied.
 
 The Theil L (mean log deviation) of standing assignment counts
 on the same page is (1/n) * sum ln(mean / count) over the rows
-shown, the second Theil measure beside Theil T, after Theil
-(1967), Economics and Information Theory
-(https://en.wikipedia.org/wiki/Theil_index); 0 is perfect
+shown, the second Theil measure beside Theil T, after
+Theil (1967), Economics and Information
+Theory (https://en.wikipedia.org/wiki/Theil_index); 0 is perfect
 equality, and a zero-count row makes ln(mean / 0) undefined, so
 the index is undefined then, never a large invented number.
 Undefined (never 0) with no standing assignments; no
@@ -987,10 +982,10 @@ The Hoover index of standing assignment counts on the same page
 is half the sum of |share - 1/n| over the rows shown, the share
 of assignments that would have to move for equal load, after
 Hoover (1936), The measurement of industrial localization,
-Review of Economics and Statistics 18, 162-171
-(https://en.wikipedia.org/wiki/Hoover_index); 0 is perfect
-equality and one labeler carrying all gives (n-1)/n. Undefined
-(never 0) with no standing assignments; no fair/unfair band is
+Review of Economics and Statistics 18,
+162-171 (https://en.wikipedia.org/wiki/Hoover_index); 0 is perfect
+equality and one labeler carrying all gives (n-1)/n.
+Undefined (never 0) with no standing assignments; no fair/unfair band is
 sourced, so none is applied.
 
 The coefficient of variation of standing assignment counts on
@@ -998,8 +993,8 @@ the same page is the population standard deviation over the
 rows shown divided by their mean, the relative spread of
 Pearson (1896), Mathematical contributions to the theory of
 evolution, Philosophical Transactions of the Royal Society A
-187, 253-318
-(https://en.wikipedia.org/wiki/Coefficient_of_variation); 0 is
+187,
+253-318 (https://en.wikipedia.org/wiki/Coefficient_of_variation); 0 is
 perfect equality and one labeler carrying all among two rows
 gives 1. Undefined (never 0) with no standing assignments; no
 fair/unfair band is sourced, so none is applied.
@@ -1011,8 +1006,8 @@ parameter: the equally distributed equivalent is then the
 geometric mean, so the index is 1 minus the geometric mean of
 the counts over the rows shown divided by their arithmetic
 mean, after Atkinson (1970), On the measurement of inequality,
-Journal of Economic Theory 2, 244-263
-(https://en.wikipedia.org/wiki/Atkinson_index); 0 is perfect
+Journal of Economic Theory 2,
+244-263 (https://en.wikipedia.org/wiki/Atkinson_index); 0 is perfect
 equality and a zero-count row makes the geometric mean 0, so
 the index is exactly 1. Undefined (never 0) with no standing
 assignments; no fair/unfair band is sourced, so none is applied.
@@ -1021,8 +1016,8 @@ Jain's fairness index of standing assignment counts on the same
 page is (sum x)^2 / (n * sum x^2) over the rows shown, after
 Jain, Chiu & Hawe (1984), A Quantitative Measure of Fairness and
 Discrimination for Resource Allocation in Shared Computer
-Systems, DEC-TR-301
-(https://en.wikipedia.org/wiki/Fairness_measure); 1 is perfect
+Systems,
+DEC-TR-301 (https://en.wikipedia.org/wiki/Fairness_measure); 1 is perfect
 equality and one labeler carrying all gives the 1/n floor.
 Undefined (never 0) with no standing assignments; no fair/unfair
 band is sourced, so none is applied.
@@ -1039,8 +1034,8 @@ so none is applied.
 The median assigned count of standing assignment counts on
 the same page is the middle count over the rows shown, or
 the mean of the two middle counts for an even number of
-rows, after NIST/SEMATECH e-Handbook 1.3.5.1
-(https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm).
+rows, after NIST/SEMATECH e-Handbook
+1.3.5.1 (https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm).
 A zero-count row still counts as a row. Undefined (never 0)
 with no standing assignments; no typical-load target is
 sourced, so none is applied.
@@ -1061,16 +1056,16 @@ percent, and not-dated errors never enter a week denominator.
 Beside the ranking, the concentration of the dated errors over
 causes is the Herfindahl-Hirschman index: the sum of the squared
 cause shares as fractions (0 to 1), as in Herfindahl (1950) and
-Hirschman (1945)
-(https://www.justice.gov/atr/herfindahl-hirschman-index). One
+Hirschman (1945) (https://www.justice.gov/atr/herfindahl-hirschman-index).
+One
 cause only is a real 1.0000; with no dated errors it is
 undefined, never an invented 0, and no
 concentrated/not-concentrated band is sourced, so none is
 applied. Beside the weekly totals on the same page, the median
 weekly dated errors is the middle listed-week total (the mean
 of the two middle totals for an even count of listed weeks),
-after NIST/SEMATECH e-Handbook 1.3.5.1
-(https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm).
+after NIST/SEMATECH e-Handbook
+1.3.5.1 (https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm).
 Only weeks with dated errors are listed, so an unlisted
 calendar week is not counted as a zero week, and not-dated
 errors stay out. With no listed week it is undefined, never 0;
@@ -1086,10 +1081,10 @@ Quantiles in Statistical Packages, The American Statistician
 50(4), 361-365 (https://doi.org/10.1080/00031305.1996.10473566),
 type 7: sorted position 1 + (n - 1) * p for p = 0.25 / 0.75,
 IQR = Q3 - Q1. Future-dated rows keep their signed age in the
-same population as the median and mean and stay named. Undefined
-(never 0) with nothing blocking; one age gives Q1 = Q3 = that age
-and a real IQR of 0. Beside them the median absolute deviation
-(MAD) of the same signed ages, median(|age - median age|), by
+same population as the median and mean and stay named.
+Undefined (never 0) with nothing blocking; one age gives Q1 = Q3 = that age
+and a real IQR of 0. Beside them the median absolute
+deviation (MAD) of the same signed ages, median(|age - median age|), by
 Rousseeuw & Croux (1993), Alternatives to the Median Absolute
 Deviation, Journal of the American Statistical Association
 88(424), 1273-1283: undefined with nothing blocking, a real 0
@@ -1126,8 +1121,8 @@ so none is applied, and the threshold remains the lead's own
 entry. `median_confidence` rides on every uncertainty CSV row.
 
 The median labeler days on the Completion forecast page is the
-middle forecast-days value over the labelers with remaining work
-(the mean of the two middle values for an even count), with every
+middle forecast-days value over the labelers with remaining
+work (the mean of the two middle values for an even count), with every
 labeler weighted equally, after the NIST/SEMATECH e-Handbook of
 Statistical Methods, 1.3.5.1 Measures of Location. Undefined when
 no assigned work remains. The daily rates and start date remain
@@ -1164,8 +1159,8 @@ so none is applied.
 
 The median remaining across batches per labeler beside the
 remaining-work register is the middle total assigned pending
-+ rework count per labeler with remaining work in any batch
-(the mean of the two middle totals for an even labeler
++ rework count per labeler with remaining work in any
+batch (the mean of the two middle totals for an even labeler
 count), each such labeler weighted equally, beside the
 register links on the Completion forecast screen, beside the
 counts on the printable register, and on every register CSV
@@ -1180,8 +1175,8 @@ median is undefined, never zero. No typical remaining count
 is sourced, so none is applied.
 
 The median statement pay on the Hours and pay page is the
-middle active pay-statement total in each declared currency
-(the mean of the two middle values for an even count, exact
+middle active pay-statement total in each declared
+currency (the mean of the two middle values for an even count, exact
 Decimal), beside the active totals per currency on the screen,
 the printable list and the CSV, after the NIST/SEMATECH
 e-Handbook of Statistical Methods, 1.3.5.1 Measures of
@@ -1251,8 +1246,8 @@ The median active gold tasks per label on the gold coverage
 screen is the middle count over the batch's whole label set,
 uncovered labels included at zero (mean of the two middle
 counts for an even number of labels), after the NIST/SEMATECH
-e-Handbook of Statistical Methods, section 1.3.5.1
-(https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm).
+e-Handbook of Statistical Methods, section
+1.3.5.1 (https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm).
 It stands beside the labels-covered count on the screen, the
 printable sheet, and every CSV row as
 `median_active_tasks_per_label`. No minimum gold per label is
@@ -1260,14 +1255,14 @@ sourced, so none is applied; with no labels at all the median
 is undefined, never 0.
 
 The median labeler gold score on the Gold tasks page is the
-middle correct / answered score over the labelers who answered
-(mean of the two middle scores for an even labeler count), each
+middle correct / answered score over the labelers who
+answered (mean of the two middle scores for an even labeler count), each
 labeler weighted equally and exact as a fraction, beside the
 per-labeler scores on the screen, the printable gold report,
 and every row of both CSVs as `median_labeler_score_percent`,
 after the NIST/SEMATECH e-Handbook of Statistical Methods,
-1.3.5.1 Measures of Location
-(https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm).
+1.3.5.1 Measures of
+Location (https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm).
 A labeler who answered nothing stays out; with nobody answered
 the median is undefined, never 0. No pass bar is sourced, so
 none is applied. It weights labelers, where the median
@@ -1278,8 +1273,8 @@ difficulty screen is the middle answered count over every active
 gold task, unanswered tasks included at a real 0 and withdrawn
 tasks out (mean of the two middle counts for an even number of
 active tasks), after the NIST/SEMATECH e-Handbook of Statistical
-Methods, section 1.3.5.1, Measures of Location
-(https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm).
+Methods, section 1.3.5.1, Measures of
+Location (https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm).
 It stands beside the answer totals and median gold-task correct
 rate on the screen, the printable sheet, and every CSV row as
 `median_answered_per_active_gold_task`. No typical answer-count
@@ -1320,8 +1315,8 @@ every split CSV row.
 
 There is no canonical CSV schema for labeling tasks in the sources above.
 Label Studio imports CSV/TSV task files and exports CSV with column names
-taken from the labeling configuration's `from_name`/`to_name` values
-(https://labelstud.io/guide/export.html, CSV section;
+taken from the labeling configuration's `from_name`/`to_name`
+values (https://labelstud.io/guide/export.html, CSV section;
 https://labelstud.io/guide/tasks.html). Consequence: Labelward confirms
 which column is the task id, which is the text/image, and which (if any)
 is an existing label, with the QA lead at import time. It does not guess
@@ -1382,8 +1377,8 @@ Undefined when no final tasks are split, never 0; no typical
 per-label count is sourced, so none is applied.
 
 The median labels per standing batch beside the batch list on the
-home screen is the middle label count of the standing batches
-(the mean of the two middle counts for an even number of standing
+home screen is the middle label count of the standing
+batches (the mean of the two middle counts for an even number of standing
 batches), after the NIST/SEMATECH e-Handbook of Statistical
 Methods, 1.3.5.1 Measures of Location. Archived batches stay out;
 with no standing batch the median is undefined, never 0. No
@@ -1425,8 +1420,8 @@ no typical unlabeled count is sourced, so none is applied, and
 month-batches CSV row, and in the JSON report.
 
 The median excluded per batch on the printable month batches
-sheet is the middle batch excluded count in the chosen period
-(the mean of the two middle counts for an even batch count),
+sheet is the middle batch excluded count in the chosen
+period (the mean of the two middle counts for an even batch count),
 each batch weighted equally including one holding none, after
 the NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
 Measures of Location. Undefined when the period holds no
@@ -1452,13 +1447,13 @@ batches), after the NIST/SEMATECH e-Handbook of Statistical
 Methods, 1.3.5.1 Measures of Location. Every batch with at least
 one assignment for that labeler counts once, beside the assignment
 total on the screen, the printable sheet, and every report CSV row
-as `median_assignments_per_batch`. No assignments means undefined
-(blank in CSV), never 0. No typical batch size is sourced, so none
+as `median_assignments_per_batch`. No assignments means
+undefined (blank in CSV), never 0. No typical batch size is sourced, so none
 is applied.
 
 The median open assignments per batch on one labeler's queue
-screen and printable queue sheet is the middle open count
-(pending plus rework) per batch in that queue (the mean of the
+screen and printable queue sheet is the middle open
+count (pending plus rework) per batch in that queue (the mean of the
 two middle counts for an even number of batches), after the
 NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
 Measures of Location. Every batch in the queue counts once,
@@ -1574,8 +1569,8 @@ and every register CSV row:
 
 Median finals per label for the chosen period, shown beside the
 final-label counts on the Periods screen and printable periods
-sheet, and on the periods CSV period row
-(`median_period_finals_per_label`):
+sheet, and on the periods CSV period
+row (`median_period_finals_per_label`):
 
 Median events per kind, shown beside the batch event-log kind
 counts on the batch screen, the printable log and every events
@@ -1645,8 +1640,8 @@ register and every register CSV row:
 
 Median assignments per label on the Per-label agreement page,
 shown beside the median label rate on the screen and printable
-sheet, and on every per-label CSV row
-(`median_label_assignments`):
+sheet, and on every per-label CSV
+row (`median_label_assignments`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -1660,8 +1655,8 @@ sheet, and on every per-label CSV row
 
 Imported share of records read, shown beside the records
 read/imported/rejected counts on the import report screen and
-printable sheet, and on every import CSV row
-(`imported_share_percent`):
+printable sheet, and on every import CSV
+row (`imported_share_percent`):
 
 - The share is imported records over records read as a percent,
   two decimals half-up, from the same counts printed beside it.
@@ -1670,8 +1665,8 @@ printable sheet, and on every import CSV row
 
 Median imported records per standing import report, shown beside
 the standing sums on the printable import reports sheet and on
-every Import reports CSV row
-(`median_imported_per_standing_report`):
+every Import reports CSV
+row (`median_imported_per_standing_report`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -1759,8 +1754,8 @@ and every plan CSV row (`median_blocked_per_reason`):
 
 Median label-change decisions per batch, shown beside the
 all-batch label-change decisions register on its printable
-register and every register CSV row
-(`median_label_change_decisions_per_batch`):
+register and every register CSV
+row (`median_label_change_decisions_per_batch`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -1810,8 +1805,8 @@ across-batches register and every register CSV row:
 
 Median adjudication decisions per actor across batches, shown
 beside the all-batch adjudication decisions register counts on
-its printable register and every register CSV row
-(`median_all_adjudication_decisions_per_actor`):
+its printable register and every register CSV
+row (`median_all_adjudication_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -1843,8 +1838,8 @@ every register CSV row (`median_gold_decisions_per_batch`):
   never zero, and no typical decision count is applied.
 
 Median guideline decisions per batch, shown beside the printable
-guideline decisions register counts and on every register CSV row
-(`median_guideline_decisions_per_batch`):
+guideline decisions register counts and on every register CSV
+row (`median_guideline_decisions_per_batch`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -1895,8 +1890,8 @@ register CSV row (`median_final_corrections_per_batch`):
 
 Median final corrections per actor across batches, shown beside
 the printable final-corrections-across-batches register counts
-and on every register CSV row
-(`median_all_final_corrections_per_actor`):
+and on every register CSV
+row (`median_all_final_corrections_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -1961,8 +1956,8 @@ CSV row:
 
 Median instruction-attachment decisions per batch, shown beside
 the printable instruction-attachment decisions register counts
-and on every register CSV row
-(`median_instruction_attachment_decisions_per_batch`):
+and on every register CSV
+row (`median_instruction_attachment_decisions_per_batch`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -1979,8 +1974,8 @@ and on every register CSV row
 
 Median instruction-attachment decisions per actor across
 batches, shown beside the printable instruction-attachment
-decisions register counts and on every register CSV row
-(`median_all_instruction_attachment_decisions_per_actor`):
+decisions register counts and on every register CSV
+row (`median_all_instruction_attachment_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -1996,8 +1991,8 @@ decisions register counts and on every register CSV row
 
 Median quality-bar decisions per batch, shown beside the
 all-batch quality-bar decisions register counts on its printable
-register and every register CSV row
-(`median_quality_bar_decisions_per_batch`):
+register and every register CSV
+row (`median_quality_bar_decisions_per_batch`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2014,8 +2009,8 @@ register and every register CSV row
 
 Median review-sample decisions per batch, shown beside the
 printable across-batches review-sample decisions register
-counts and on every register CSV row
-(`median_sample_decisions_per_batch`):
+counts and on every register CSV
+row (`median_sample_decisions_per_batch`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2130,8 +2125,8 @@ and on every register CSV row:
 
 Median batch-identity decisions per batch, shown beside the
 printable across-batches batch-identity decisions register
-counts and on every register CSV row
-(`median_batch_identity_decisions_per_batch`):
+counts and on every register CSV
+row (`median_batch_identity_decisions_per_batch`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value
@@ -2148,8 +2143,8 @@ counts and on every register CSV row
   applied.
 
 Median backup decisions per actor, shown beside the printable
-backup decisions register counts and on every register CSV row
-(`median_backup_decisions_per_actor`):
+backup decisions register counts and on every register CSV
+row (`median_backup_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2332,8 +2327,8 @@ CSV row (`median_correct_per_gold_task`):
   applied.
 
 Median training decisions per actor, shown beside the printable
-training decisions register counts and on every register CSV row
-(`median_training_decisions_per_actor`):
+training decisions register counts and on every register CSV
+row (`median_training_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2362,8 +2357,8 @@ register CSV row:
   on every register CSV row.
 
 Median quiz decisions per actor, shown beside the printable
-quiz decisions register counts and on every register CSV row
-(`median_quiz_decisions_per_actor`):
+quiz decisions register counts and on every register CSV
+row (`median_quiz_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2414,8 +2409,8 @@ and on every register CSV row:
 
 Median delivery checklist decisions per batch, shown beside the
 printable delivery checklist decisions register counts and on
-every register CSV row
-(`median_delivery_checklist_decisions_per_batch`):
+every register CSV
+row (`median_delivery_checklist_decisions_per_batch`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2432,8 +2427,8 @@ every register CSV row
 
 Median delivery checklist decisions per actor across batches,
 shown beside the printable delivery checklist decisions register
-counts and on every register CSV row
-(`median_all_delivery_checklist_decisions_per_actor`):
+counts and on every register CSV
+row (`median_all_delivery_checklist_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2464,8 +2459,8 @@ register CSV row (`median_cause_decisions_per_actor`):
   never zero, and no typical decision count is applied.
 
 Median handover decisions per actor, shown beside the printable
-handover decisions register counts and on every register CSV row
-(`median_handover_decisions_per_actor`):
+handover decisions register counts and on every register CSV
+row (`median_handover_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2496,8 +2491,8 @@ CSV row (`median_delivery_versions_per_batch`):
 
 Median delivery versions per creator across batches, shown
 beside the printable deliveries across batches register counts
-and on every register CSV row
-(`median_all_delivery_versions_per_creator`):
+and on every register CSV
+row (`median_all_delivery_versions_per_creator`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2564,8 +2559,8 @@ register CSV row (`median_span_review_decisions_per_batch`):
 
 Median span review decisions per actor across batches, shown
 beside the printable span review decisions register counts and on
-every register CSV row
-(`median_all_span_review_decisions_per_actor`):
+every register CSV
+row (`median_all_span_review_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2582,8 +2577,8 @@ every register CSV row
 
 Median standing labeler merges per kept labeler, shown beside
 the printable labeler merges register counts and on every
-register CSV row
-(`median_standing_labeler_merges_per_kept_labeler`):
+register CSV
+row (`median_standing_labeler_merges_per_kept_labeler`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2633,8 +2628,8 @@ every register CSV row:
 
 Median review turnaround decisions per actor across batches,
 shown beside the printable review turnaround decisions register
-counts and on every register CSV row
-(`median_all_review_sla_decisions_per_actor`):
+counts and on every register CSV
+row (`median_all_review_sla_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2718,8 +2713,8 @@ register CSV row (`median_rework_queue_decisions_per_batch`):
 
 Median rework queue decisions per actor across batches, shown
 beside the printable rework queue decisions register counts
-and on every register CSV row
-(`median_all_rework_queue_decisions_per_actor`):
+and on every register CSV
+row (`median_all_rework_queue_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2753,8 +2748,8 @@ register CSV row (`median_year_archive_decisions_per_actor`):
 
 Median labeler status decisions per actor, shown beside the
 printable labeler departures and reactivations register counts
-and on every register CSV row
-(`median_labeler_status_decisions_per_actor`):
+and on every register CSV
+row (`median_labeler_status_decisions_per_actor`):
 
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
@@ -2770,8 +2765,8 @@ and on every register CSV row
   zero, and no typical decision count is applied.
 
 Median month corrections per actor, shown beside the printable
-month corrections register counts and on every register CSV row
-(`median_month_corrections_per_actor`):
+month corrections register counts and on every register CSV
+row (`median_month_corrections_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2804,8 +2799,8 @@ CSV row (`median_project_history_entries_per_actor`):
 
 Median sample cancellation and restoration decisions per actor,
 shown beside the printable sample cancellations and restorations
-register counts and on every register CSV row
-(`median_sample_cancellation_decisions_per_actor`):
+register counts and on every register CSV
+row (`median_sample_cancellation_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2838,8 +2833,8 @@ row (`median_gold_events_per_actor`):
   event count is applied.
 
 Median sample draws per actor, shown beside the printable
-sample draws register counts and on every register CSV row
-(`median_sample_draws_per_actor`):
+sample draws register counts and on every register CSV
+row (`median_sample_draws_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2886,8 +2881,8 @@ row (`median_recalled_send_backs_per_actor`):
   count is applied.
 
 Median events per actor, shown beside the printable event log
-across batches register counts and on every register CSV row
-(`median_events_per_actor`):
+across batches register counts and on every register CSV
+row (`median_events_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2902,8 +2897,8 @@ across batches register counts and on every register CSV row
   event count is applied.
 
 Median events per batch, shown beside the printable event log
-across batches register counts and on every register CSV row
-(`median_events_per_batch`):
+across batches register counts and on every register CSV
+row (`median_events_per_batch`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -2951,8 +2946,8 @@ register CSV row (`median_adjudications_per_actor`):
   zero, and no typical adjudication count is applied.
 
 Median send-backs per actor, shown beside the printable
-send-backs register counts and on every register CSV row
-(`median_send_backs_per_actor`):
+send-backs register counts and on every register CSV
+row (`median_send_backs_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3017,8 +3012,8 @@ register CSV row (`median_exclusion_events_per_actor`):
 
 Median reassigned assignments per actor, shown beside the
 printable reassigned assignments register counts for one batch
-and on every register CSV row
-(`median_reassigned_assignments_per_actor`):
+and on every register CSV
+row (`median_reassigned_assignments_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3065,8 +3060,8 @@ register CSV row (`median_review_verdicts_per_actor`):
   no typical verdict count is applied.
 
 Median withdrawn labels per actor, shown beside the printable
-withdrawn labels register counts and on every register CSV row
-(`median_withdrawn_labels_per_actor`):
+withdrawn labels register counts and on every register CSV
+row (`median_withdrawn_labels_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3115,8 +3110,8 @@ register CSV row (`median_final_corrections_per_actor`):
 
 Median instruction-history events per actor, shown beside the
 printable instructions history register counts for one batch and
-on every register CSV row
-(`median_instruction_history_events_per_actor`):
+on every register CSV
+row (`median_instruction_history_events_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3213,8 +3208,8 @@ CSV row (`median_quality_bar_decisions_per_actor`):
 
 Median gold decisions per actor across batches, shown beside the
 all-batch gold decisions register counts on its printable
-register and every register CSV row
-(`median_all_gold_decisions_per_actor`):
+register and every register CSV
+row (`median_all_gold_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3278,8 +3273,8 @@ every register CSV row (`median_all_assignments_per_batch`):
 
 Median archive decisions per actor across batches, shown beside
 the all-batch batch-archive decisions register counts on its
-printable register and every register CSV row
-(`median_all_archive_decisions_per_actor`):
+printable register and every register CSV
+row (`median_all_archive_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3296,8 +3291,8 @@ printable register and every register CSV row
 
 Median review verdict decisions per actor across batches, shown
 beside the all-batch review verdict decisions register counts on
-its printable register and every register CSV row
-(`median_all_review_verdict_decisions_per_actor`):
+its printable register and every register CSV
+row (`median_all_review_verdict_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3313,8 +3308,8 @@ its printable register and every register CSV row
   count is applied.
 
 Median assignments per labeler in one batch, shown beside the
-printable batch assignments register and every register CSV row
-(`median_batch_assignments_per_labeler`):
+printable batch assignments register and every register CSV
+row (`median_batch_assignments_per_labeler`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3327,8 +3322,8 @@ printable batch assignments register and every register CSV row
   typical assignment count is applied.
 
 Median assignments per task in one batch, shown beside the
-printable batch assignments register and every register CSV row
-(`median_batch_assignments_per_task`):
+printable batch assignments register and every register CSV
+row (`median_batch_assignments_per_task`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3359,8 +3354,8 @@ CSV row (`median_all_quality_bar_decisions_per_actor`):
 
 Median withdrawn-label decisions per actor across batches, shown
 beside the printable across-batches withdrawn-label decisions
-register counts and on every register CSV row
-(`median_all_withdrawn_label_decisions_per_actor`):
+register counts and on every register CSV
+row (`median_all_withdrawn_label_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (the
@@ -3375,8 +3370,8 @@ register counts and on every register CSV row
 
 Median rework-note decisions per actor across batches, shown
 beside the printable rework-note decisions register counts and
-on every register CSV row
-(`median_all_rework_note_decisions_per_actor`):
+on every register CSV
+row (`median_all_rework_note_decisions_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3409,8 +3404,8 @@ CSV row (`median_all_batch_identity_decisions_per_actor`):
 
 Median blocking disagreements per batch in the printable
 adjudication aging register across batches, shown beside the
-blocking count and on every register CSV row
-(`median_all_blocking_per_batch`):
+blocking count and on every register CSV
+row (`median_all_blocking_per_batch`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3458,8 +3453,8 @@ CSV row (`median_month_imported_per_project`):
   count is applied.
 
 Median month assignments per labeler, shown beside the
-printable month labelers sheet count and on every sheet CSV row
-(`median_month_assignments_per_labeler`):
+printable month labelers sheet count and on every sheet CSV
+row (`median_month_assignments_per_labeler`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3473,8 +3468,8 @@ printable month labelers sheet count and on every sheet CSV row
   never zero, and no typical assignment count is applied.
 
 Median task events per actor, shown beside the printable task
-history event count and on every history CSV row
-(`median_task_events_per_actor`):
+history event count and on every history CSV
+row (`median_task_events_per_actor`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3556,8 +3551,8 @@ CSV row (`median_gold_answered_per_active_task`):
 
 Median assignments per cited instruction version in one batch,
 shown beside the printable batch instructions citation counts
-and on every batch instructions CSV row
-(`median_assignments_per_cited_version`):
+and on every batch instructions CSV
+row (`median_assignments_per_cited_version`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3590,8 +3585,8 @@ CSV row (`median_open_assignments_per_active_labeler`):
 
 Median versions per instruction set, shown beside the
 Instructions screen counts, the printable labeling instructions
-sheet counts and on every Instructions CSV row
-(`median_versions_per_instruction_set`):
+sheet counts and on every Instructions CSV
+row (`median_versions_per_instruction_set`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3605,8 +3600,8 @@ sheet counts and on every Instructions CSV row
   count is applied.
 
 Median active projects per creator, shown beside the projects
-screen, printable projects sheet and every projects CSV row
-(`median_active_projects_per_creator`):
+screen, printable projects sheet and every projects CSV
+row (`median_active_projects_per_creator`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3621,8 +3616,8 @@ screen, printable projects sheet and every projects CSV row
 
 Median hourly rate of one wage statement's active entries, shown
 beside the total on the statement screen and printable statement
-and on every accountant CSV entry and total row
-(`median_hourly_rate`):
+and on every accountant CSV entry and total
+row (`median_hourly_rate`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3644,8 +3639,8 @@ and on every accountant CSV entry and total row
 
 Median compared tasks per labeler pair on batch compare, shown
 beside the pair count on each side of the compare screen and
-printable comparison and on every comparison CSV row
-(`median_compare_compared_per_pair`):
+printable comparison and on every comparison CSV
+row (`median_compare_compared_per_pair`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3690,8 +3685,8 @@ every register CSV row (`median_removed_assignments_per_task`):
 
 Median deleted batches per recorded detail, shown beside the
 home screen and printable deleted batches register counts and on
-every register CSV row
-(`median_deleted_batches_per_recorded_detail`):
+every register CSV
+row (`median_deleted_batches_per_recorded_detail`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3706,8 +3701,8 @@ every register CSV row
 
 Median annotations per submitted assignment, shown beside the
 single-task assignment counts on the task screen and printable
-sheet and on every task CSV row
-(`median_annotations_per_submitted_assignment`):
+sheet and on every task CSV
+row (`median_annotations_per_submitted_assignment`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean
@@ -3721,8 +3716,8 @@ sheet and on every task CSV row
 
 Median delivered tasks per delivered file, shown beside the
 version and file counts on the delivery-note screen and printed
-note and on every delivery-note CSV row
-(`median_delivered_tasks_per_file`):
+note and on every delivery-note CSV
+row (`median_delivered_tasks_per_file`):
 
 - NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.1
   "Measures of Location", the median as the middle value (mean

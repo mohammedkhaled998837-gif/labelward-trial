@@ -145,6 +145,23 @@ def uncertainty_report(
     }
 
 
+def exact_threshold_text(threshold: Decimal) -> str:
+    """The lead's threshold exactly as typed, at least four places.
+
+    A fixed four-place format rounds a longer typed threshold
+    (0.1234567 -> 0.1235), and a link or CSV carrying the rounded
+    value queues a different set of tasks than the screen chose.
+    """
+    exponent = threshold.as_tuple().exponent
+    if not isinstance(exponent, int):
+        raise StoreError(
+            f"confidence threshold {threshold} is not a finite "
+            "number; nothing was listed or exported"
+        )
+    places = max(4, -exponent)
+    return f"{threshold:.{places}f}"
+
+
 def uncertainty_csv(report: UncertaintyReport) -> str:
     """The queue as CSV, threshold on every row."""
     out = io.StringIO()
@@ -167,7 +184,7 @@ def uncertainty_csv(report: UncertaintyReport) -> str:
                 _csv_cell(row["predicted_label"]),
                 _csv_cell(row["model_version"]),
                 f"{row['confidence']:.4f}",
-                f"{report['threshold']:.4f}",
+                exact_threshold_text(report["threshold"]),
                 ""
                 if report["median_confidence"] is None
                 else f"{report['median_confidence']:.4f}",

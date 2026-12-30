@@ -187,6 +187,7 @@ class StoreReviewSampleVerdictsMixin(StoreContract):
     def set_review_sample_status(
         self, batch_id: int, sample_id: int, status: str, actor: str, reason: str
     ) -> None:
+        self._refuse_archived_batch(batch_id)
         who = actor.strip()
         if not who:
             raise StoreError("who does this is required; nothing changed")

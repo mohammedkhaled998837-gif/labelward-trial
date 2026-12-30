@@ -1,0 +1,24 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.py]
+indent_style = space
+indent_size = 4
+max_line_length = 88
+
+[*.{yml,yaml,toml,json,md}]
+indent_style = space
+indent_size = 2
+
+# Import-bug fixtures are byte-exact test inputs (Windows-1256 bytes,
+# CRLF endings); editors must not re-encode or re-end them.
+[fixtures/import-bugs/*.csv]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset

@@ -156,7 +156,17 @@ def checked_max_wait(value: str | None) -> int | None:
             f"maximum wait {value!r} is not a whole number of days "
             "zero or more; nothing was aged or exported"
         )
-    return int(text)
+    # Leading zeros (either digit set) are padding, not size.
+    # What remains is the size; more than 18 significant digits
+    # is no wait in days and is refused by name instead of
+    # crashing int conversion. Arabic-Indic digits stay readable.
+    significant = text.lstrip("0\u0660")
+    if len(significant) > 18:
+        raise StoreError(
+            f"maximum wait has {len(significant)} digits, too large "
+            "for a wait in days; nothing was aged or exported"
+        )
+    return int(significant or "0")
 
 
 def aging_report(

@@ -20,23 +20,37 @@ class CalibrationStore(Protocol):
     def calibration(self, batch_id: int) -> CalibrationReport: ...
 
 
-def _fields(items: list[ItemRow]) -> str:
+def _fields(
+    items: list[ItemRow],
+    session_ref: str = "",
+    session_date: str = "",
+    facilitator: str = "",
+    agreed_label: str = "",
+    note: str = "",
+) -> str:
+    # A correction form carries the recorded text values, so
+    # correcting one field cannot rewrite the others from blank;
+    # the task and outcome choices stay unpreselected, and a new
+    # entry's form is blank throughout.
     options = '<option value="">choose a discussed task</option>'
     for item in items:
         options += f'<option value="{item["id"]}">{esc(item["external_id"])}</option>'
     return (
-        '<label>Session reference <input name="session_ref" required></label> '
+        "<label>Session reference "
+        f'<input name="session_ref" value="{esc(session_ref)}" required></label> '
         "<label>Session date (YYYY-MM-DD) "
-        '<input name="session_date" required></label> '
-        '<label>Facilitator <input name="facilitator" required></label> '
+        f'<input name="session_date" value="{esc(session_date)}" required></label> '
+        "<label>Facilitator "
+        f'<input name="facilitator" value="{esc(facilitator)}" required></label> '
         f'<label>Task <select name="item_id" required>{options}</select></label> '
         '<label>Outcome <select name="outcome" required>'
         '<option value="">choose consensus or discussing</option>'
         '<option value="consensus">consensus</option>'
         '<option value="discussing">discussing</option></select></label> '
         "<label>Agreed label (consensus only) "
-        '<input name="agreed_label"></label> '
-        '<label>Discussion note <input name="note" required></label> '
+        f'<input name="agreed_label" value="{esc(agreed_label)}"></label> '
+        "<label>Discussion note "
+        f'<input name="note" value="{esc(note)}" required></label> '
     )
 
 
@@ -117,7 +131,17 @@ class CalibrationPagesMixin(PagesShellContract):
         for row in report["rows"]:
             base = f"/batch/{batch_id}/calibration/{row['id']}"
             actions, standing = register_row_actions(
-                self.form, base, row["withdrawn"], _fields(items)
+                self.form,
+                base,
+                row["withdrawn"],
+                _fields(
+                    items,
+                    row["session_ref"],
+                    row["session_date"],
+                    row["facilitator"],
+                    row["agreed_label"] or "",
+                    row["note"],
+                ),
             )
             rows += (
                 f"<tr><td>{esc(row['session_ref'])}</td>"

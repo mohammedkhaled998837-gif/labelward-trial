@@ -9,6 +9,8 @@ from .store_batches_types import (
 )
 from .store_common import (
     StoreError,
+    canonical_name,
+    identity_key,
     now_iso,
 )
 from .store_contract import StoreContract
@@ -16,11 +18,14 @@ from .store_contract import StoreContract
 
 class StoreBatchesImportInsertMixin(StoreContract):
     def _labeler_id_in_transaction(self, name: str) -> int:
-        row = self.db.execute(
-            "SELECT id FROM labelers WHERE name = ?", (name,)
-        ).fetchone()
-        if row:
-            return int(row["id"])
+        # Labeler identity is canonical, as add_labeler reads it:
+        # an imported spelling differing only in case, format
+        # characters, or whitespace is the same person, never a
+        # second labeler splitting answers and wages.
+        name = canonical_name(name)
+        for row in self.db.execute("SELECT id, name FROM labelers"):
+            if identity_key(str(row["name"])) == identity_key(name):
+                return int(row["id"])
         cur = self.db.execute(
             "INSERT INTO labelers (name, created_at) VALUES (?, ?)",
             (name, now_iso()),

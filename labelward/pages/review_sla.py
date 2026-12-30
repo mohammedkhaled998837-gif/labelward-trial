@@ -29,7 +29,11 @@ def _target_fields(
 
 
 def _entry_fields(
-    reference: str = "", ready: str = "", reviewer: str = "", note: str = ""
+    reference: str = "",
+    ready: str = "",
+    reviewer: str = "",
+    note: str = "",
+    reviewed: str = "",
 ) -> str:
     return (
         f'<label>Packet reference <input name="reference" '
@@ -41,7 +45,7 @@ def _entry_fields(
         '<option value="pending">pending</option>'
         '<option value="reviewed">reviewed</option></select></label> '
         "<label>Reviewed date (reviewed only) "
-        '<input name="reviewed_date"></label> '
+        f'<input name="reviewed_date" value="{esc(reviewed)}"></label> '
         f'<label>Reviewer <input name="reviewer" value="{esc(reviewer)}" '
         "required></label> "
         f'<label>Note <input name="note" value="{esc(note)}"></label> '
@@ -100,6 +104,7 @@ class ReviewSlaPagesMixin(PagesShellContract):
                 entry["ready_date"],
                 entry["reviewer"],
                 entry["note"] or "",
+                entry["reviewed_date"] or "",
             )
             + _reason_actor("correct"),
             "Correct",

@@ -318,6 +318,7 @@ class TrainingTest(unittest.TestCase):
             75,
             "ليلى",
             batch_id=ctx["e"],
+            recorded_date="2026-06-01",
         )
         self.assertEqual(session["total"], 4)
         self.assertEqual(

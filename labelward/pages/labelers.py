@@ -60,6 +60,12 @@ class LabelersPagesMixin(PagesShellContract):
                     f"(recorded by {esc(labeler['left_by'])})"
                 )
                 standing_form = self.form(
+                    f"/labelers/{labeler['id']}/left-date",
+                    "<label>Left date (YYYY-MM-DD) "
+                    f'<input name="left_date" type="date" required '
+                    f'value="{esc(labeler.get("left_date") or "")}"></label>',
+                    "Correct left date",
+                ) + self.form(
                     f"/labelers/{labeler['id']}/reactivate",
                     "<label>Why active again "
                     '<input name="reason" required></label> '

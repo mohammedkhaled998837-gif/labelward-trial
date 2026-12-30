@@ -18,7 +18,13 @@ class ChecklistStore(Protocol):
     def delivery_checklist(self, batch_id: int) -> ChecklistReport: ...
 
 
-def _fields(item: str = "", owner: str = "", due: str = "") -> str:
+def _fields(
+    item: str = "",
+    owner: str = "",
+    due: str = "",
+    done_date: str = "",
+    done_by: str = "",
+) -> str:
     return (
         f'<label>Item <input name="item" value="{esc(item)}" required></label> '
         f'<label>Owner <input name="owner" value="{esc(owner)}" required></label> '
@@ -28,8 +34,10 @@ def _fields(item: str = "", owner: str = "", due: str = "") -> str:
         '<option value="">choose done or missing</option>'
         '<option value="done">done</option>'
         '<option value="missing">missing</option></select></label> '
-        '<label>Done date (done only) <input name="done_date"></label> '
-        '<label>Done by (done only) <input name="done_by"></label> '
+        "<label>Done date (done only) "
+        f'<input name="done_date" value="{esc(done_date)}"></label> '
+        "<label>Done by (done only) "
+        f'<input name="done_by" value="{esc(done_by)}"></label> '
     )
 
 
@@ -62,7 +70,13 @@ class DeliveryChecklistPagesMixin(PagesShellContract):
                 self.form,
                 base,
                 row["withdrawn"],
-                _fields(row["item"], row["owner"], row["due_date"]),
+                _fields(
+                    row["item"],
+                    row["owner"],
+                    row["due_date"],
+                    row["done_date"] or "",
+                    row["done_by"] or "",
+                ),
             )
             rows += (
                 f"<tr><td>{esc(row['item'])}</td><td>{esc(row['owner'])}</td>"

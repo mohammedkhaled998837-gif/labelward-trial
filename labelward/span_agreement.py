@@ -28,11 +28,28 @@ and the screen cannot drift apart:
 """
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import TypedDict
 
 Span = tuple[str, int, int]
 Comparison = tuple[str, Sequence[Span], str, Sequence[Span]]
+
+
+def span_offsets(extra: Mapping[str, object]) -> tuple[int, int] | None:
+    """A span annotation's (start, end) offsets from its extra fields,
+    or None when either offset is missing or not a plain integer
+    (a boolean is not an offset). Range checks stay with the caller:
+    import keeps out-of-range offsets for its own refusal, while the
+    agreement and review readers keep only 0 <= start <= end."""
+    start, end = extra.get("start"), extra.get("end")
+    if (
+        isinstance(start, int)
+        and not isinstance(start, bool)
+        and isinstance(end, int)
+        and not isinstance(end, bool)
+    ):
+        return (start, end)
+    return None
 
 
 class SpanPairRow(TypedDict):

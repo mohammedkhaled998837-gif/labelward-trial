@@ -117,6 +117,7 @@ class StoreWorkAcceptMixin(StoreContract):
         # eligible, instead of answering with an empty list quietly.
         check_no_control_chars(accepted_by or "", "who accepts this single label")
         check_no_control_chars(reason or "", "acceptance reason", allow_newlines=True)
+        self._refuse_archived_batch(batch_id)
         accepted: list[str] = []
         for item in self.list_items(batch_id):
             state = self.item_state(item["id"])

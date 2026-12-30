@@ -3,6 +3,7 @@
 import re
 from collections.abc import Callable
 
+from .store_common import StoreError, typed_id
 from .web_post_types import PostContext
 
 
@@ -47,11 +48,19 @@ class HandlerPostAdminOpsMixin:
             quiz_id = int(match.group(1))
             labeler_id = int_field("labeler_id", "labeler id")
             need_labeler(labeler_id)
-            answers = {
-                int(name.removeprefix("answer_")): field(name)
-                for name in fields
-                if re.fullmatch(r"answer_\d+", name)
-            }
+            answers: dict[int, str] = {}
+            for name in fields:
+                if not re.fullmatch(r"answer_\d+", name):
+                    continue
+                question_id = typed_id(name.removeprefix("answer_"), "quiz question id")
+                if question_id in answers and answers[question_id] != field(name):
+                    raise StoreError(
+                        f"the answer to question {question_id} arrived "
+                        "more than once under different field spellings, "
+                        "so it is not clear which answer was meant; "
+                        "nothing was saved"
+                    )
+                answers[question_id] = field(name)
             store.record_quiz_attempt(
                 quiz_id,
                 labeler_id,

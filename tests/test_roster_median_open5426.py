@@ -79,7 +79,7 @@ class RosterMedianOpenTest(unittest.TestCase):
             give_assignments(day, "alpha batch", 5, alpha["id"], submitted=2)
             give_assignments(day, "beta batch", 1, beta["id"])
             give_assignments(day, "gamma batch", 2, gamma["id"])
-            left, _ = store.add_labeler("Left5426")
+            left, _ = store.add_labeler("Left5426", joined_date="2026-01-01")
             give_assignments(day, "left batch", 10, left["id"])
             store.mark_labeler_left(left["id"], "moved away", "QA lead", "2027-01-15")
             self._assert_roster(day, "1.50", 16)
