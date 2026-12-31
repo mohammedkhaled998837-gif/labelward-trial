@@ -3,10 +3,11 @@
 Hand expectation: three finished one-task batches, archived.
 Un-excluding the excluded task, withdrawing the submitted label on
 an excluded task, and editing the open rework note on an
-adjudicated task must all refuse naming the archive. The task
-stays excluded (so the archived batch still has no unfinished
-task), the assignment stays submitted, and the rework note keeps
-its original wording.
+adjudicated task (excluded after the send-back, because open
+rework leaves it unfinished for archiving) must all refuse naming
+the archive. The task stays excluded (so the archived batch still
+has no unfinished task), the assignment stays submitted, and the
+rework note keeps its original wording.
 """
 
 import unittest
@@ -57,7 +58,8 @@ class AdminWritesArchivedReader1Test(unittest.TestCase):
         store.exclude_item(sub_item, "client withdrew", "QA lead")
         store.archive_batch(sub_batch, "QA lead", "finished and filed")
 
-        # Open rework note on an adjudicated final, archived.
+        # Open rework note on an adjudicated final; the open send-back
+        # leaves the task unfinished, so exclude it before archiving.
         rew_batch, rew_item = batch("admin-archived-rework")
         store.assign_batch(rew_batch, [sara["id"], omar["id"]], 1)
         store.submit(assignment(rew_item, int(sara["id"])), [{"label": "positive"}])
@@ -65,6 +67,7 @@ class AdminWritesArchivedReader1Test(unittest.TestCase):
         store.submit(rew_assignment, [{"label": "negative"}])
         store.adjudicate(rew_item, [{"label": "positive"}], "lead decision", "QA lead")
         store.request_rework(rew_assignment, "label swapped", "QA lead")
+        store.exclude_item(rew_item, "client withdrew", "QA lead")
         store.archive_batch(rew_batch, "QA lead", "finished and filed")
 
         writes: list[Callable[[], object]] = [

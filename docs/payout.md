@@ -83,7 +83,13 @@ each person is owed on the statement now and what that person was
 already paid on the same statement (zero for everyone else), even
 when the paid entry was cancelled and written again under a new
 entry; a correction downward shows the
-overpaid amount on the statement and creates no payout.
+overpaid amount on the statement and creates no payout there: the
+overpaid amount is deducted as a dated negative line, naming the
+statement it was overpaid on and the correction date, from the
+next payout batch paying that labeler in the same currency, capped
+at what that batch pays them so any rest carries to the payout
+after, and never deducted twice. The paid batch and the closed
+month do not move.
 Cancelling an entry that was already paid counts the same way:
 the refusal names that paid amount as overpaid with the
 statement's correction difference, never paid in full at zero,

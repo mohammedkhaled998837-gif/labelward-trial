@@ -27,6 +27,9 @@ and releases are tagged `vMAJOR.MINOR.PATCH`.
 
 ### Fixed
 
+- Pay corrected downward after it was paid is deducted as a dated line
+  from that person's next payout, and paid back the same way when the
+  correction is undone. The paid batch and its month do not move.
 - A copied month total stays as issued; a later correction shows
   as its own difference and never rewrites a closed month.
 - Work dated tomorrow is refused by name, and pending work cannot

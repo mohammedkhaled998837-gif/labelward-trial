@@ -261,7 +261,10 @@ CREATE TABLE IF NOT EXISTS payout_lines (
     first_returned_on TEXT,
     first_returned_payment_reference TEXT,
     first_returned_paid_on TEXT,
-    first_return_reason TEXT
+    first_return_reason TEXT,
+    deduction_statement_id INTEGER,
+    deduction_labeler_id INTEGER,
+    deduction_date TEXT
 );
 CREATE TABLE IF NOT EXISTS guideline_versions (
     id INTEGER PRIMARY KEY,

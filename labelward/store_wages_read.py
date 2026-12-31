@@ -120,7 +120,7 @@ class StoreWagesReadMixin(StoreContract):
             for r in self.db.execute(
                 "SELECT l.amount FROM payout_lines l JOIN payout_batches b "
                 "ON b.id = l.batch_id WHERE b.statement_id = ? "
-                "AND b.cancelled_at IS NULL",
+                "AND b.cancelled_at IS NULL AND l.deduction_statement_id IS NULL",
                 (statement_id,),
             )
         ]

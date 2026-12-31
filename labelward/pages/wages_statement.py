@@ -217,6 +217,14 @@ class WagesStatementPagesMixin(WagesCorrectionsPagesMixin):
             f"paid {b['paid_total']} of {b['total']} "
             f"{esc(b['currency'])}, remaining {b['remaining']}"
             + (" (cancelled)" if b["cancelled_at"] else "")
+            + "".join(
+                f"; deduction {esc(line['labeler_name'])} "
+                f"{line['amount']} {esc(b['currency'])} overpaid on "
+                f"statement #{line['deduction_statement_id']}, "
+                f"dated {esc(line['deduction_date'])}"
+                for line in b["lines"]
+                if line["status"] == "deducted"
+            )
             + "</li>"
             for b in self.store.list_payout_batches(statement_id)
         )

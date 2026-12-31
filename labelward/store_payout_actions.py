@@ -72,6 +72,13 @@ class StorePayoutActionsMixin(StoreContract):
         payment_reference: str,
     ) -> None:
         line = self._standing_line(batch_id, line_id)
+        if line["status"] == "deducted":
+            raise StoreError(
+                f"{line['labeler_name']}'s {line['amount']} line is an "
+                "overpaid deduction, not a payment; it settles when "
+                "their own line in this batch is marked paid; "
+                "nothing was saved"
+            )
         if line["status"] == "paid":
             batch = self.db.execute(
                 "SELECT currency, decimal_places FROM payout_batches WHERE id = ?",
@@ -111,10 +118,14 @@ class StorePayoutActionsMixin(StoreContract):
                 "restore the statement first if the money is still owed; "
                 "nothing was saved"
             )
-        cancel_reason = self._entry_cancel_reason(
-            int(batch["statement_id"]),
-            None if line["entry_id"] is None else int(line["entry_id"]),
-            str(line["labeler_name"]),
+        cancel_reason = (
+            None
+            if line["deduction_statement_id"] is not None
+            else self._entry_cancel_reason(
+                int(batch["statement_id"]),
+                None if line["entry_id"] is None else int(line["entry_id"]),
+                str(line["labeler_name"]),
+            )
         )
         if cancel_reason is not None:
             amount = format(
@@ -324,6 +335,35 @@ class StorePayoutActionsMixin(StoreContract):
                 f"payout batch ({standing['reference']!r}); nothing "
                 "was saved"
             )
+        for line in self.db.execute(
+            "SELECT * FROM payout_lines WHERE batch_id = ? "
+            "AND deduction_statement_id IS NOT NULL",
+            (batch_id,),
+        ):
+            taken = self.db.execute(
+                "SELECT b.reference FROM payout_lines l "
+                "JOIN payout_batches b ON b.id = l.batch_id "
+                "WHERE b.cancelled_at IS NULL AND l.batch_id != ? "
+                "AND l.deduction_statement_id = ? "
+                "AND l.deduction_labeler_id = ? "
+                "AND (substr(l.amount, 1, 1) = '-') = "
+                "(substr(?, 1, 1) = '-') ORDER BY b.id LIMIT 1",
+                (
+                    batch_id,
+                    line["deduction_statement_id"],
+                    line["deduction_labeler_id"],
+                    line["amount"],
+                ),
+            ).fetchone()
+            if taken is not None:
+                raise StoreError(
+                    f"restoring {row['reference']!r} would deduct "
+                    f"{line['labeler_name']}'s overpaid amount on "
+                    f"statement #{line['deduction_statement_id']} "
+                    f"twice: batch {taken['reference']!r} already "
+                    "carries that deduction; cancel that batch "
+                    "first; nothing was saved"
+                )
         with self.atomic("saving the payout change"):
             self.db.execute(
                 "UPDATE payout_batches SET cancelled_at = NULL, "
@@ -385,6 +425,16 @@ class StorePayoutActionsMixin(StoreContract):
                         _csv_cell(line["first_returned_payment_reference"] or ""),
                         line["first_returned_paid_on"] or "",
                         _csv_cell(line["first_return_reason"] or ""),
+                    ]
+                )
+            if line["status"] == "deducted":
+                writer.writerow(
+                    [
+                        "Overpaid deduction",
+                        _csv_cell(line["labeler_name"]),
+                        line["amount"],
+                        line["deduction_statement_id"],
+                        line["deduction_date"] or "",
                     ]
                 )
             if line["entry_cancel_reason"] is not None:

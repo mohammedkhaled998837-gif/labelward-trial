@@ -5,10 +5,13 @@ Hand-calculated first: Sara 20 h x 50 = 1000.00, Omar 10 h x 40 =
 remaining 400.00, 71.43%. Paying Sara again is refused naming the
 first payment reference and changes nothing. Paying Omar leaves
 paid 1400.00, remaining 0.00, 100.00%. Correcting Sara to 21 h
-afterwards makes the statement 1450.00 while the copied batch stays
-1400.00; the statement screen shows both totals, and a second batch
-is refused naming the standing one, so the extra 50.00 cannot be
-paid twice by accident.
+afterwards makes her owed 21 x 50 = 1050.00 and the statement
+1450.00 while the copied batch stays 1400.00. Sara was already
+paid 1000.00 of her 1050.00, so a supplement batch pays her
+50.00; Omar was already paid his full 400.00, so his supplement
+line is 0.00. The statement screen shows both batch totals, and
+once the 50.00 supplement is paid a third batch is refused, so
+the extra 50.00 cannot be paid twice by accident.
 """
 
 import unittest
@@ -101,16 +104,32 @@ class PaymentAuditTest(unittest.TestCase):
             (batch["total"], batch["paid_total"], batch["remaining"]),
             ("1400.00", "1400.00", "0.00"),
         )
-        with self.assertRaises(StoreError) as caught:
-            store.create_payout_batch(self.statement_id, "PAY-2", "bank", "QA lead")
-        self.assertIn(
-            "already has a standing payout batch ('PAY-1')", str(caught.exception)
+        supplement_id = store.create_payout_batch(
+            self.statement_id, "PAY-2", "bank", "QA lead"
         )
+        supplement = store.get_payout_batch(supplement_id)
+        assert supplement is not None
+        self.assertEqual(
+            {line["labeler_name"]: line["amount"] for line in supplement["lines"]},
+            {"Sara": "50.00", "Omar": "0.00"},
+        )
+        self.assertEqual(supplement["total"], "50.00")
+        supplement_lines = {
+            line["labeler_name"]: line["id"] for line in supplement["lines"]
+        }
+        store.mark_payout_paid(
+            supplement_id, supplement_lines["Sara"], "2026-12-30", "QA lead", "TXN-4"
+        )
+        with self.assertRaises(StoreError) as caught:
+            store.create_payout_batch(self.statement_id, "PAY-3", "bank", "QA lead")
+        self.assertIn("already paid in full", str(caught.exception))
+        self.assertIn("correction difference is 0.00", str(caught.exception))
 
         status, page = day.get(f"/wages/{self.statement_id}")
         self.assertEqual(status, 200)
         self.assertIn("1450.00", page)
         self.assertIn("paid 1400.00 of 1400.00 EGP, remaining 0.00", page)
+        self.assertIn("paid 50.00 of 50.00 EGP, remaining 0.00", page)
         status, raw, _ = day.request("GET", f"/payout/{batch_id}.csv")
         self.assertEqual(status, 200)
         text = raw.decode("utf-8")

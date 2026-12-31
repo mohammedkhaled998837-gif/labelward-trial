@@ -40,7 +40,15 @@ class WageMedianHoursTest(unittest.TestCase):
         cancelled = store.create_wage_statement(
             "2027-01-04", "2027-01-10", "USD", "0", created_by="QA lead"
         )
-        store.add_wage_entry(cancelled, sara["id"], "100", "100", recorded_by="QA lead")
+        store.add_wage_entry(
+            cancelled,
+            sara["id"],
+            "100",
+            "100",
+            recorded_by="QA lead",
+            confirm_duplicate_period=True,
+            duplicate_period_reason="second statement for the same period in USD",
+        )
         store.cancel_wage_statement(
             cancelled, reason="duplicate period", actor="QA lead"
         )

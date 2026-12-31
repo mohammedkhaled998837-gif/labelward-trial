@@ -42,6 +42,16 @@ def _returned_text(line: PayoutLineRow) -> str:
     return text
 
 
+def _deduction_text(line: PayoutLineRow) -> str:
+    if line["status"] != "deducted":
+        return ""
+    return (
+        f"deducted {esc(line['deduction_date'])}: overpaid on "
+        f"pay statement #{line['deduction_statement_id']}, "
+        "settled when this labeler's line here is paid"
+    )
+
+
 class PayoutStore(Protocol):
     def get_payout_batch(self, batch_id: int) -> PayoutBatchRow | None: ...
 
@@ -79,12 +89,16 @@ class PayoutPagesMixin(PagesShellContract):
                     '<label>Recorded by <input name="actor" required></label>',
                     "Mark pending",
                 )
+            elif line["status"] == "deducted":
+                standing = _deduction_text(line)
             else:
                 standing = "pending"
                 if line["pending_reason"]:
                     standing += f": {esc(line['pending_reason'])}"
             standing += _returned_text(line)
-            if line["status"] != "paid":
+            if line["status"] == "deducted":
+                actions = ""
+            elif line["status"] != "paid":
                 actions = self.form(
                     f"/payout/{batch_id}/lines/{line['id']}/paid",
                     "<label>Paid on (YYYY-MM-DD) "
@@ -187,6 +201,8 @@ class PayoutPagesMixin(PagesShellContract):
                     f"paid {esc(line['paid_on'])} by {esc(line['paid_by'])} "
                     f"({esc(line['payment_reference'])})"
                 )
+            elif line["status"] == "deducted":
+                standing = _deduction_text(line)
             else:
                 standing = "pending"
                 if line["pending_reason"]:

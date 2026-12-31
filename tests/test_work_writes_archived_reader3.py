@@ -1,6 +1,8 @@
 """Work writes refuse an archived (read-only) batch.
 
-Hand expectation: five finished one-task batches, archived.
+Hand expectation: four finished one-task batches, archived. The
+send-back batch's task is excluded after the send-back, because
+open rework leaves it unfinished for archiving.
 Undoing an adjudication, sending submitted work back (by hand or
 below the bar), undoing an acceptance, recalling a send-back,
 removing a pending assignment, and accepting all singles must all
@@ -72,9 +74,12 @@ class WorkWritesArchivedReader3Test(unittest.TestCase):
         store.accept_single(acc_item, "QA lead", "single checked")
         store.archive_batch(acc_batch, "QA lead", "finished and filed")
 
-        # Send-back already open on an adjudicated final.
-        rec_batch, _rec_item, rec_omar = disagreed("work-archived-recall")
+        # Send-back already open on an adjudicated final; the open
+        # send-back leaves the task unfinished, so exclude it before
+        # archiving.
+        rec_batch, rec_item, rec_omar = disagreed("work-archived-recall")
         store.request_rework(rec_omar, "label swapped", "QA lead")
+        store.exclude_item(rec_item, "client withdrew", "QA lead")
         store.archive_batch(rec_batch, "QA lead", "finished and filed")
 
         # Pending assignment on an excluded task.

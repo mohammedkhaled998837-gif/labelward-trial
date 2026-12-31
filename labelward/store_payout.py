@@ -43,6 +43,7 @@ no median, undefined and never 0, and no typical-line target is
 invented.
 """
 
+import sqlite3
 from decimal import Decimal, localcontext
 from typing import TypedDict
 
@@ -81,6 +82,16 @@ class PayoutLineRow(TypedDict):
     first_returned_paid_on: str | None
     first_return_reason: str | None
     entry_cancel_reason: str | None
+    deduction_statement_id: int | None
+    deduction_date: str | None
+
+
+class _Deduction(TypedDict):
+    labeler_id: int
+    labeler_name: str
+    amount: Decimal
+    statement_id: int
+    date: str
 
 
 class PayoutBatchRow(TypedDict):
@@ -124,6 +135,144 @@ def _median_line_amount(amounts: list[Decimal], places: int) -> str | None:
 
 
 class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
+    def _overpaid_deductions(
+        self,
+        statement: sqlite3.Row,
+        entries: list[sqlite3.Row],
+        amounts: list[Decimal],
+    ) -> list[_Deduction]:
+        """Dated deduction lines for money overpaid on other statements.
+
+        A downward correction after payment leaves the person
+        overpaid on that statement: paid in its standing batches
+        minus what they are owed there now, minus deduction lines
+        already standing in other batches. A line that settles another
+        statement is not pay for the statement whose batch carries it.
+        The balance is deducted
+        from this next payout, capped at what this batch pays the
+        person, so the rest carries to the payout after. Same
+        currency and decimal places only; another currency stays
+        shown on its own statement, never converted.
+        """
+        statement_id = int(statement["id"])
+        places = int(statement["decimal_places"])
+        gross: dict[int, Decimal] = {}
+        names: dict[int, str] = {}
+        for entry, amount in zip(entries, amounts, strict=True):
+            labeler_id = int(entry["labeler_id"])
+            gross[labeler_id] = gross.get(labeler_id, Decimal(0)) + amount
+            names[labeler_id] = str(entry["labeler_name"])
+        deductions: list[_Deduction] = []
+        others = list(
+            self.db.execute(
+                "SELECT id FROM wage_statements WHERE id != ? "
+                "AND cancelled_at IS NULL AND currency = ? "
+                "AND decimal_places = ? ORDER BY period_start, id",
+                (statement_id, statement["currency"], places),
+            )
+        )
+        for other in others:
+            other_id = int(other["id"])
+            other_entries = list(
+                self.db.execute(
+                    "SELECT id, labeler_id, labeler_name, hours, "
+                    "hourly_rate, cancelled_at FROM wage_entries "
+                    "WHERE statement_id = ? ORDER BY id",
+                    (other_id,),
+                )
+            )
+            id_by_name = {
+                str(row["labeler_name"]): int(row["labeler_id"])
+                for row in other_entries
+                if row["cancelled_at"]
+            }
+            id_by_name.update(
+                {
+                    str(row["labeler_name"]): int(row["labeler_id"])
+                    for row in other_entries
+                    if not row["cancelled_at"]
+                }
+            )
+            owed: dict[int, Decimal] = {}
+            for row in other_entries:
+                if row["cancelled_at"]:
+                    continue
+                labeler_id = int(row["labeler_id"])
+                owed[labeler_id] = owed.get(labeler_id, Decimal(0)) + _pay(
+                    Decimal(str(row["hours"])),
+                    Decimal(str(row["hourly_rate"])),
+                    places,
+                )
+            paid: dict[int, Decimal] = {}
+            for line in self.db.execute(
+                "SELECT l.labeler_name, l.amount, e.labeler_id "
+                "FROM payout_lines l "
+                "JOIN payout_batches b ON b.id = l.batch_id "
+                "LEFT JOIN wage_entries e ON e.id = l.entry_id "
+                "WHERE b.statement_id = ? AND b.cancelled_at IS NULL "
+                "AND l.status = 'paid' AND l.deduction_statement_id IS NULL",
+                (other_id,),
+            ):
+                raw_id = line["labeler_id"]
+                if raw_id is None:
+                    raw_id = id_by_name.get(str(line["labeler_name"]))
+                if raw_id is None:
+                    continue
+                labeler_id = int(raw_id)
+                paid[labeler_id] = paid.get(labeler_id, Decimal(0)) + Decimal(
+                    str(line["amount"])
+                )
+            for labeler_id in sorted(gross):
+                overpaid = exact_difference(
+                    paid.get(labeler_id, Decimal(0)), owed.get(labeler_id, Decimal(0))
+                )
+                already = exact_sum(
+                    -Decimal(str(row["amount"]))
+                    for row in self.db.execute(
+                        "SELECT l.amount FROM payout_lines l "
+                        "JOIN payout_batches b ON b.id = l.batch_id "
+                        "WHERE b.cancelled_at IS NULL "
+                        "AND l.deduction_statement_id = ? "
+                        "AND l.deduction_labeler_id = ?",
+                        (other_id, labeler_id),
+                    )
+                )
+                balance = exact_difference(overpaid, already)
+                if balance > 0 and gross[labeler_id] > 0:
+                    take = min(balance, gross[labeler_id])
+                    gross[labeler_id] = exact_difference(gross[labeler_id], take)
+                    line_amount = -take
+                elif balance < 0 and already > 0:
+                    # Corrected back up after a deduction was taken:
+                    # credit the excess back, never more than was
+                    # deducted, as a payable dated line.
+                    line_amount = min(-balance, already)
+                else:
+                    continue
+                dated = self.db.execute(
+                    "SELECT MAX(at) AS at FROM ("
+                    "SELECT h.created_at AS at FROM wage_entry_history h "
+                    "JOIN wage_entries e ON e.id = h.entry_id "
+                    "WHERE e.statement_id = ? AND e.labeler_id = ? "
+                    "UNION ALL SELECT cancelled_at FROM wage_entries "
+                    "WHERE statement_id = ? AND labeler_id = ? "
+                    "AND cancelled_at IS NOT NULL)",
+                    (other_id, labeler_id, other_id, labeler_id),
+                ).fetchone()
+                when = (
+                    str(dated["at"])[:10] if dated and dated["at"] else now_iso()[:10]
+                )
+                deductions.append(
+                    {
+                        "labeler_id": labeler_id,
+                        "labeler_name": names[labeler_id],
+                        "amount": line_amount,
+                        "statement_id": other_id,
+                        "date": when,
+                    }
+                )
+        return deductions
+
     @atomic_press("creating the payout batch")
     def create_payout_batch(
         self, statement_id: int, reference: str, method: str, created_by: str
@@ -207,21 +356,38 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
             # credited with what its labeler was already paid. A
             # downward correction is overpaid money shown on the
             # statement, never a new payout.
-            pending = any(
-                Decimal(str(line["amount"])) > 0
-                for line in self.db.execute(
-                    "SELECT l.amount FROM payout_lines l "
+            standing_lines = list(
+                self.db.execute(
+                    "SELECT l.amount, l.status FROM payout_lines l "
                     "JOIN payout_batches b ON b.id = l.batch_id "
-                    "WHERE b.statement_id = ? AND b.cancelled_at IS NULL "
-                    "AND l.status = 'pending'",
+                    "WHERE b.statement_id = ? AND b.cancelled_at IS NULL",
                     (statement_id,),
                 )
             )
+            pending = any(
+                Decimal(str(line["amount"])) > 0
+                for line in standing_lines
+                if line["status"] == "pending"
+            )
             if pending:
+                total = exact_sum(
+                    Decimal(str(line["amount"])) for line in standing_lines
+                )
+                paid = exact_sum(
+                    Decimal(str(line["amount"]))
+                    for line in standing_lines
+                    if line["status"] == "paid"
+                )
+                remaining = exact_difference(total, paid)
                 raise StoreError(
                     f"statement {statement_id} already has a standing "
-                    f"payout batch ({standing[-1]['reference']!r}) with "
-                    "unpaid lines; pay or cancel it before creating "
+                    f"payout batch ({standing[-1]['reference']!r}) "
+                    f"totalling {format(exact_quantize(total, places), 'f')} "
+                    f"{statement['currency']} "
+                    f"(paid {format(exact_quantize(paid, places), 'f')}, "
+                    f"remaining "
+                    f"{format(exact_quantize(remaining, places), 'f')}) "
+                    "with unpaid lines; pay or cancel it before creating "
                     "another, so nobody is paid twice; nothing was saved"
                 )
             # The person is the labeler id, not the name snapshot:
@@ -252,7 +418,7 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
                 "JOIN payout_batches b ON b.id = l.batch_id "
                 "LEFT JOIN wage_entries e ON e.id = l.entry_id "
                 "WHERE b.statement_id = ? AND b.cancelled_at IS NULL "
-                "AND l.status = 'paid'",
+                "AND l.status = 'paid' AND l.deduction_statement_id IS NULL",
                 (statement_id,),
             ):
                 labeler_id = line["labeler_id"]
@@ -298,7 +464,8 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
                         "SELECT l.amount FROM payout_lines l "
                         "JOIN payout_batches b ON b.id = l.batch_id "
                         "WHERE b.statement_id = ? "
-                        "AND b.cancelled_at IS NULL",
+                        "AND b.cancelled_at IS NULL "
+                        "AND l.deduction_statement_id IS NULL",
                         (statement_id,),
                     )
                 )
@@ -316,8 +483,10 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
                         f"{statement['currency']} was overpaid "
                         f"(correction difference "
                         f"{format(difference, 'f')}) and is "
-                        "shown on the statement; no payout was created; "
-                        "nothing was saved"
+                        "shown on the statement; no payout was created "
+                        "here, and the overpaid amount is deducted as a "
+                        "dated line from the next payout batch paying "
+                        "that labeler; nothing was saved"
                     )
                 raise StoreError(
                     f"statement {statement_id} is already paid in "
@@ -327,6 +496,7 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
             amounts = [
                 diff if diff > 0 else Decimal(0).quantize(diff) for diff in differences
             ]
+        deductions = self._overpaid_deductions(statement, entries, amounts)
         with self.atomic("saving the payout change"):
             cursor = self.db.execute(
                 "INSERT INTO payout_batches (statement_id, reference, "
@@ -353,6 +523,22 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
                         int(entry["id"]),
                         str(entry["labeler_name"]),
                         format(amount, "f"),
+                    ),
+                )
+            for deduction in deductions:
+                self.db.execute(
+                    "INSERT INTO payout_lines (batch_id, entry_id, "
+                    "labeler_name, amount, status, "
+                    "deduction_statement_id, deduction_labeler_id, "
+                    "deduction_date) VALUES (?, NULL, ?, ?, ?, ?, ?, ?)",
+                    (
+                        batch_id,
+                        str(deduction["labeler_name"]),
+                        format(deduction["amount"], "f"),
+                        "deducted" if deduction["amount"] < 0 else "pending",
+                        int(deduction["statement_id"]),
+                        int(deduction["labeler_id"]),
+                        str(deduction["date"]),
                     ),
                 )
         return batch_id
@@ -397,13 +583,26 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
         lines: list[PayoutLineRow] = []
         amounts: list[Decimal] = []
         paid_amounts: list[Decimal] = []
-        for line in self.db.execute(
-            "SELECT * FROM payout_lines WHERE batch_id = ? ORDER BY labeler_name, id",
-            (batch_id,),
-        ):
+        raw_lines = list(
+            self.db.execute(
+                "SELECT * FROM payout_lines WHERE batch_id = ? "
+                "ORDER BY labeler_name, id",
+                (batch_id,),
+            )
+        )
+        paid_names = {
+            str(line["labeler_name"]) for line in raw_lines if line["status"] == "paid"
+        }
+        for line in raw_lines:
             amount = Decimal(str(line["amount"]))
             amounts.append(amount)
             if line["status"] == "paid":
+                paid_amounts.append(amount)
+            elif (
+                line["status"] == "deducted" and str(line["labeler_name"]) in paid_names
+            ):
+                # Net paid: the deduction is settled only once the
+                # person's own line in this batch is paid.
                 paid_amounts.append(amount)
             lines.append(
                 {
@@ -425,11 +624,21 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
                     ],
                     "first_returned_paid_on": line["first_returned_paid_on"],
                     "first_return_reason": line["first_return_reason"],
-                    "entry_cancel_reason": self._entry_cancel_reason(
-                        int(row["statement_id"]),
-                        None if line["entry_id"] is None else int(line["entry_id"]),
-                        str(line["labeler_name"]),
+                    "entry_cancel_reason": (
+                        None
+                        if line["deduction_statement_id"] is not None
+                        else self._entry_cancel_reason(
+                            int(row["statement_id"]),
+                            None if line["entry_id"] is None else int(line["entry_id"]),
+                            str(line["labeler_name"]),
+                        )
                     ),
+                    "deduction_statement_id": (
+                        None
+                        if line["deduction_statement_id"] is None
+                        else int(line["deduction_statement_id"])
+                    ),
+                    "deduction_date": line["deduction_date"],
                 }
             )
         total = exact_sum(amounts)
@@ -468,7 +677,14 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
                 exact_quantize(exact_difference(total, paid), places), "f"
             ),
             "paid_percent": percent,
-            "median_line_amount": _median_line_amount(amounts, places),
+            "median_line_amount": _median_line_amount(
+                [
+                    Decimal(str(line["amount"]))
+                    for line in raw_lines
+                    if line["status"] != "deducted"
+                ],
+                places,
+            ),
             "statement_cancel_reason": (
                 str(statement["cancel_reason"])
                 if statement is not None and statement["cancelled_at"]
@@ -476,7 +692,18 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
             ),
             "statement_total_now": format(exact_quantize(statement_now, places), "f"),
             "statement_difference": format(
-                exact_quantize(exact_difference(statement_now, total), places), "f"
+                exact_quantize(
+                    exact_difference(
+                        statement_now,
+                        exact_sum(
+                            Decimal(str(line["amount"]))
+                            for line in raw_lines
+                            if line["deduction_statement_id"] is None
+                        ),
+                    ),
+                    places,
+                ),
+                "f",
             ),
         }
 

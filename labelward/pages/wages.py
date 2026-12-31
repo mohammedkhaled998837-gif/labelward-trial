@@ -169,6 +169,14 @@ exchange rate is invented.</p>
         )
         if batch["statement_cancel_reason"]:
             standing += f"; statement cancelled: {batch['statement_cancel_reason']}"
+        for line in batch["lines"]:
+            if line["status"] == "deducted":
+                standing += (
+                    f"; deduction {line['labeler_name']} {line['amount']} "
+                    f"{batch['currency']} overpaid on statement "
+                    f"#{line['deduction_statement_id']}, "
+                    f"dated {line['deduction_date']}"
+                )
         return standing
 
     def payout_batches_print_page(self, statement_id: int) -> bytes | None:

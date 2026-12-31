@@ -503,7 +503,11 @@ class StorePeriodsSnapshotMixin(StoreContract):
 
         def event_text(old: object, new: object) -> str:
             event = new or old
-            assert isinstance(event, dict)
+            if not isinstance(event, dict):
+                raise ValueError(
+                    "changed rework event is missing; refusing to name "
+                    "its cause without it"
+                )
             return (
                 f"send-back task {event['external_id']} "
                 f"({event['labeler_name']}, sent {event['sent_date']}"
@@ -594,7 +598,11 @@ class StorePeriodsSnapshotMixin(StoreContract):
                 tasks: dict[tuple[int, str], tuple[bool, bool]] = {}
                 for old, new in changed_events:
                     event = new or old
-                    assert event is not None
+                    if event is None:
+                        raise ValueError(
+                            "changed rework event is missing; refusing to "
+                            "count its final-label effect without it"
+                        )
                     task = (event["batch_id"], event["external_id"])
                     was_open, is_open = tasks.get(task, (False, False))
                     tasks[task] = (
