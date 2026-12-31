@@ -1,14 +1,10 @@
 """Typed-value checks for work-management actions."""
 
 import unicodedata
-from typing import TYPE_CHECKING
 
 from .store_common import (
     StoreError,
 )
-
-if TYPE_CHECKING:
-    pass
 
 
 def _check_typed_control_chars(

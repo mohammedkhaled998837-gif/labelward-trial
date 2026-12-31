@@ -83,7 +83,7 @@ import; No project counts as Unassigned. Rows plus Unassigned sum
 to Total exactly. Detection delivered is a count, never pooled
 into agreement. Printing this split records and clears nothing.</p>
 <table><tr><th>Project</th><th>Imported</th><th>Delivered</th>
-<th>Excluded</th><th>Unlabeled</th><th>Detection delivered</th>
+<th>Ready</th><th>Excluded</th><th>Unlabeled</th><th>Detection delivered</th>
 <th>Classification finals</th><th>Final labels</th>
 <th>Agreed original</th></tr>
 {rows}</table>
@@ -102,7 +102,7 @@ into agreement. Printing this split records and clears nothing.</p>
                 "start",
                 "end",
                 "project",
-                *SPLIT_NUMERIC_KEYS[:9],
+                *SPLIT_NUMERIC_KEYS[:10],
                 "final_labels",
                 "agreed_original",
                 "compared_original",
@@ -114,7 +114,7 @@ into agreement. Printing this split records and clears nothing.</p>
                     start,
                     end,
                     _csv_cell(r["project"]),
-                    *(r[key] for key in SPLIT_NUMERIC_KEYS[:9]),
+                    *(r[key] for key in SPLIT_NUMERIC_KEYS[:10]),
                     _csv_cell(
                         ", ".join(
                             f"{k} {v}" for k, v in sorted(r["per_label_final"].items())

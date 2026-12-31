@@ -16,9 +16,6 @@ from .store_common import (
 )
 from .store_common import actual_date as _recorded_date_value
 from .store_contract import StoreContract
-
-if TYPE_CHECKING:
-    pass
 from .store_work_submit_types import AssignmentRow as AssignmentRow
 from .store_work_submit_types import HistoryRow as HistoryRow
 from .store_work_submit_types import OpenReworkRow as OpenReworkRow

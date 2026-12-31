@@ -265,7 +265,13 @@ class WagesStatementPagesMixin(WagesCorrectionsPagesMixin):
                 '<label>Hours <input name="hours" required></label> '
                 "<label>Hourly rate (your rate; 0 only if you mean it) "
                 '<input name="hourly_rate" required></label> '
-                '<label>Recorded by <input name="recorded_by" required></label>',
+                '<label>Recorded by <input name="recorded_by" required></label> '
+                '<label><input type="checkbox" '
+                'name="confirm_duplicate_period" value="1"> This labeler '
+                "already has hours in another statement for this period "
+                "and this second statement is right</label> "
+                "<label>Why a second statement "
+                '<input name="duplicate_period_reason"></label>',
                 "Add entry",
             )
         }

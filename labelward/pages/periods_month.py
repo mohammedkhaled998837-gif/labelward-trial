@@ -92,14 +92,15 @@ class PeriodsMonthPagesMixin(PagesShellContract):
                     f'<tr><td><a href="/batch/{b["batch_id"]}">'
                     f"{esc(b['name'])}</a></td><td>{esc(b['task_type'])}</td>"
                     f"<td>{b['imported']}</td><td>{b['delivered']}</td>"
-                    f"<td>{b['excluded']}</td><td>{b['unlabeled']}</td>"
+                    f"<td>{b['ready']}</td><td>{b['excluded']}</td>"
+                    f"<td>{b['unlabeled']}</td>"
                     f"<td>{b['final_total']}</td><td>{b['delivery_versions']}</td>"
                     f"<td>{b['rework_sent_back']} sent, "
                     f"{b['rework_reworked']} reworked, "
                     f"{b['rework_still_open']} open</td></tr>"
                     for b in month["batches"]
                 )
-                or '<tr><td colspan="9">No batches created in this period.</td></tr>'
+                or '<tr><td colspan="10">No batches created in this period.</td></tr>'
             )
             people_rows = ""
             for person in month["per_labeler"]:
@@ -141,8 +142,8 @@ class PeriodsMonthPagesMixin(PagesShellContract):
                 )
             body += f"""
             <h2>{esc(start)} to {esc(end)}</h2>
-            <p>Imported {totals["imported"]} = delivered {
-                totals["delivered"]
+            <p>Imported {totals["imported"]} = delivered {totals["delivered"]} + ready {
+                totals["ready"]
             } + excluded {totals["excluded"]} + unlabeled {totals["unlabeled"]}. Finals
             {totals["final_total"]} (agreed
             {totals["final_counts"].get("agreed", 0)}, adjudicated
@@ -179,7 +180,7 @@ class PeriodsMonthPagesMixin(PagesShellContract):
             <a href="/month/batches.csv?start={esc(start)}&amp;end={esc(end)}">
             Month batches (CSV)</a></p>
             <table><tr><th>Batch</th><th>Type</th><th>Imported</th>
-            <th>Delivered</th><th>Excluded</th><th>Unlabeled</th>
+            <th>Delivered</th><th>Ready</th><th>Excluded</th><th>Unlabeled</th>
             <th>Finals</th><th>Delivery versions</th><th>Send-backs</th></tr>
             {batch_rows}</table>
             <h2>Corrections to delivered finals</h2>
@@ -265,14 +266,15 @@ class PeriodsMonthPagesMixin(PagesShellContract):
             "".join(
                 f"<tr><td>{esc(b['name'])}</td><td>{esc(b['task_type'])}</td>"
                 f"<td>{b['imported']}</td><td>{b['delivered']}</td>"
-                f"<td>{b['excluded']}</td><td>{b['unlabeled']}</td>"
+                f"<td>{b['ready']}</td><td>{b['excluded']}</td>"
+                f"<td>{b['unlabeled']}</td>"
                 f"<td>{b['final_total']}</td><td>{b['delivery_versions']}</td>"
                 f"<td>{b['rework_sent_back']} sent, "
                 f"{b['rework_reworked']} reworked, "
                 f"{b['rework_still_open']} open</td></tr>"
                 for b in month["batches"]
             )
-            or '<tr><td colspan="9">No batches created in this period.</td></tr>'
+            or '<tr><td colspan="10">No batches created in this period.</td></tr>'
         )
         people_rows = ""
         for person in month["per_labeler"]:
@@ -326,7 +328,8 @@ does not print.</p>
 <h1>Printable month — {esc(start)} to {esc(end)}</h1>
 <p>A batch belongs to the period by its creation date; totals are
 the plain sum of the batch rows. Imported {totals["imported"]} =
-delivered {totals["delivered"]} + excluded {totals["excluded"]} +
+delivered {totals["delivered"]} + ready {totals["ready"]} +
+excluded {totals["excluded"]} +
 unlabeled {totals["unlabeled"]}. Finals {totals["final_total"]}
 (agreed {totals["final_counts"].get("agreed", 0)}, adjudicated
 {totals["final_counts"].get("adjudicated", 0)}, single-labeled
@@ -347,7 +350,7 @@ Send-backs:
 {totals["rework_sent_back"]} sent, {totals["rework_reworked"]}
 reworked, {totals["rework_still_open"]} still open.</p>
 <table><tr><th>Batch</th><th>Type</th><th>Imported</th>
-<th>Delivered</th><th>Excluded</th><th>Unlabeled</th>
+<th>Delivered</th><th>Ready</th><th>Excluded</th><th>Unlabeled</th>
 <th>Finals</th><th>Delivery versions</th><th>Send-backs</th></tr>
 {batch_rows}</table>
 {pooled_html}
@@ -386,6 +389,7 @@ reworked, {totals["rework_still_open"]} still open.</p>
                 "standing",
                 "imported",
                 "delivered",
+                "ready",
                 "excluded",
                 "unlabeled",
                 "finals",
@@ -414,6 +418,7 @@ reworked, {totals["rework_still_open"]} still open.</p>
                 "",
                 totals["imported"],
                 totals["delivered"],
+                totals["ready"],
                 totals["excluded"],
                 totals["unlabeled"],
                 totals["final_total"],
@@ -443,6 +448,7 @@ reworked, {totals["rework_still_open"]} still open.</p>
                     "",
                     b["imported"],
                     b["delivered"],
+                    b["ready"],
                     b["excluded"],
                     b["unlabeled"],
                     b["final_total"],
@@ -473,6 +479,7 @@ reworked, {totals["rework_still_open"]} still open.</p>
                     _csv_cell(person["name"]),
                     "",
                     _csv_cell(standing),
+                    "",
                     "",
                     "",
                     "",

@@ -78,9 +78,10 @@ class StorePeriodsMonthMixin(StorePeriodsMonthTrainingMixin, StoreContract):
         return [
             rework_event_row(row)
             for row in self.db.execute(
-                "SELECT r.*, a.batch_id, a.labeler_id, "
+                "SELECT r.*, a.batch_id, a.labeler_id, i.external_id, "
                 "l.name AS labeler_name FROM rework_requests r "
                 "JOIN assignments a ON a.id = r.assignment_id "
+                "JOIN items i ON i.id = a.item_id "
                 "JOIN labelers l ON l.id = a.labeler_id ORDER BY r.id"
             )
         ]
@@ -167,6 +168,7 @@ class StorePeriodsMonthMixin(StorePeriodsMonthTrainingMixin, StoreContract):
         people: dict[int, PersonAcc] = {}
         totals_imported = 0
         totals_delivered = 0
+        totals_ready = 0
         totals_excluded = 0
         totals_unlabeled = 0
         totals_final_total = 0
@@ -178,18 +180,56 @@ class StorePeriodsMonthMixin(StorePeriodsMonthTrainingMixin, StoreContract):
             if not (start_checked <= created <= end_checked):
                 continue
             quality = self.quality(batch["id"])
-            delivered = excluded = unlabeled = 0
+            deliveries = self.list_deliveries(batch["id"])
+            # Delivered means inside the current delivery version,
+            # read from its frozen signature; a final nobody has
+            # delivered yet is ready, its own line in the sum.
+            current_version = next(
+                (v for v in quality["delivery_versions"] if v["status"] == "current"),
+                None,
+            )
+            signature = (
+                current_version["snapshot"].get("signature")
+                if current_version
+                else None
+            )
+            delivered_ids: set[str] | None = None
+            if isinstance(signature, list):
+                delivered_ids = {
+                    str(entry["external_id"])
+                    for entry in signature
+                    if isinstance(entry, dict)
+                    and entry.get("provenance") is not None
+                    and not entry.get("excluded")
+                }
+            delivered = ready = excluded = unlabeled = 0
             for state in quality["states"]:
-                open_rework = [
-                    a for a in state["open_assignments"] if a["status"] == "rework"
-                ]
                 if state["exclusion"]:
                     excluded += 1
-                elif state["final"] is not None and not open_rework:
+                elif (
+                    delivered_ids is not None
+                    and state["item"]["external_id"] in delivered_ids
+                ):
                     delivered += 1
+                elif state["final"] is not None:
+                    ready += 1
                 else:
                     unlabeled += 1
-            deliveries = self.list_deliveries(batch["id"])
+            if delivered_ids is None and current_version is not None:
+                # A version recorded before signatures existed: its
+                # files carry the delivered count, so ready is the
+                # finals beyond that count and the sum still holds.
+                recorded = max(
+                    (
+                        d["delivered_count"]
+                        for d in deliveries
+                        if d["version_id"] == current_version["id"]
+                    ),
+                    default=0,
+                )
+                delivered = min(recorded, quality["items_total"] - excluded)
+                ready = max(ready - delivered, 0)
+                unlabeled = quality["items_total"] - excluded - delivered - ready
             # The month count is delivery versions, not files: one
             # version can hold several files (CSV + quality report),
             # and issued period snapshots already name it versions.
@@ -231,6 +271,7 @@ class StorePeriodsMonthMixin(StorePeriodsMonthTrainingMixin, StoreContract):
                 "created_at": batch["created_at"],
                 "imported": quality["items_total"],
                 "delivered": delivered,
+                "ready": ready,
                 "excluded": excluded,
                 "unlabeled": unlabeled,
                 "final_total": quality["final_total"],
@@ -271,6 +312,7 @@ class StorePeriodsMonthMixin(StorePeriodsMonthTrainingMixin, StoreContract):
             batches.append(row)
             totals_imported += row["imported"]
             totals_delivered += row["delivered"]
+            totals_ready += row["ready"]
             totals_excluded += row["excluded"]
             totals_unlabeled += row["unlabeled"]
             totals_final_total += row["final_total"]
@@ -331,6 +373,7 @@ class StorePeriodsMonthMixin(StorePeriodsMonthTrainingMixin, StoreContract):
         totals: MonthTotalsRow = {
             "imported": totals_imported,
             "delivered": totals_delivered,
+            "ready": totals_ready,
             "excluded": totals_excluded,
             "unlabeled": totals_unlabeled,
             "final_total": totals_final_total,

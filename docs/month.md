@@ -8,8 +8,10 @@ batch belongs to the period by its creation date (the lead's rule,
 printed on the report). The month view and its downloadable
 report (Markdown and JSON) list every batch in the period
 and then totals that are the plain sum of those rows:
-imported = delivered + excluded
-+ unlabeled, finals by provenance and label, delivery versions recorded, and
+imported = delivered + ready + excluded
++ unlabeled (delivered counts only tasks inside the current
+ delivery version; ready is final but not yet delivered, and a
+ task sent back for rework has no final until it returns), finals by provenance and label, delivery versions recorded, and
 send-backs sent/reworked/still open for those batches. Beside the
 finals total, the median finals per batch is the middle batch final
 count in the period (the mean of the two middle counts for an even

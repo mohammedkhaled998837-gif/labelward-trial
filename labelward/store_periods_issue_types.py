@@ -66,7 +66,40 @@ class PooledRow(TypedDict, total=False):
     exact_box_set_matched: int
 
 
-class CorrectionRow(TypedDict):
+class SnapshotBatchRow(TypedDict):
+    """One batch row a period snapshot carries so a later delta
+    line can name the new batch that moved it."""
+
+    batch_id: int
+    name: str
+    recorded_date: str
+    task_type: str
+    project_name: str | None
+    imported: int
+    delivered: int
+    ready: int
+    excluded: int
+    unlabeled: int
+    final_total: int
+    delivery_versions: int
+    final_counts: dict[str, int]
+    per_label_final: dict[str, int]
+
+
+class SnapshotReworkEventRow(TypedDict):
+    """One send-back event a period snapshot carries for delta
+    causes."""
+
+    id: int
+    batch_id: int
+    external_id: str
+    labeler_name: str
+    sent_date: str
+    resolved_date: str | None
+    outcome: str
+
+
+class _CorrectionRowBase(TypedDict):
     """One delivered-final correction as a period snapshot lists
     it (the final_corrections fields the delta lines name, plus
     the batch name the month aggregate adds)."""
@@ -79,6 +112,11 @@ class CorrectionRow(TypedDict):
     reason: str
     corrected_by: str
     status: str
+
+
+class CorrectionRow(_CorrectionRowBase, total=False):
+    previous_provenance: str | None
+    diff: dict[str, object]
 
 
 class PeriodLabelerRow(TypedDict):
@@ -94,6 +132,7 @@ class PeriodLabelerRow(TypedDict):
 class _SnapshotTotalsBase(TypedDict):
     imported: int
     delivered: int
+    ready: int
     excluded: int
     unlabeled: int
     final_total: int
@@ -118,6 +157,9 @@ class SnapshotTotals(_SnapshotTotalsBase, total=False):
     pooled_note: str | None
     corrections: list[CorrectionRow]
     project_split: list[SplitRow] | None
+    batch_rows: list[SnapshotBatchRow]
+    correction_keys: list[list[str | None]]
+    rework_events: list[SnapshotReworkEventRow]
 
 
 class DeltaLineRow(TypedDict):

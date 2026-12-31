@@ -3,8 +3,8 @@
 Hand-calculated first: batch created 2027-04-10, 3 tasks
 double-labeled by Sara and Omar: t-1/t-2 both positive (agreed
 final positive), t-3 Sara positive / Omar negative (adjudicated
-negative). April 2027 frozen totals: imported 3 = delivered 3 +
-excluded 0 + unlabeled 0, final labels positive 2, negative 1.
+negative). April 2027 frozen totals: imported 3 = delivered 0 (no
+delivery) + ready 3 + excluded 0 + unlabeled 0, final labels positive 2, negative 1.
 Issue month 2027-04 as issuer "=Lead <x>" on 2027-05-01: v1.
 The sheet and CSV read the same store.get_issued_period frozen
 totals as the MD/JSON downloads, so the paper numbers cannot
@@ -76,7 +76,8 @@ class IssuedReportPrintTest(unittest.TestCase):
         self.report = issued
         self.assertEqual(issued["version_no"], 1)
         self.assertEqual(issued["totals"]["imported"], 3)
-        self.assertEqual(issued["totals"]["delivered"], 3)
+        self.assertEqual(issued["totals"]["delivered"], 0)
+        self.assertEqual(issued["totals"]["ready"], 3)
         self.assertEqual(issued["totals"]["excluded"], 0)
         self.assertEqual(issued["totals"]["unlabeled"], 0)
 

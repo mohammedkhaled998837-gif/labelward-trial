@@ -113,7 +113,9 @@ does not print.</p>
 a later correction shows as then / now / delta, never a silent
 rewrite. A batch belongs by its creation date.</p>
 <p>State: {state}.</p>
-<p>Now: imported {now["imported"]} = delivered {now["delivered"]} +
+<p>Now: imported {now["imported"]} = delivered {now["delivered"]} + ready {
+                now.get("ready", 0)
+            } +
 excluded {now["excluded"]} + unlabeled {now["unlabeled"]}.
 Final labels: {final_labels}. Median finals per label: {
                 median_period_finals_text(now["per_label_final"])
@@ -155,6 +157,7 @@ count is invented).</p>
                 "md_sha256",
                 "imported",
                 "delivered",
+                "ready",
                 "excluded",
                 "unlabeled",
                 "final_labels",
@@ -177,6 +180,7 @@ count is invented).</p>
                 issued["md_sha256"] if issued else "",
                 now["imported"],
                 now["delivered"],
+                now.get("ready", 0),
                 now["excluded"],
                 now["unlabeled"],
                 _csv_cell(
@@ -205,6 +209,7 @@ count is invented).</p>
                     d["now"],
                     f"{d['delta']:+d}",
                     "",
+                    "",
                     _csv_cell(d["cause"]),
                     "",
                     "",
@@ -223,6 +228,7 @@ count is invented).</p>
                     _csv_cell(r["issuer"]),
                     r["issued_date"],
                     r["md_sha256"],
+                    "",
                     "",
                     "",
                     "",
@@ -312,7 +318,8 @@ numbers as its Markdown and JSON files; a later correction never
 rewrites it.</p>
 {withdrawn}{note}{reason}
 <p>Frozen totals: imported {totals["imported"]} =
-delivered {totals["delivered"]} + excluded {totals["excluded"]}
+delivered {totals["delivered"]} + ready {totals.get("ready", 0)} +
+excluded {totals["excluded"]}
 + unlabeled {totals["unlabeled"]}. Final labels:
 {final_labels}.</p>
 <p>Markdown SHA-256 <code>{esc(report["md_sha256"])}</code><br>
@@ -348,6 +355,7 @@ JSON SHA-256 <code>{esc(report["json_sha256"])}</code></p>
                 "name",
                 "imported",
                 "delivered",
+                "ready",
                 "excluded",
                 "unlabeled",
                 "final_labels",
@@ -373,6 +381,7 @@ JSON SHA-256 <code>{esc(report["json_sha256"])}</code></p>
                 "",
                 totals["imported"],
                 totals["delivered"],
+                totals.get("ready", 0),
                 totals["excluded"],
                 totals["unlabeled"],
                 _csv_cell(
@@ -397,6 +406,7 @@ JSON SHA-256 <code>{esc(report["json_sha256"])}</code></p>
                     "",
                     "",
                     "",
+                    "",
                     p["matched_final"],
                     p["compared_final"],
                     "",
@@ -409,6 +419,7 @@ JSON SHA-256 <code>{esc(report["json_sha256"])}</code></p>
                 + [
                     "child",
                     _csv_cell(f"{c['level']} {c['period']} v{c['version_no']}"),
+                    "",
                     "",
                     "",
                     "",

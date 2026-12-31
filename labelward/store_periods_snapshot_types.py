@@ -25,6 +25,8 @@ from .store_periods_issue_types import (
     PairwisePooledRow,
     PeriodLabelerRow,
     PooledRow,
+    SnapshotBatchRow,
+    SnapshotReworkEventRow,
     SnapshotTotals,
 )
 from .store_periods_split import MonthTotalsRow, SplitRow
@@ -199,24 +201,75 @@ def _corrections(value: object) -> list[CorrectionRow]:
     rows: list[CorrectionRow] = []
     for entry in _list(value, "totals corrections"):
         correction = _dict(entry, "totals corrections")
+        row: CorrectionRow = {
+            "batch_name": _str(correction.get("batch_name"), "totals corrections"),
+            "external_id": _str(correction.get("external_id"), "totals corrections"),
+            "previous_label": _opt_str(
+                correction.get("previous_label"), "totals corrections"
+            ),
+            "new_label": _opt_str(correction.get("new_label"), "totals corrections"),
+            "new_fact": _str(correction.get("new_fact"), "totals corrections"),
+            "reason": _str(correction.get("reason"), "totals corrections"),
+            "corrected_by": _str(correction.get("corrected_by"), "totals corrections"),
+            "status": _str(correction.get("status"), "totals corrections"),
+        }
+        if "previous_provenance" in correction:
+            row["previous_provenance"] = _opt_str(
+                correction["previous_provenance"], "totals corrections"
+            )
+        stored_diff = correction.get("diff")
+        if isinstance(stored_diff, dict):
+            row["diff"] = {str(k): v for k, v in stored_diff.items()}
+        rows.append(row)
+    return rows
+
+
+def _batch_rows(value: object) -> list[SnapshotBatchRow]:
+    rows: list[SnapshotBatchRow] = []
+    for entry in _list(value, "totals batch rows"):
+        row = _dict(entry, "totals batch rows")
         rows.append(
             {
-                "batch_name": _str(correction.get("batch_name"), "totals corrections"),
-                "external_id": _str(
-                    correction.get("external_id"), "totals corrections"
+                "batch_id": _int(row.get("batch_id", 0), "totals batch rows"),
+                "name": _str(row.get("name"), "totals batch rows"),
+                "recorded_date": _str(row.get("recorded_date"), "totals batch rows"),
+                "task_type": _str(row.get("task_type"), "totals batch rows"),
+                "project_name": _opt_str(row.get("project_name"), "totals batch rows"),
+                "imported": _int(row.get("imported", 0), "totals batch rows"),
+                "delivered": _int(row.get("delivered", 0), "totals batch rows"),
+                "ready": _int(row.get("ready", 0), "totals batch rows"),
+                "excluded": _int(row.get("excluded", 0), "totals batch rows"),
+                "unlabeled": _int(row.get("unlabeled", 0), "totals batch rows"),
+                "final_total": _int(row.get("final_total", 0), "totals batch rows"),
+                "delivery_versions": _int(
+                    row.get("delivery_versions", 0), "totals batch rows"
                 ),
-                "previous_label": _opt_str(
-                    correction.get("previous_label"), "totals corrections"
+                "final_counts": _counts(
+                    row.get("final_counts", {}), "totals batch rows"
                 ),
-                "new_label": _opt_str(
-                    correction.get("new_label"), "totals corrections"
+                "per_label_final": _counts(
+                    row.get("per_label_final", {}), "totals batch rows"
                 ),
-                "new_fact": _str(correction.get("new_fact"), "totals corrections"),
-                "reason": _str(correction.get("reason"), "totals corrections"),
-                "corrected_by": _str(
-                    correction.get("corrected_by"), "totals corrections"
+            }
+        )
+    return rows
+
+
+def _rework_events(value: object) -> list[SnapshotReworkEventRow]:
+    rows: list[SnapshotReworkEventRow] = []
+    for entry in _list(value, "totals rework events"):
+        row = _dict(entry, "totals rework events")
+        rows.append(
+            {
+                "id": _int(row.get("id", 0), "totals rework events"),
+                "batch_id": _int(row.get("batch_id", 0), "totals rework events"),
+                "external_id": _str(row.get("external_id"), "totals rework events"),
+                "labeler_name": _str(row.get("labeler_name"), "totals rework events"),
+                "sent_date": _str(row.get("sent_date"), "totals rework events"),
+                "resolved_date": _opt_str(
+                    row.get("resolved_date"), "totals rework events"
                 ),
-                "status": _str(correction.get("status"), "totals corrections"),
+                "outcome": _str(row.get("outcome"), "totals rework events"),
             }
         )
     return rows
@@ -236,6 +289,10 @@ def _project_split(value: object) -> list[SplitRow] | None:
             ),
             "imported": _int(split.get("imported", 0), "totals project split"),
             "delivered": _int(split.get("delivered", 0), "totals project split"),
+            # Older issued splits predate the ready line; their
+            # delivered already included it, so ready reads 0 and
+            # the frozen sum stands as issued.
+            "ready": _int(split.get("ready", 0), "totals project split"),
             "excluded": _int(split.get("excluded", 0), "totals project split"),
             "unlabeled": _int(split.get("unlabeled", 0), "totals project split"),
             "detection_delivered": _int(
@@ -304,6 +361,7 @@ def snapshot_totals(text: str) -> SnapshotTotals:
     totals: SnapshotTotals = {
         "imported": _int(stored.get("imported", 0), "totals"),
         "delivered": _int(stored.get("delivered", 0), "totals"),
+        "ready": _int(stored.get("ready", 0), "totals"),
         "excluded": _int(stored.get("excluded", 0), "totals"),
         "unlabeled": _int(stored.get("unlabeled", 0), "totals"),
         "final_total": _int(stored.get("final_total", 0), "totals"),
@@ -344,6 +402,18 @@ def snapshot_totals(text: str) -> SnapshotTotals:
         totals["corrections"] = _corrections(stored["corrections"])
     if "project_split" in stored:
         totals["project_split"] = _project_split(stored["project_split"])
+    if "correction_keys" in stored:
+        totals["correction_keys"] = [
+            [
+                _opt_str(part, "totals correction keys")
+                for part in _list(key, "totals correction keys")
+            ]
+            for key in _list(stored["correction_keys"], "totals correction keys")
+        ]
+    if "batch_rows" in stored:
+        totals["batch_rows"] = _batch_rows(stored["batch_rows"])
+    if "rework_events" in stored:
+        totals["rework_events"] = _rework_events(stored["rework_events"])
     return totals
 
 

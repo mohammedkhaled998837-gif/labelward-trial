@@ -161,12 +161,13 @@ class ProjectArchiveTest(unittest.TestCase):
                 (
                     split[n]["imported"],
                     split[n]["delivered"],
+                    split[n]["ready"],
                     split[n]["compared_original"],
                     split[n]["agreed_original"],
                 )
                 for n in ("Project A", "Project B", "Unassigned", "Total")
             ],
-            [(3, 3, 3, 3), (2, 2, 2, 2), (1, 1, 1, 1), (6, 6, 6, 6)],
+            [(3, 0, 3, 3, 3), (2, 0, 2, 2, 2), (1, 0, 1, 1, 1), (6, 0, 6, 6, 6)],
         )
         self.assertIn(
             "Project A",

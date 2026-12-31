@@ -72,3 +72,20 @@ cannot pay anyone twice.
 
 Sources: the verified references are collected in
 [sources.md](sources.md).
+
+A labeler who already has hours in another statement for an
+overlapping period is named with that statement's number and her
+hours there; adding her to a second statement needs the
+confirmation mark and a written reason, and is not refused
+outright. After a statement is paid, a correction upward is paid
+by a supplement batch carrying only the difference between what
+each person is owed on the statement now and what that person was
+already paid on the same statement (zero for everyone else), even
+when the paid entry was cancelled and written again under a new
+entry; a correction downward shows the
+overpaid amount on the statement and creates no payout.
+Cancelling an entry that was already paid counts the same way:
+the refusal names that paid amount as overpaid with the
+statement's correction difference, never paid in full at zero,
+while another labeler's upward correction is still paid in
+full and is not netted against it.

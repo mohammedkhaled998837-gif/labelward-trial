@@ -121,7 +121,9 @@ class PeriodsPagesMixin(PeriodsMonthPagesMixin, PagesShellContract):
             {esc(view["end"])})</h2>
             <p>State: {state}.</p>
             <p>Now: imported {now["imported"]} = delivered
-            {now["delivered"]} + excluded {now["excluded"]} +
+            {now["delivered"]} + ready {now.get("ready", 0)} + excluded {
+                now["excluded"]
+            } +
             unlabeled {now["unlabeled"]}. Final labels:
             {final_labels}. Median finals per label: {
                 median_period_finals_text(now["per_label_final"])
@@ -148,6 +150,7 @@ class PeriodsPagesMixin(PeriodsMonthPagesMixin, PagesShellContract):
                 )
                 body += f"""<p>Then (as issued): imported
                 {then["imported"]}, delivered {then["delivered"]},
+                ready {then.get("ready", 0)},
                 excluded {then["excluded"]}. Final labels:
                 {then_final_labels}.</p>"""
                 rows = "".join(

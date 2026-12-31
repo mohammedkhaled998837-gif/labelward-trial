@@ -42,7 +42,8 @@ missing month or quarter is refused by name, nothing is issued,
 and nothing is estimated. No period — month included — issues
 before the fiscal start is named, an issue date before the period
 starts is refused, and one more than 366 days after it ends is
-printed as a warning on the report face. Quarter and year
+printed as a warning on the report face; issuing before the
+period ends carries the same face warning, recorded as entered. Quarter and year
 "then" totals are exactly the sum of the issued child versions
 named on the report, even when issued after a correction or a
 send-back reworked in a later quarter: current data is shown

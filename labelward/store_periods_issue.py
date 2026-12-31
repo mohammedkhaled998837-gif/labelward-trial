@@ -211,6 +211,14 @@ class StorePeriodsIssueMixin(StoreContract):
                 f"366 days after this {level} ends ({view['end']}); "
                 "recorded as entered."
             )
+        elif issued_on <= datetime.date.fromisoformat(view["end"]):
+            # Issued while the period still runs: the same face
+            # warning as a very late issue, recorded as entered.
+            date_warning = (
+                f"Warning: issue date {issued_date} is before this "
+                f"{level} ends ({view['end']}); the {level} had not "
+                "finished when issued; recorded as entered."
+            )
         if view["missing_children"]:
             child_name = "month" if level == "quarter" else "quarter"
             raise StoreError(
@@ -314,7 +322,8 @@ class StorePeriodsIssueMixin(StoreContract):
         lines += [
             "",
             f"Imported {totals['imported']} = delivered "
-            f"{totals['delivered']} + excluded {totals['excluded']} "
+            f"{totals['delivered']} + ready {totals.get('ready', 0)} "
+            f"+ excluded {totals['excluded']} "
             f"+ unlabeled {totals['unlabeled']}.",
             f"Finals {totals['final_total']}: "
             + ", ".join(f"{k} {v}" for k, v in sorted(totals["final_counts"].items()))
@@ -356,7 +365,8 @@ class StorePeriodsIssueMixin(StoreContract):
         for row in totals.get("project_split") or []:
             lines.append(
                 f"- {row['project']}: imported {row['imported']} = "
-                f"delivered {row['delivered']} + excluded "
+                f"delivered {row['delivered']} "
+                f"+ ready {row.get('ready', 0)} + excluded "
                 f"{row['excluded']} + unlabeled {row['unlabeled']}; "
                 f"detection delivered {row['detection_delivered']}; "
                 f"classification finals "

@@ -148,9 +148,10 @@ class DayRunTest(unittest.TestCase):
                 referer=f"/item/{items[external_id]['id']}",
             )
             self.assertNotIn("err=", _loc(location))
-        # Originals, finals, reasons still on record.
+        # Originals and reasons still on record; a sent-back task has no
+        # final until it returns, so final is None while rework is open.
         state5 = store.item_state(items["5"]["id"])
-        self.assertEqual(state5["final"]["label"], "negative")
+        self.assertIsNone(state5["final"])
         self.assertEqual(state5["adjudication"]["reason"], ADJUDICATIONS["5"][1])
         # 6b: delivery blocked while rework open.
         status, _, location = day.post_form(

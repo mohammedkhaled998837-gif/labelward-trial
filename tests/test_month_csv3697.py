@@ -2,7 +2,8 @@
 
 Hand-calculated first: batch =closed <batch>, 4 tasks, =Sara and
 <Omar> double-label and agree positive on 2 (final), 1 excluded,
-1 unlabeled. Imported 4 = delivered 2 + excluded 1 + unlabeled 1;
+1 unlabeled. Imported 4 = delivered 0 (no delivery) + ready 2 + excluded 1
++ unlabeled 1;
 finals 2 agreed; deliveries 0; send-backs 0 sent, 0 reworked,
 0 still open. Each labeler worked 1 batch, submitted 2, and
 matched the final 2/2 originally and currently, cancelled 0.
@@ -56,12 +57,13 @@ class MonthCsvTest(unittest.TestCase):
             (
                 totals["imported"],
                 totals["delivered"],
+                totals["ready"],
                 totals["excluded"],
                 totals["unlabeled"],
                 totals["final_total"],
                 totals["delivery_versions"],
             ),
-            (4, 2, 1, 1, 2, 0),
+            (4, 0, 2, 1, 1, 2, 0),
         )
         status, page = day.get(f"/month?{PERIOD}")
         self.assertEqual(status, 200)
@@ -81,6 +83,7 @@ class MonthCsvTest(unittest.TestCase):
             (
                 total["imported"],
                 total["delivered"],
+                total["ready"],
                 total["excluded"],
                 total["unlabeled"],
                 total["finals"],
@@ -89,7 +92,7 @@ class MonthCsvTest(unittest.TestCase):
                 total["rework_reworked"],
                 total["rework_still_open"],
             ),
-            ("4", "2", "1", "1", "2", "0", "0", "0", "0"),
+            ("4", "0", "2", "1", "1", "2", "0", "0", "0", "0"),
         )
         self.assertEqual(batch["section"], "batch")
         self.assertEqual(batch["name"], "'=closed <batch>")
@@ -97,11 +100,12 @@ class MonthCsvTest(unittest.TestCase):
             (
                 batch["imported"],
                 batch["delivered"],
+                batch["ready"],
                 batch["excluded"],
                 batch["unlabeled"],
                 batch["finals"],
             ),
-            ("4", "2", "1", "1", "2"),
+            ("4", "0", "2", "1", "1", "2"),
         )
         people = {row["name"]: row for row in rows[2:]}
         self.assertEqual(set(people), {"'=Sara", "<Omar>"})

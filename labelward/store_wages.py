@@ -168,6 +168,8 @@ class StoreWagesMixin(StoreContract):
         hourly_rate: str,
         *,
         recorded_by: str,
+        confirm_duplicate_period: bool = False,
+        duplicate_period_reason: str = "",
     ) -> int:
         statement = self._wage_statement_row(statement_id)
         if statement["cancelled_at"]:
@@ -199,6 +201,31 @@ class StoreWagesMixin(StoreContract):
                 f"{statement_id}; correct that entry instead of adding "
                 "a second one; nothing was saved"
             )
+        duplicate = self.db.execute(
+            "SELECT s.id AS statement_id, e.hours FROM wage_entries e "
+            "JOIN wage_statements s ON s.id = e.statement_id "
+            "WHERE e.labeler_id = ? AND e.statement_id <> ? "
+            "AND e.cancelled_at IS NULL AND s.cancelled_at IS NULL "
+            "AND s.period_start <= ? AND s.period_end >= ? "
+            "ORDER BY s.id LIMIT 1",
+            (
+                labeler_id,
+                statement_id,
+                statement["period_end"],
+                statement["period_start"],
+            ),
+        ).fetchone()
+        duplicate_reason = (duplicate_period_reason or "").strip()
+        if duplicate is not None and not (
+            confirm_duplicate_period and duplicate_reason
+        ):
+            raise StoreError(
+                f"{labeler['name']} already has {duplicate['hours']} h "
+                f"in statement {duplicate['statement_id']} for an "
+                "overlapping period; tick the confirmation mark and "
+                "write why this second statement is right, then add "
+                "the entry again; nothing was saved"
+            )
         with self.atomic("saving the wage change"):
             cursor = self.db.execute(
                 "INSERT INTO wage_entries (statement_id, labeler_id, "
@@ -221,7 +248,12 @@ class StoreWagesMixin(StoreContract):
                 "wage_entry_added",
                 actor,
                 f"statement {statement_id} {labeler['name']} "
-                f"{_hours_text(hours_dec)} h",
+                f"{_hours_text(hours_dec)} h"
+                + (
+                    f"; second statement for the period confirmed: {duplicate_reason}"
+                    if duplicate is not None
+                    else ""
+                ),
             )
         return entry_id
 

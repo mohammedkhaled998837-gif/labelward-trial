@@ -147,7 +147,13 @@ class PayoutReferenceScopeTest(unittest.TestCase):
             "2026-12-21", "2026-12-27", "EGP", "2", created_by="QA lead"
         )
         store.add_wage_entry(
-            other_statement, self.ids["Sara"], "1", "50", recorded_by="QA lead"
+            other_statement,
+            self.ids["Sara"],
+            "1",
+            "50",
+            recorded_by="QA lead",
+            confirm_duplicate_period=True,
+            duplicate_period_reason="second statement in the same period",
         )
         other_batch = store.create_payout_batch(
             other_statement, "PAY-6014-B", "bank transfer", "QA lead"

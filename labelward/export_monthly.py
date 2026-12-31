@@ -52,7 +52,8 @@ def monthly_report(
         "(the QA lead chose the period).",
         f"- Batches in period: {len(month['batches'])}",
         f"- Imported {totals['imported']} = delivered "
-        f"{totals['delivered']} + excluded {totals['excluded']} + "
+        f"{totals['delivered']} + ready {totals['ready']} "
+        f"+ excluded {totals['excluded']} + "
         f"unlabeled {totals['unlabeled']}",
         f"- Finals {totals['final_total']}: "
         + ", ".join(
@@ -111,7 +112,7 @@ def monthly_report(
         lines.append(
             f"- {batch['name']} ({batch['task_type']}, created "
             f"{batch['created_at']}): imported {batch['imported']} = "
-            f"delivered {batch['delivered']} + excluded "
+            f"delivered {batch['delivered']} + ready {batch['ready']} + excluded "
             f"{batch['excluded']} + unlabeled {batch['unlabeled']}; "
             f"finals {batch['final_total']}; instructions "
             + instructions_text
@@ -162,7 +163,7 @@ def monthly_report(
     for row in month.get("project_split") or []:
         lines.append(
             f"- {row['project']}: imported {row['imported']} = "
-            f"delivered {row['delivered']} + excluded "
+            f"delivered {row['delivered']} + ready {row.get('ready', 0)} + excluded "
             f"{row['excluded']} + unlabeled {row['unlabeled']}; "
             f"detection delivered {row['detection_delivered']}; "
             f"classification finals {row['classification_finals']} "

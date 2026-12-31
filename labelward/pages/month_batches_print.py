@@ -81,14 +81,15 @@ class MonthBatchesPrintPagesMixin:
         totals = month["totals"]
         reconcile = (
             f"Imported {totals['imported']} = delivered "
-            f"{totals['delivered']} + excluded {totals['excluded']} "
+            f"{totals['delivered']} + ready {totals['ready']} "
+            f"+ excluded {totals['excluded']} "
             f"+ unlabeled {totals['unlabeled']}."
         )
         rows = (
             "".join(
                 f'<tr><td dir="auto">{esc(b["name"])}</td>'
                 f"<td>{esc(b['task_type'])}</td><td>{b['imported']}</td>"
-                f"<td>{b['delivered']}</td><td>{b['excluded']}</td>"
+                f"<td>{b['delivered']}</td><td>{b['ready']}</td><td>{b['excluded']}</td>"
                 f"<td>{b['unlabeled']}</td><td>{b['final_total']}</td>"
                 f"<td>{b['delivery_versions']}</td>"
                 f"<td>{b['rework_sent_back']} sent, "
@@ -96,7 +97,7 @@ class MonthBatchesPrintPagesMixin:
                 f"{b['rework_still_open']} open</td></tr>"
                 for b in batches
             )
-            or '<tr><td colspan="9">No batches created in this period.</td></tr>'
+            or '<tr><td colspan="10">No batches created in this period.</td></tr>'
         )
         body = (
             print_head(f"Printable month batches {esc(start)} to {esc(end)}", "56rem")
@@ -126,7 +127,7 @@ creation date. {reconcile} Totals are the sum of the batch rows, so
 the month reconciles with the batches. Printing these rows
 records and clears nothing.</p>
 <table><tr><th>Batch</th><th>Type</th><th>Imported</th>
-<th>Delivered</th><th>Excluded</th><th>Unlabeled</th><th>Finals</th>
+<th>Delivered</th><th>Ready</th><th>Excluded</th><th>Unlabeled</th><th>Finals</th>
 <th>Delivery versions</th><th>Send-backs</th></tr>
 {rows}</table>
 """
@@ -159,6 +160,7 @@ records and clears nothing.</p>
                 "type",
                 "imported",
                 "delivered",
+                "ready",
                 "excluded",
                 "unlabeled",
                 "finals",
@@ -179,6 +181,7 @@ records and clears nothing.</p>
                     _csv_cell(b["task_type"]),
                     b["imported"],
                     b["delivered"],
+                    b["ready"],
                     b["excluded"],
                     b["unlabeled"],
                     b["final_total"],

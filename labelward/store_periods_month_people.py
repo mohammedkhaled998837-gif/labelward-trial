@@ -139,6 +139,7 @@ def split_batch_rows(batches: Sequence[MonthBatchRow]) -> list[SplitBatchRow]:
             "project_id": b["project_id"],
             "imported": b["imported"],
             "delivered": b["delivered"],
+            "ready": b["ready"],
             "excluded": b["excluded"],
             "unlabeled": b["unlabeled"],
             "detection_delivered": b["detection_delivered"],
@@ -157,6 +158,7 @@ def split_totals(totals: MonthTotalsRow) -> PeriodTotalsRow:
     return {
         "imported": totals["imported"],
         "delivered": totals["delivered"],
+        "ready": totals["ready"],
         "excluded": totals["excluded"],
         "unlabeled": totals["unlabeled"],
     }

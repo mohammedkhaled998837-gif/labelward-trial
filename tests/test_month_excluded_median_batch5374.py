@@ -34,6 +34,7 @@ HEADER = [
     "type",
     "imported",
     "delivered",
+    "ready",
     "excluded",
     "unlabeled",
     "finals",
@@ -102,10 +103,10 @@ class MonthExcludedMedianBatch5374Test(unittest.TestCase):
             self.assertEqual(len(rows), 1 + 4)
             self.assertEqual([row[-1] for row in rows[1:]], ["1.50"] * 4)
             by_name = {row[2]: row for row in rows[1:]}
-            self.assertEqual(by_name["Alpha5374"][6], "3")
-            self.assertEqual(by_name["Beta5374"][6], "1")
-            self.assertEqual(by_name["Gamma5374"][6], "2")
-            self.assertEqual(by_name["Quiet5374"][6], "0")
+            self.assertEqual(by_name["Alpha5374"][HEADER.index("excluded")], "3")
+            self.assertEqual(by_name["Beta5374"][HEADER.index("excluded")], "1")
+            self.assertEqual(by_name["Gamma5374"][HEADER.index("excluded")], "2")
+            self.assertEqual(by_name["Quiet5374"][HEADER.index("excluded")], "0")
 
             batch("Delta5374", 5, 4)
             status, sheet = day.get(f"/month/batches/print?{PERIOD}")

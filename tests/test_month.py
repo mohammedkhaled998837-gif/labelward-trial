@@ -315,7 +315,9 @@ class MonthTest(unittest.TestCase):
 
     def test_monthly_report_md_and_json(self) -> None:
         md = exporters.monthly_report(self.store, *PERIOD).decode("utf-8")
-        self.assertIn("Imported 29 = delivered 28 + excluded 1 + unlabeled 0", md)
+        self.assertIn(
+            "Imported 29 = delivered 28 + ready 0 + excluded 1 + unlabeled 0", md
+        )
         self.assertIn("Month A", md)
         self.assertIn(OMAR, md)
         self.assertIn("left", md)

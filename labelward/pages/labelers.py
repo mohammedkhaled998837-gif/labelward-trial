@@ -10,6 +10,7 @@ from ..labelers_sheet import (
     median_open_assignments_per_active_labeler,
     roster_csv,
     roster_rows,
+    standing_text,
 )
 from ..number_text import exact_decimal_text
 from ..store_admin_labelers import LabelerMergeRow
@@ -55,11 +56,7 @@ class LabelersPagesMixin(PagesShellContract):
             queue = self.store.assignments_for_labeler(labeler["id"])
             pending = sum(1 for a in queue if a["status"] in ("pending", "rework"))
             if labeler.get("status") == "left":
-                standing = (
-                    f"left {esc(labeler['left_at'])}: "
-                    f"{esc(labeler['left_reason'])} "
-                    f"(recorded by {esc(labeler['left_by'])})"
-                )
+                standing = esc(standing_text(labeler))
                 standing_form = self.form(
                     f"/labelers/{labeler['id']}/left-date",
                     "<label>Left date (YYYY-MM-DD) "
@@ -357,14 +354,7 @@ workload is set for you.</p>
                 return "undefined (nothing assigned yet)"
             return f"{share * 100:.1f}%"
 
-        if labeler.get("status") == "left":
-            standing = (
-                f"left {esc(labeler['left_at'])}: "
-                f"{esc(labeler['left_reason'])} "
-                f"(recorded by {esc(labeler['left_by'])})"
-            )
-        else:
-            standing = "active"
+        standing = esc(standing_text(labeler))
         batch_rows = (
             "".join(
                 f"<tr><td>{esc(b['batch_name'])}</td>"

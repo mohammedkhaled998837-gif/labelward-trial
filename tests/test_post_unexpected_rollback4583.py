@@ -3,7 +3,8 @@
 Example: a forced labeler insert for Ghost4583 raises
 RuntimeError after the row is written inside the store transaction.
 The screen must answer 500 naming the error and saying nothing from
-the unfinished transaction was saved, Ghost4583 must be absent, and a
+the unfinished transaction was saved (the internal error text
+stays in the log, sheet 6112), Ghost4583 must be absent, and a
 following Ben4583 post must succeed, leaving exactly one labeler.
 """
 
@@ -37,7 +38,8 @@ class PostUnexpectedRollback4583Test(unittest.TestCase):
             status, body, _ = self.day.post_form("/labelers", {"name": "Ghost4583"})
 
         self.assertEqual(status, 500)
-        self.assertIn("boom4583", body)
+        self.assertNotIn("boom4583", body)
+        self.assertIn("Reference: ", body)
         self.assertIn("nothing from the unfinished transaction was saved", body)
         self.assertFalse(self.store.db.in_transaction)
         self.assertEqual([row["name"] for row in self.store.list_labelers()], [])

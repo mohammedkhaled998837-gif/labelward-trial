@@ -32,19 +32,30 @@ class RosterRow(TypedDict):
     open: int
 
 
+def standing_text(labeler: LabelerRow) -> str:
+    """One labeler's standing as every roster rendering names it.
+
+    A labeler recorded as left is named with the recorded
+    left_date, never the left_at day the record was written; an
+    old record with no left_date says the date was not recorded
+    instead of dressing the writing day up as the leaving day.
+    """
+    if labeler.get("status") == "left":
+        return (
+            f"left {labeler.get('left_date') or 'date not recorded'}: "
+            f"{labeler['left_reason']} "
+            f"(recorded by {labeler['left_by']})"
+        )
+    return "active"
+
+
 def roster_rows(
     labelers: Sequence[LabelerRow],
     queues: Sequence[Sequence[LabelerQueueRow]],
 ) -> list[RosterRow]:
     rows: list[RosterRow] = []
     for labeler, queue in zip(labelers, queues, strict=True):
-        if labeler.get("status") == "left":
-            standing = (
-                f"left {labeler['left_at']}: {labeler['left_reason']} "
-                f"(recorded by {labeler['left_by']})"
-            )
-        else:
-            standing = "active"
+        standing = standing_text(labeler)
         rows.append(
             {
                 "labeler": labeler["name"],

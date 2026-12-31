@@ -29,6 +29,7 @@ class FiscalSettingRow(TypedDict):
 PeriodNumericKey = Literal[
     "imported",
     "delivered",
+    "ready",
     "excluded",
     "unlabeled",
     "final_total",
@@ -43,6 +44,7 @@ PeriodNumericKey = Literal[
 SplitNumericKey = Literal[
     "imported",
     "delivered",
+    "ready",
     "excluded",
     "unlabeled",
     "detection_delivered",
@@ -57,6 +59,7 @@ SplitNumericKey = Literal[
 SPLIT_NUMERIC_KEYS: tuple[SplitNumericKey, ...] = (
     "imported",
     "delivered",
+    "ready",
     "excluded",
     "unlabeled",
     "detection_delivered",
@@ -77,6 +80,7 @@ class _SplitRowBase(TypedDict):
     per_label_final: dict[str, int]
     imported: int
     delivered: int
+    ready: int
     excluded: int
     unlabeled: int
     detection_delivered: int
@@ -102,6 +106,7 @@ class SplitBatchRow(TypedDict, total=False):
     project_id: int | None
     imported: int
     delivered: int
+    ready: int
     excluded: int
     unlabeled: int
     detection_delivered: int
@@ -120,6 +125,7 @@ class MonthTotalsRow(TypedDict):
 
     imported: int
     delivered: int
+    ready: int
     excluded: int
     unlabeled: int
     final_total: int
@@ -137,6 +143,7 @@ class PeriodTotalsRow(TypedDict, total=False):
 
     imported: int
     delivered: int
+    ready: int
     excluded: int
     unlabeled: int
 
@@ -152,6 +159,7 @@ class StorePeriodsSplitMixin(StoreContract):
             "per_label_final": {},
             "imported": 0,
             "delivered": 0,
+            "ready": 0,
             "excluded": 0,
             "unlabeled": 0,
             "detection_delivered": 0,
@@ -197,6 +205,7 @@ class StorePeriodsSplitMixin(StoreContract):
             row = rows[key]
             row["imported"] += batch.get("imported", 0)
             row["delivered"] += batch.get("delivered", 0)
+            row["ready"] += batch.get("ready", 0)
             row["excluded"] += batch.get("excluded", 0)
             row["unlabeled"] += batch.get("unlabeled", 0)
             row["detection_delivered"] += batch.get("detection_delivered", 0)
@@ -243,7 +252,7 @@ class StorePeriodsSplitMixin(StoreContract):
         )
         if total is None:
             raise StoreError("project split has no Total row; nothing was issued")
-        for key in ("imported", "delivered", "excluded", "unlabeled"):
+        for key in ("imported", "delivered", "ready", "excluded", "unlabeled"):
             if total[key] != totals.get(key, 0):
                 raise StoreError(
                     f"project split {key} rows sum to {total[key]} "
@@ -319,6 +328,7 @@ class StorePeriodsSplitMixin(StoreContract):
     _PERIOD_NUMERIC: ClassVar[tuple[PeriodNumericKey, ...]] = (
         "imported",
         "delivered",
+        "ready",
         "excluded",
         "unlabeled",
         "final_total",

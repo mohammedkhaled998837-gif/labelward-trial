@@ -144,26 +144,13 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
                 f"({statement['cancel_reason']}); restore it before "
                 "creating a payout batch; nothing was saved"
             )
-        standing = self.db.execute(
-            "SELECT id, reference FROM payout_batches "
-            "WHERE statement_id = ? AND cancelled_at IS NULL",
-            (statement_id,),
-        ).fetchone()
-        if standing is not None:
-            current = self.get_payout_batch(int(standing["id"]))
-            values = ""
-            if current is not None:
-                values = (
-                    f" totalling {current['total']} {current['currency']} "
-                    f"(paid {current['paid_total']}, "
-                    f"remaining {current['remaining']})"
-                )
-            raise StoreError(
-                f"statement {statement_id} already has a standing payout "
-                f"batch ({standing['reference']!r}){values}; cancel it "
-                "before creating another, so nobody is paid twice; "
-                "nothing was saved"
+        standing = list(
+            self.db.execute(
+                "SELECT id, reference FROM payout_batches "
+                "WHERE statement_id = ? AND cancelled_at IS NULL ORDER BY id",
+                (statement_id,),
             )
+        )
         paid_in_cancelled = list(
             self.db.execute(
                 "SELECT b.reference AS batch_reference, l.labeler_name, "
@@ -191,7 +178,8 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
         places = int(statement["decimal_places"])
         entries = list(
             self.db.execute(
-                "SELECT id, labeler_name, hours, hourly_rate FROM wage_entries "
+                "SELECT id, labeler_id, labeler_name, hours, "
+                "hourly_rate FROM wage_entries "
                 "WHERE statement_id = ? AND cancelled_at IS NULL "
                 "ORDER BY labeler_name, id",
                 (statement_id,),
@@ -201,6 +189,144 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
             raise StoreError(
                 f"statement {statement_id} has no active entries; nothing was saved"
             )
+        amounts = [
+            _pay(
+                Decimal(str(entry["hours"])),
+                Decimal(str(entry["hourly_rate"])),
+                places,
+            )
+            for entry in entries
+        ]
+        if standing:
+            # A correction after payment pays only the difference:
+            # what a person is owed now on this statement minus
+            # what standing batches already paid that person on
+            # this statement, never below zero. The paid money
+            # follows the person, not the entry id, so an entry
+            # cancelled and written again under a new id is still
+            # credited with what its labeler was already paid. A
+            # downward correction is overpaid money shown on the
+            # statement, never a new payout.
+            pending = any(
+                Decimal(str(line["amount"])) > 0
+                for line in self.db.execute(
+                    "SELECT l.amount FROM payout_lines l "
+                    "JOIN payout_batches b ON b.id = l.batch_id "
+                    "WHERE b.statement_id = ? AND b.cancelled_at IS NULL "
+                    "AND l.status = 'pending'",
+                    (statement_id,),
+                )
+            )
+            if pending:
+                raise StoreError(
+                    f"statement {statement_id} already has a standing "
+                    f"payout batch ({standing[-1]['reference']!r}) with "
+                    "unpaid lines; pay or cancel it before creating "
+                    "another, so nobody is paid twice; nothing was saved"
+                )
+            # The person is the labeler id, not the name snapshot:
+            # a name corrected between payment and rewriting the
+            # entry must not lose the paid credit. Old lines with
+            # no entry link fall back to the name snapshot on an
+            # entry of this statement, cancelled ones included
+            # (they still carry the old name and her id), with
+            # standing entries taking precedence.
+            id_by_name = {
+                str(row["labeler_name"]): int(row["labeler_id"])
+                for row in self.db.execute(
+                    "SELECT labeler_name, labeler_id FROM wage_entries "
+                    "WHERE statement_id = ? AND cancelled_at IS NOT NULL",
+                    (statement_id,),
+                )
+            }
+            id_by_name.update(
+                {
+                    str(entry["labeler_name"]): int(entry["labeler_id"])
+                    for entry in entries
+                }
+            )
+            paid_by_person: dict[str, Decimal] = {}
+            for line in self.db.execute(
+                "SELECT l.labeler_name, l.amount, e.labeler_id "
+                "FROM payout_lines l "
+                "JOIN payout_batches b ON b.id = l.batch_id "
+                "LEFT JOIN wage_entries e ON e.id = l.entry_id "
+                "WHERE b.statement_id = ? AND b.cancelled_at IS NULL "
+                "AND l.status = 'paid'",
+                (statement_id,),
+            ):
+                labeler_id = line["labeler_id"]
+                if labeler_id is None:
+                    labeler_id = id_by_name.get(str(line["labeler_name"]))
+                key = (
+                    f"id:{int(labeler_id)}"
+                    if labeler_id is not None
+                    else f"name:{line['labeler_name']}"
+                )
+                paid_by_person[key] = paid_by_person.get(key, Decimal(0)) + Decimal(
+                    str(line["amount"])
+                )
+            owed_by_person: dict[str, Decimal] = {}
+            for entry, amount in zip(entries, amounts, strict=True):
+                key = f"id:{int(entry['labeler_id'])}"
+                owed_by_person[key] = owed_by_person.get(key, Decimal(0)) + amount
+            still_owed: dict[str, Decimal] = {}
+            for key, owed in owed_by_person.items():
+                difference = exact_difference(owed, paid_by_person.get(key, Decimal(0)))
+                still_owed[key] = (
+                    difference if difference > 0 else Decimal(0).quantize(difference)
+                )
+            differences = []
+            for entry, amount in zip(entries, amounts, strict=True):
+                key = f"id:{int(entry['labeler_id'])}"
+                line_amount = min(amount, still_owed[key])
+                still_owed[key] = exact_difference(still_owed[key], line_amount)
+                differences.append(line_amount)
+            if not any(diff > 0 for diff in differences):
+                # Derive the refusal from the statement difference,
+                # not only the active entries: a cancelled entry
+                # that was already paid is no longer active, so its
+                # paid amount would vanish from the differences
+                # above and the refusal would falsely read paid in
+                # full at 0.00. Copied total minus the active total
+                # now counts downward corrections and cancelled
+                # paid entries alike, exactly as the statement
+                # shows its correction difference.
+                copied_total = exact_sum(
+                    Decimal(str(line["amount"]))
+                    for line in self.db.execute(
+                        "SELECT l.amount FROM payout_lines l "
+                        "JOIN payout_batches b ON b.id = l.batch_id "
+                        "WHERE b.statement_id = ? "
+                        "AND b.cancelled_at IS NULL",
+                        (statement_id,),
+                    )
+                )
+                total_now = exact_sum(amounts)
+                overpaid = exact_quantize(
+                    exact_difference(copied_total, total_now), places
+                )
+                if overpaid > 0:
+                    difference = exact_quantize(
+                        exact_difference(total_now, copied_total), places
+                    )
+                    raise StoreError(
+                        f"statement {statement_id} was corrected down: "
+                        f"{format(overpaid, 'f')} "
+                        f"{statement['currency']} was overpaid "
+                        f"(correction difference "
+                        f"{format(difference, 'f')}) and is "
+                        "shown on the statement; no payout was created; "
+                        "nothing was saved"
+                    )
+                raise StoreError(
+                    f"statement {statement_id} is already paid in "
+                    "full; the correction difference is 0.00 and no "
+                    "payout was created; nothing was saved"
+                )
+            amounts = [
+                diff if diff > 0 else Decimal(0).quantize(diff) for diff in differences
+            ]
         with self.atomic("saving the payout change"):
             cursor = self.db.execute(
                 "INSERT INTO payout_batches (statement_id, reference, "
@@ -217,12 +343,7 @@ class StorePayoutMixin(StorePayoutActionsMixin, StoreContract):
                 ),
             )
             batch_id = int(cursor.lastrowid or 0)
-            for entry in entries:
-                amount = _pay(
-                    Decimal(str(entry["hours"])),
-                    Decimal(str(entry["hourly_rate"])),
-                    places,
-                )
+            for entry, amount in zip(entries, amounts, strict=True):
                 self.db.execute(
                     "INSERT INTO payout_lines (batch_id, entry_id, "
                     "labeler_name, amount, status) "

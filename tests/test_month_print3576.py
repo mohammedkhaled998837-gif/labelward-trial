@@ -2,8 +2,8 @@
 
 Hand-calculated first: batch =closed <batch>, 4 tasks, =Sara and
 <Omar> double-label and agree positive on 2 (final), 1 excluded,
-1 unlabeled. Imported 4 = delivered 2 (final, no open rework) +
-excluded 1 + unlabeled 1; finals 2 agreed; each labeler submitted 2
+1 unlabeled. Imported 4 = delivered 0 (no delivery) + ready 2 (final, no
+open rework) + excluded 1 + unlabeled 1; finals 2 agreed; each labeler submitted 2
 and matched final 2/2. No period is assumed: print without start/end
 is refused by name, and a reversed period too. An empty period names
 no batches instead of inventing totals.
@@ -51,11 +51,12 @@ class MonthPrintTest(unittest.TestCase):
             (
                 totals["imported"],
                 totals["delivered"],
+                totals["ready"],
                 totals["excluded"],
                 totals["unlabeled"],
                 totals["final_total"],
             ),
-            (4, 2, 1, 1, 2),
+            (4, 0, 2, 1, 1, 2),
         )
         status, page = day.get(f"/month?{PERIOD}")
         self.assertEqual(status, 200)

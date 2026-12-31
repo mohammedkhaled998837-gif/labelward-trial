@@ -3,7 +3,7 @@
 This page explains how to run the test suite and what it covers.
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -t . -v
 ```
 
 The suite walks the whole day over HTTP against independently

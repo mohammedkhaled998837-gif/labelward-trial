@@ -85,7 +85,7 @@ cycle and no double merge history is left behind. A batch's
 project can be changed from its page with a reason; after its month is issued the issued report
 stays frozen and the Periods page shows a then / now / delta
 project line. Month, quarter, and year reports carry a project
-split table (imported / delivered / excluded / unlabeled,
+split table (imported / delivered / ready / excluded / unlabeled,
 detection delivered as a count never pooled into agreement,
 classification finals by provenance and label, compared/agreed
 original; a project with no compared answers says "not

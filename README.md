@@ -103,7 +103,8 @@ step-by-step day is the user-day topic in the index below.
    make 4 finals. The lead then accepts the 6 single labels as final
    on the batch page, and only then 10 finals stand (4 + 6 = 10).
    Delivering records the final file with its SHA-256; imported =
-   delivered + excluded + unlabeled must add up (here 10 = 10 + 0 + 0).
+   delivered + ready + excluded + unlabeled must add up
+   (here 10 = 10 + 0 + 0 + 0; ready is final but not yet delivered).
 5. **Wages.** The lead declares the period, currency, and rounding
    places — none is preselected. One labeler worked 7.5 hours at the
    agreed rate 20 per hour: 7.5 x 20 = 150.00. The other worked

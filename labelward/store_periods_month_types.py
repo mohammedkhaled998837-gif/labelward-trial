@@ -30,6 +30,7 @@ class ReworkEventRow(OpenReworkRow):
     with the sent/resolved dates and outcome the month counts read."""
 
     batch_id: int
+    external_id: str
     labeler_id: int
     labeler_name: str
     sent_date: str
@@ -84,6 +85,7 @@ class MonthBatchRow(TypedDict):
     created_at: str
     imported: int
     delivered: int
+    ready: int
     excluded: int
     unlabeled: int
     final_total: int
@@ -213,6 +215,7 @@ def rework_event_row(row: sqlite3.Row) -> ReworkEventRow:
         "resolved_recorded_date": _opt_str(row["resolved_recorded_date"]),
         "recalled_recorded_date": _opt_str(row["recalled_recorded_date"]),
         "batch_id": int(row["batch_id"]),
+        "external_id": str(row["external_id"]),
         "labeler_id": int(row["labeler_id"]),
         "labeler_name": str(row["labeler_name"]),
         "sent_date": recorded or created_at[:10],

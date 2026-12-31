@@ -1,6 +1,7 @@
 """HTTP handler plumbing split from web.py; behavior unchanged."""
 
 import re
+import secrets
 import time
 from collections.abc import Mapping
 from urllib.parse import parse_qs, quote, unquote, urlparse
@@ -89,13 +90,22 @@ class HandlerHttpMixin(HandlerHttpSecurityMixin):
                 # Client went away mid-reply; nothing to answer.
                 self.close_connection = True
             except Exception as exc:  # keep the screen alive
+                reference = secrets.token_hex(4)
                 log_unexpected_error(
                     exc,
                     self.command,
                     route_template(unquote(urlparse(self.path).path)),
+                    reference,
                 )
                 self.app.store.rollback_unfinished_transaction()
-                self._send(500, self.app.page("Error", "", error=str(exc)))
+                self._send(
+                    500,
+                    self.app.page(
+                        "Error",
+                        "",
+                        error=(f"Something went wrong. Reference: {reference}."),
+                    ),
+                )
 
     def do_POST(self) -> None:
         self._started = time.monotonic()
@@ -213,10 +223,12 @@ class HandlerHttpMixin(HandlerHttpSecurityMixin):
                 self.close_connection = True
                 return None
             except Exception as exc:  # keep the screen alive
+                reference = secrets.token_hex(4)
                 log_unexpected_error(
                     exc,
                     self.command,
                     route_template(unquote(urlparse(self.path).path)),
+                    reference,
                 )
                 self.app.store.rollback_unfinished_transaction()
                 return self._send(
@@ -225,7 +237,9 @@ class HandlerHttpMixin(HandlerHttpSecurityMixin):
                         "Error",
                         "",
                         error=(
-                            f"{exc}; nothing from the unfinished transaction was saved"
+                            "Something went wrong. "
+                            f"Reference: {reference}; nothing from the "
+                            "unfinished transaction was saved"
                         ),
                     ),
                 )

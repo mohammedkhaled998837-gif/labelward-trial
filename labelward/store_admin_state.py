@@ -188,9 +188,11 @@ class StoreAdminStateMixin(StoreContract):
         task_type: str = "classification",
     ) -> tuple[FinalRow | None, str | None]:
         detection = task_type == "detection"
-        # A final label already decided stays decided while rework is
-        # open; delivery is blocked by the open rework, not by erasing
-        # the decision or the original answers.
+        # A task sent back for rework has no final until every
+        # sent-back assignment returns; counting its old final
+        # would report a result nobody stands behind right now.
+        if any(a["status"] == "rework" for a in open_assignments):
+            return None, "rework open"
         if adjudication:
             return {
                 "label": adjudication["final_label"],

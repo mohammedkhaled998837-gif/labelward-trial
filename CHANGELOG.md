@@ -6,18 +6,37 @@ and releases are tagged `vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
-### Fixed
-
-- The adversarial NUL-byte fixture no longer uses a Windows reserved
-  device name, so the repository can be checked out on Windows; a
-  test now forbids reserved device names anywhere in the tree.
+## [0.2.0] - 2026-12-31
 
 ### Added
 
-- Continuous integration: lint, format check, type check, the test
-  suite on Python 3.10, 3.11, 3.12, and 3.13, and a dependency audit.
-- `LICENSE`, `SECURITY.md`, this changelog, and pinned lock files.
-  The only runtime libraries are structlog and prometheus-client.
+- Hours and pay: wage statements per period with the rate and
+  currency recorded on each line, payout batches that copy only
+  growth, bank returns that keep the returned reference and date,
+  and one transfer paying many lines while a returned reference
+  pays none.
+- Shift handover, guideline versions with acknowledgement, a
+  guideline quiz, calibration, review samples and packets, span
+  review, and a delivery checklist.
+- Structured JSON logs and Prometheus metrics; the only runtime
+  libraries are structlog and prometheus-client.
+- A morning list on the home page naming what still needs the
+  lead: overdue and missing work, open rework, disagreements
+  awaiting adjudication, unanswered questions, and statements
+  awaiting payout, each until its outcome is recorded.
+
+### Fixed
+
+- A copied month total stays as issued; a later correction shows
+  as its own difference and never rewrites a closed month.
+- Work dated tomorrow is refused by name, and pending work cannot
+  wait on, be restored for, or be answered by a labeler who left.
+- A labeler with no joined date reads "joined date not recorded",
+  never the record timestamp; a labeler who joined after the
+  period is named on the wage statement.
+- An unexpected error page shows a generic sentence and a
+  reference; the full error text and the same reference are in
+  the log only.
 
 ## [0.1.0] - 2026-12-29
 

@@ -164,6 +164,8 @@ class HandlerPostAdminPeopleMixin:
                 field("hours"),
                 field("hourly_rate"),
                 recorded_by=field("recorded_by"),
+                confirm_duplicate_period=bool(field("confirm_duplicate_period")),
+                duplicate_period_reason=field("duplicate_period_reason"),
             )
             return f"/wages/{statement_id}?msg=Entry+added"
         match = re.fullmatch(

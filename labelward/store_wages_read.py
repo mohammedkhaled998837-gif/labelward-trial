@@ -119,9 +119,9 @@ class StoreWagesReadMixin(StoreContract):
             Decimal(str(r["amount"]))
             for r in self.db.execute(
                 "SELECT l.amount FROM payout_lines l JOIN payout_batches b "
-                "ON b.id = l.batch_id WHERE b.statement_id = ? AND b.id = "
-                "(SELECT MAX(id) FROM payout_batches WHERE statement_id = ?)",
-                (statement_id, statement_id),
+                "ON b.id = l.batch_id WHERE b.statement_id = ? "
+                "AND b.cancelled_at IS NULL",
+                (statement_id,),
             )
         ]
         total_now = exact_quantize(exact_sum(active_pays), places)

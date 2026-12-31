@@ -110,7 +110,8 @@ def project_split_rows(
         rows += (
             f"<tr>{project_cell}"
             f"<td>{r['imported']}</td><td>{r['delivered']}</td>"
-            f"<td>{r['excluded']}</td><td>{r['unlabeled']}</td>"
+            f"<td>{r.get('ready', 0)}</td><td>{r['excluded']}</td>"
+            f"<td>{r['unlabeled']}</td>"
             f"<td>{r['detection_delivered']}</td>"
             f"<td>{r['classification_finals']} (agreed "
             f"{r['finals_agreed']}, adjudicated "

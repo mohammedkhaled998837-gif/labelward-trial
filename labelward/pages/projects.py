@@ -129,7 +129,7 @@ class ProjectsPagesMixin(PagesShellContract):
             "Detection delivered is a count, never pooled into "
             "agreement.</p>"
             "<table><tr><th>Project</th><th>Imported</th>"
-            "<th>Delivered</th><th>Excluded</th><th>Unlabeled</th>"
+            "<th>Delivered</th><th>Ready</th><th>Excluded</th><th>Unlabeled</th>"
             "<th>Detection delivered</th>"
             "<th>Classification finals</th><th>Final labels</th>"
             "<th>Agreed original</th></tr>" + rows + "</table>"

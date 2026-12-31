@@ -232,10 +232,19 @@ class YearIssueFixTest(unittest.TestCase):
         totals = year["totals"]
         self.assertEqual(totals["imported"], 6)
         self.assertEqual(
-            totals["delivered"] + totals["excluded"] + totals["unlabeled"], 6
+            totals["delivered"]
+            + totals["ready"]
+            + totals["excluded"]
+            + totals["unlabeled"],
+            6,
         )
-        # Then: sum of issued quarters, before the correction.
-        self.assertEqual(totals["per_label_final"]["positive"], 3)
+        # Then: sum of issued quarters, before the correction. The
+        # October rework task was still out when its quarter issued,
+        # so it had no final then: positive = April 1 + October
+        # delivered 1 = 2, negative 1. Now the correction moves
+        # negative to positive and the rework returns positive:
+        # positive 4, negative 0, delta +2 / -1.
+        self.assertEqual(totals["per_label_final"]["positive"], 2)
         self.assertEqual(totals["per_label_final"]["negative"], 1)
         self.assertEqual(totals["delivery_versions"], 3)
         self.assertEqual(
@@ -253,7 +262,7 @@ class YearIssueFixTest(unittest.TestCase):
         self.assertEqual(now["per_label_final"]["negative"], 0)
         self.assertEqual(now["delivery_versions"], 4)
         delta = {d["measure"]: d for d in payload["delta_lines"]}
-        self.assertEqual(delta["final positive"]["delta"], 1)
+        self.assertEqual(delta["final positive"]["delta"], 2)
         self.assertEqual(delta["final negative"]["delta"], -1)
         self.assertEqual(delta["delivery_versions"]["delta"], 1)
         self.assertIn("Customer confirmed", delta["final positive"]["cause"])

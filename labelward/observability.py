@@ -180,7 +180,9 @@ def _send_tracking(url: str, payload: dict[str, str]) -> None:
         log.warning("error_tracking_failed", error_type=type(exc).__name__)
 
 
-def log_unexpected_error(exc: BaseException, method: str, route: str) -> None:
+def log_unexpected_error(
+    exc: BaseException, method: str, route: str, reference: str = ""
+) -> None:
     """Log an unexpected error with its place and cause.
 
     The local log line carries the cause as raised, for the operator
@@ -200,6 +202,7 @@ def log_unexpected_error(exc: BaseException, method: str, route: str) -> None:
         error_type=error_type,
         error=str(exc),
         place=place,
+        reference=reference,
     )
     url = os.environ.get(ERROR_TRACKING_ENV, "").strip()
     parsed = urlparse(url)
