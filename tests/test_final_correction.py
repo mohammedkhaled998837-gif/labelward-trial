@@ -6,7 +6,6 @@ creates a new version beside them, names its diff before saving, and
 can be withdrawn, restoring the prior current version.
 """
 
-import calendar
 import hashlib
 import json
 import unittest
@@ -136,13 +135,6 @@ def build_main(
     return main, companion, by_id, deliveries
 
 
-def period_of(store: Store, batch_id: int) -> tuple[str, str]:
-    created = store.get_batch(batch_id)["created_at"][:10]
-    year, month = int(created[:4]), int(created[5:7])
-    last = calendar.monthrange(year, month)[1]
-    return f"{year:04d}-{month:02d}-01", f"{year:04d}-{month:02d}-{last:02d}"
-
-
 def hashes(store: Store, batch_id: int) -> dict[int, tuple[str, str]]:
     return {
         d["id"]: (
@@ -157,7 +149,8 @@ class FinalCorrectionTest(unittest.TestCase):
     def setUp(self) -> None:
         self.store = Store(":memory:")
         (self.main, self.companion, self.by_id, self.v1) = build_main(self.store)
-        self.period = period_of(self.store, self.main)
+        # The month of the pinned day, whatever the computer's clock says.
+        self.period = ("2026-12-01", "2026-12-31")
 
     def tearDown(self) -> None:
         self.store.close()

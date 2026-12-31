@@ -21,11 +21,13 @@ from tests.http_helper import HttpDay
 
 class WageFuturePeriodTest(unittest.TestCase):
     def setUp(self) -> None:
-        # This test is about a period still in the future, so it runs
-        # on the real day, not the suite's pinned day.
-        real_today = mock.patch.object(store_common, "today", datetime.date.today)
-        real_today.start()
-        self.addCleanup(real_today.stop)
+        # This test is about a period that has not ended yet, so it runs
+        # on a day inside it, not on the suite's pinned day.
+        inside = mock.patch.object(
+            store_common, "today", lambda: datetime.date(2027, 2, 16)
+        )
+        inside.start()
+        self.addCleanup(inside.stop)
         self.day = HttpDay()
         self.store = self.day.store
         row, _ = self.store.add_labeler("Sara")
